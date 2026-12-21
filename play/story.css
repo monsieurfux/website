@@ -539,6 +539,193 @@ body[data-ground="paper"] .blatt.da .blatt__nr { color: var(--accent); }
   .linie { transform: none; }
 }
 
+/* ---------- Teil 04: der Diaprojektor ----------
+
+   Der Projektor steht unten links, das Dia liegt rechts darüber, und
+   der Strahl verbindet beide. Seine Ecken kommen aus den echten Rects
+   (siehe `projektor()` in story.js), nicht aus festen Werten — so
+   stimmt er auf jedem Schirm und nach jedem Umbruch.
+
+   `--auf` (0..1) öffnet den Strahl beim Hereinscrollen. */
+
+.buehne04 {
+  position: relative;
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: clamp(1.2rem, 3vh, 2rem);
+}
+
+.buehne04 > .dia__text,
+.buehne04 > .dia-spalte,
+.buehne04 > .projektor { position: relative; z-index: 1; }
+
+.strahl {
+  position: absolute;
+  inset: 0;
+  /* Hinter Dia, Text und Projektor: ein positioniertes Element wuerde
+     sonst ueber den Rasterkindern liegen. */
+  z-index: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+  overflow: visible;
+  opacity: var(--auf, 0);
+  mix-blend-mode: screen;
+}
+
+/* Das Dia: fester 3:2-Rahmen wie ein Kleinbild-Fenster. Das Bild liegt
+   mit `contain` darin — ein Hochformat bekommt Balken, genau wie im
+   echten Projektor, und nichts wird beschnitten. */
+.dia {
+  position: relative;
+  aspect-ratio: 3 / 2;
+  background: rgba(244, 241, 242, 0.05);
+  overflow: hidden;
+  transform: scale(calc(0.94 + 0.06 * var(--auf, 0)));
+  transition: transform 500ms var(--ease-out);
+}
+
+.dia img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  opacity: 0;
+  transition: opacity 420ms var(--ease-out);
+}
+.dia img.an { opacity: calc(0.25 + 0.75 * var(--auf, 0)); }
+
+/* Der kurze Aussetzer beim Weiterschalten, wie beim echten Magazin. */
+.dia.wechsel img.an { opacity: 0.06; transition-duration: 90ms; }
+
+.dia__nr {
+  position: absolute;
+  right: 0.5rem;
+  bottom: 0.35rem;
+  font-family: var(--font-mono);
+  font-size: 0.62rem;
+  letter-spacing: 0.12em;
+  color: var(--ink-faint);
+}
+
+.dia__text { min-height: 9.5rem; }
+
+.dia__tag {
+  font-family: var(--font-mono);
+  font-size: 0.7rem;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: var(--accent);
+}
+
+.dia__titel {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-size: clamp(1.5rem, 4vw, 2.4rem);
+  line-height: 1.1;
+  margin: 0.2rem 0 0.5rem;
+}
+
+.dia__satz { max-width: var(--measure); color: var(--ink-muted); }
+body[data-ground="paper"] .dia__satz { color: var(--paper-ink-muted); }
+
+/* `display` im Autorenstil schlaegt die UA-Regel fuer [hidden] — ohne
+   diese Zeile stand bei Dias ohne Link der Link des vorigen Dias. */
+.dia__link[hidden] { display: none; }
+
+.dia__link {
+  display: inline-block;
+  margin-top: 0.6rem;
+  color: var(--accent);
+  text-decoration: underline;
+  text-underline-offset: 0.25em;
+}
+
+/* Der Projektor ist die Schaltflaeche: klicken schaltet weiter. */
+.projektor {
+  position: relative;
+  display: block;
+  width: min(17rem, 58%);
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  justify-self: start;
+}
+.projektor img { width: 100%; height: auto; }
+.projektor:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
+.projektor:active img { transform: translateY(1px); }
+
+/* Der Lichtpunkt aus Teil 03 faehrt in die Linse. */
+.punkt {
+  position: absolute;
+  width: 10px;
+  height: 10px;
+  margin: -5px 0 0 -5px;
+  border-radius: 50%;
+  background: var(--accent);
+  box-shadow: 0 0 18px 6px rgba(255, 61, 142, 0.55);
+  pointer-events: none;
+  opacity: var(--punkt-an, 0);
+}
+
+/* Das Magazin: ein Knopf je Dia, damit jede Arbeit per Tastatur
+   erreichbar ist und man sieht, wie viele es sind. */
+.magazin {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+  margin-top: 0.4rem;
+}
+.magazin button {
+  width: 1.75rem;
+  height: 0.2rem;
+  padding: 0;
+  border: 0;
+  background: var(--ink-faint);
+  cursor: pointer;
+  transition: background 300ms var(--ease-out);
+}
+.magazin button[aria-current="true"] { background: var(--accent); }
+.magazin button:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
+body[data-ground="paper"] .magazin button { background: var(--paper-ink-faint); }
+body[data-ground="paper"] .magazin button[aria-current="true"] { background: var(--accent); }
+
+@media (min-width: 52rem) {
+  .buehne04 {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.25fr);
+    grid-template-areas:
+      "text  dia"
+      "proj  dia";
+    align-items: start;
+    gap: clamp(1.5rem, 4vw, 3rem);
+  }
+  .dia-spalte { grid-area: dia; }
+  .dia__text { grid-area: text; }
+  .projektor { grid-area: proj; align-self: end; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .strahl { opacity: 0.5; }
+  .dia { transform: none; transition: none; }
+  .dia img { transition: none; }
+  .dia img.an { opacity: 1; }
+  .punkt { display: none; }
+}
+
+/* Teil 03 zieht sich beim Hinausscrollen zusammen — die Bilder sammeln
+   sich, bevor der Lichtpunkt in die Linse faehrt. */
+.bogen {
+  transform: scale(calc(1 - 0.12 * var(--weg, 0)));
+  opacity: calc(1 - 0.75 * var(--weg, 0));
+  transform-origin: center bottom;
+}
+@media (prefers-reduced-motion: reduce) {
+  .bogen { transform: none; opacity: 1; }
+}
+
 /* Während des Drucks wandert die Kamera aus dem Rahmen — das Fenster
    mit dem Vorspann bliebe sonst in der Luft hängen. */
 .zoomer:has(.figur__druck.is-on) .fenster {

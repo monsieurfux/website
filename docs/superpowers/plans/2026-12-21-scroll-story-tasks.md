@@ -392,15 +392,44 @@ Entwickeln beim Hereinscrollen, kein Überlauf. Keine Konsolenfehler.
 
 ---
 
-## Durchgang 7 — Teil 04 gebaut, der Diaprojektor
+## Durchgang 7 — Teil 04 gebaut, der Diaprojektor ✅
 
-- [ ] Übergang: die Bilder ziehen sich auf einen Lichtpunkt zusammen, der in die Projektorlinse fliegt
-- [ ] Projektor als 3D-Objekt im selben Stil erzeugen
-- [ ] Der Strahl öffnet sich, die erste Arbeit liegt auf der Wand
-- [ ] Inhalte: Clawd Meter (mit GitHub-Link), PSD Exporter & Importer (mit Figma-Link), Foto trifft KI
-- [ ] Klick oder Pfeiltasten für die nächste Arbeit
+- [x] Übergang: die Bilder ziehen sich auf einen Lichtpunkt zusammen, der in die Projektorlinse fliegt
+- [x] Projektor als 3D-Objekt im selben Stil erzeugen
+- [x] Der Strahl öffnet sich, die erste Arbeit liegt auf der Wand
+- [x] Inhalte: Clawd Meter (mit GitHub-Link), PSD Exporter & Importer (mit Figma-Link), Foto trifft KI
+- [x] Klick oder Pfeiltasten für die nächste Arbeit
 
-**Geprüft wenn:** Alle drei Arbeiten erreichbar, Links öffnen richtig, Tastatur funktioniert.
+**Geprüft:** Vier Dias (Clawd Meter hat zwei) über Projektorklick, Diaklick,
+Pfeiltasten in beide Richtungen und vier Magazinknöpfe erreichbar, Umlauf
+04 → 01 stimmt. Links nur bei 01 (GitHub) und 03 (Figma), mit den richtigen
+Zielen. Echter Tab-Druck gibt den rosa Fokusring. Strahl, Öffnen und
+Lichtpunkt monoton über den Scroll, Punkt landet exakt auf der gemessenen
+Linse. Breit: Projektor links unten, Dia rechts. Schmal: gestapelt, kein
+Überlauf, Tipp schaltet weiter. Erster Durchlauf Median 8,3 ms / max
+10,3 ms / 0 über 16,7 ms bei 122 Hz. Beim Laden der Seite 0 Projektor- und
+0 Diabilder. Keine Konsolenfehler.
+
+**Was anders kam:**
+
+- **Der Strahl zielt auf die Silhouette, nicht auf eine feste Kante.** Welche
+  Kante das Dia der Linse zuwendet, hängt vom Umbruch ab. Also die beiden
+  Ecken nehmen, die von der Linse aus den größten Winkel aufspannen — dann
+  endet der Strahl in jedem Layout genau am Rand.
+- **Vier Dias statt drei Arbeiten.** Clawd Meter hat ein zweites Bild
+  (Konfiguration im Browser), das im Kontaktbogen keinen Platz hatte.
+- **Projektor und Dias laden erst auf Zuruf.** Wie beim Bogen: ein Beobachter
+  mit einer Schirmhöhe Vorlauf. Spart 62 KB beim Laden und nimmt dem ersten
+  Durchlauf ein Bild von 142 ms.
+
+**Zwei Fehler beim Messen gefunden:**
+
+- `np.polyfit` über die rosa Pixel gab eine Steigung nach unten, weil der
+  Linsenring und der ausfransende Schein den Fit verziehen. Spaltenweise
+  Schwerpunkte zeigen die Wahrheit: Strahl waagerecht, Öffnung ~35°.
+- `.dia__link[hidden]` fehlte. `display: inline-block` im Autorenstil schlägt
+  die UA-Regel für `[hidden]`, also stand bei Dia 02 und 04 noch der Link des
+  vorigen Dias. Im Screenshot gesehen, nicht im Code.
 
 ---
 

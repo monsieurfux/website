@@ -176,6 +176,16 @@ const CONTENT = {
       heading: "Gebaut",
       hintPointer: "Klick den Projektor oder nimm die Pfeiltasten.",
       hintTouch: "Tipp für die nächste Arbeit.",
+      /* Der Projektor. `lens` ist die Stelle, an der der Strahl austritt,
+         in Prozent des Bildes — am erzeugten Bild gemessen, nicht
+         geschätzt: der rosa Strahl beginnt dort als 8px schmaler Punkt
+         und öffnet sich nach rechts. Von dort zieht story.js den Strahl
+         zum Dia. */
+      projektor: {
+        bild: "../assets/play/projektor.avif",
+        alt: "Ein Diaprojektor als 3D-Objekt",
+        lens: { x: 73.66, y: 15.93 },
+      },
       /* Dias im Projektor. Texte wörtlich aus den Bildunterschriften
          der Startseite. */
       slides: [

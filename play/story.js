@@ -676,6 +676,24 @@ function entwickeln(blaetter) {
   }
 }
 
+/* Der Bogen zieht sich zusammen, waehrend Teil 03 hinauslaeuft. */
+function zusammenziehen(sec, bogen) {
+  if (mqRuhe.matches) return;
+  let geplant = false;
+  const zeichne = () => {
+    geplant = false;
+    const r = sec.getBoundingClientRect();
+    /* 0, solange die Unterkante noch unter dem Schirm steht; 1, wenn
+       sie eine halbe Schirmhoehe darueber hinaus ist. */
+    const w = (innerHeight - r.bottom) / (innerHeight * 0.5);
+    bogen.style.setProperty("--weg", Math.min(Math.max(w, 0), 1).toFixed(3));
+  };
+  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
+  addEventListener("scroll", plane, { passive: true });
+  addEventListener("resize", plane);
+  plane();
+}
+
 /* Die Linie zieht sich auf, waehrend Teil 03 hereinkommt. */
 function linieZiehen(sec, linie) {
   if (mqRuhe.matches) return;
@@ -690,6 +708,171 @@ function linieZiehen(sec, linie) {
   addEventListener("scroll", plane, { passive: true });
   addEventListener("resize", plane);
   plane();
+}
+
+const SVG = "http://www.w3.org/2000/svg";
+
+/* ---------- Teil 04: der Diaprojektor ----------
+
+   Der Strahl wird aus echten Rects aufgespannt: Linse (am erzeugten
+   Bild gemessen, siehe content.js) und die linke Kante des Dias. Feste
+   Werte waeren auf dem naechsten Schirm falsch. */
+
+function projektor(sec, buehne, t) {
+  let i = -1;
+
+  /* Projektor und Dias liegen vier Schirme tief. Sie erst holen, wenn
+     der Teil naeherkommt, und gleich dekodieren: sonst kostet der erste
+     Durchlauf ein Bild von 142 ms (gemessen) und 62 KB beim Laden der
+     Seite, die dort niemand braucht. */
+  let nah = false;
+  function bildLaden(k) {
+    if (!nah) return;
+    const img = t.bilder[k];
+    if (!img || !img.dataset.src) return;
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+    if (img.decode) img.decode().catch(() => {});
+  }
+  const naeher = new IntersectionObserver((es) => {
+    if (!es.some((e) => e.isIntersecting)) return;
+    naeher.disconnect();
+    nah = true;
+    const pimg = t.knopf.querySelector("img");
+    if (pimg.dataset.src) {
+      pimg.src = pimg.dataset.src;
+      delete pimg.dataset.src;
+      if (pimg.decode) pimg.decode().catch(() => {});
+    }
+    bildLaden(i);
+  }, { rootMargin: "100% 0px" });
+  naeher.observe(buehne);
+
+  function zeige(n, blinken) {
+    const neu = (n + t.slides.length) % t.slides.length;
+    if (neu === i) return;
+    const d = t.slides[neu];
+
+    const setzen = () => {
+      i = neu;
+      bildLaden(neu);
+      t.bilder.forEach((img, k) => img.classList.toggle("an", k === neu));
+      t.nr.textContent = `${String(neu + 1).padStart(2, "0")} / ${String(t.slides.length).padStart(2, "0")}`;
+      t.tag.textContent = d.tag;
+      t.titel.textContent = d.titel;
+      t.satz.textContent = d.text;
+      if (d.link) {
+        t.link.textContent = d.link.label;
+        t.link.href = d.link.href;
+        t.link.hidden = false;
+      } else {
+        t.link.hidden = true;
+        t.link.removeAttribute("href");
+      }
+      for (const b of t.magazin.children) {
+        b.setAttribute("aria-current", String(+b.dataset.i === neu));
+      }
+    };
+
+    /* Kurzer Aussetzer wie beim echten Magazin — aber nur beim
+       Weiterschalten, nicht beim ersten Aufbau. */
+    if (blinken && !mqRuhe.matches) {
+      t.dia.classList.add("wechsel");
+      setTimeout(() => { setzen(); t.dia.classList.remove("wechsel"); }, 110);
+    } else {
+      setzen();
+    }
+  }
+
+  t.slides.forEach((d, k) => {
+    const b = el("button");
+    b.type = "button";
+    b.dataset.i = k;
+    b.setAttribute("aria-label", `${k + 1}. Arbeit: ${d.titel}`);
+    b.addEventListener("click", () => zeige(k, true));
+    t.magazin.appendChild(b);
+  });
+
+  t.knopf.addEventListener("click", () => zeige(i + 1, true));
+  t.dia.addEventListener("click", () => zeige(i + 1, true));
+  sec.addEventListener("keydown", (e) => {
+    if (e.key === "ArrowRight" || e.key === "ArrowDown") { zeige(i + 1, true); e.preventDefault(); }
+    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { zeige(i - 1, true); e.preventDefault(); }
+  });
+
+  zeige(0, false);
+
+  /* --- Strahl und Oeffnen --- */
+  function spannen() {
+    const rb = buehne.getBoundingClientRect();
+    const rk = t.knopf.getBoundingClientRect();
+    const rd = t.dia.getBoundingClientRect();
+    if (!rb.width || !rk.width) return;
+    t.svg.setAttribute("viewBox", `0 0 ${rb.width} ${rb.height}`);
+
+    const lx = rk.left - rb.left + rk.width * t.lens.x / 100;
+    const ly = rk.top - rb.top + rk.height * t.lens.y / 100;
+    const dx = rd.left - rb.left;
+    const dy = rd.top - rb.top;
+
+    /* Nicht fest auf die linke Kante zielen: welche Kante das Dia der
+       Linse zuwendet, haengt vom Umbruch ab (untereinander oder
+       nebeneinander). Also die beiden Ecken nehmen, die von der Linse
+       aus den groessten Winkel aufspannen — die Silhouette des Dias.
+       Dann endet der Strahl in jedem Layout genau an seinem Rand. */
+    const ecken = [[dx, dy], [dx + rd.width, dy],
+                   [dx + rd.width, dy + rd.height], [dx, dy + rd.height]];
+    const mx = dx + rd.width / 2 - lx, my = dy + rd.height / 2 - ly;
+    const mitte = Math.atan2(my, mx);
+    const rel = ecken.map(([x, y]) => {
+      let a = Math.atan2(y - ly, x - lx) - mitte;
+      while (a > Math.PI) a -= 2 * Math.PI;
+      while (a < -Math.PI) a += 2 * Math.PI;
+      return { x, y, a };
+    }).sort((u, v) => u.a - v.a);
+    const c1 = rel[0], c2 = rel[rel.length - 1];
+
+    /* Die Blende an der Linse ist schmal, das Dia ist das breite Ende. */
+    const n = Math.hypot(mx, my) || 1;
+    const qx = -my / n * 5, qy = mx / n * 5;
+
+    t.keil.setAttribute("points",
+      `${lx + qx},${ly + qy} ${c1.x},${c1.y} ${c2.x},${c2.y} ${lx - qx},${ly - qy}`);
+    t.grad.setAttribute("x1", lx); t.grad.setAttribute("y1", ly);
+    t.grad.setAttribute("x2", lx + mx); t.grad.setAttribute("y2", ly + my);
+
+    t.punkt.dataset.lx = lx;
+    t.punkt.dataset.ly = ly;
+    /* Startpunkt: oben mittig ueber der Buehne — dort, wo sich der
+       Bogen aus Teil 03 gerade zusammengezogen hat. */
+    t.punkt.dataset.sx = rb.width / 2;
+  }
+
+  let geplant = false;
+  function zeichne() {
+    geplant = false;
+    const r = sec.getBoundingClientRect();
+    /* 0, wenn die Sektion noch unten steht; 1, sobald sie zur Haelfte
+       durchgelaufen ist. */
+    const auf = Math.min(Math.max((innerHeight - r.top) / (innerHeight * 0.75), 0), 1);
+    buehne.style.setProperty("--auf", auf.toFixed(3));
+    /* Der Lichtpunkt faehrt von oben mittig in die Linse und erlischt
+       dort — der Uebergang aus Teil 03 (Guide: "shrink to a dot"). */
+    const q = Math.min(auf / 0.45, 1);
+    const lx = +t.punkt.dataset.lx || 0, ly = +t.punkt.dataset.ly || 0;
+    const sx = +t.punkt.dataset.sx || 0, sy = -40;
+    const e = q * q * (3 - 2 * q);          // weich rein und raus
+    t.punkt.style.left = (sx + (lx - sx) * e).toFixed(1) + "px";
+    t.punkt.style.top = (sy + (ly - sy) * e).toFixed(1) + "px";
+    t.punkt.style.setProperty("--punkt-an", (q < 1 ? Math.min(q * 4, 1) * (1 - q) : 0).toFixed(3));
+  }
+  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
+
+  spannen();
+  zeichne();
+  addEventListener("scroll", plane, { passive: true });
+  addEventListener("resize", () => { spannen(); plane(); });
+  new ResizeObserver(() => { spannen(); plane(); }).observe(buehne);
 }
 
 const buehnen = [];
@@ -758,6 +941,10 @@ const builders = {
     sec.appendChild(linie);
     add(sec, el("h2", "part__heading", p.heading));
 
+    /* Alles in einer Klammer, damit sich der Bogen beim Hinausscrollen
+       als Ganzes zusammenzieht — die Bilder sammeln sich, bevor der
+       Lichtpunkt in Teil 04 in die Linse faehrt. */
+    const bogen = el("div", "bogen");
     const blaetter = [];
     for (const serie of p.sets) {
       const box = el("div", "bogen__serie");
@@ -784,37 +971,94 @@ const builders = {
         blaetter.push(blatt);
       });
       box.appendChild(raster);
-      sec.appendChild(box);
+      bogen.appendChild(box);
     }
+    sec.appendChild(bogen);
 
     entwickeln(blaetter);
     linieZiehen(sec, linie);
+    zusammenziehen(sec, bogen);
     add(sec, hint(p));
   },
 
   gebaut(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
     add(sec, el("h2", "part__heading", p.heading));
-    /* Die Dias stehen jetzt schon als Liste im DOM — damit der Inhalt
-       auch ohne JS-Effekte und für Screenreader vollständig da ist. */
-    const ol = el("ol", "part__text");
-    for (const s of p.slides) {
-      const li = el("li");
-      li.appendChild(el("strong", null, s.titel + " — "));
-      li.appendChild(document.createTextNode(s.text));
-      if (s.link) {
-        const a = el("a", null, " " + s.link.label);
-        a.href = s.link.href;
-        a.target = "_blank";
-        a.rel = "noopener";
-        li.appendChild(a);
-      }
-      ol.appendChild(li);
+
+    const buehne = el("div", "buehne04");
+
+    /* Der Strahl liegt hinter allem und wird in JS aufgespannt. */
+    const svg = document.createElementNS(SVG, "svg");
+    svg.setAttribute("class", "strahl");
+    svg.setAttribute("aria-hidden", "true");
+    svg.setAttribute("preserveAspectRatio", "none");
+    const defs = document.createElementNS(SVG, "defs");
+    const grad = document.createElementNS(SVG, "linearGradient");
+    grad.id = "strahlFarbe";
+    grad.setAttribute("gradientUnits", "userSpaceOnUse");
+    for (const [off, deck] of [["0%", "0.55"], ["55%", "0.16"], ["100%", "0.05"]]) {
+      const st = document.createElementNS(SVG, "stop");
+      st.setAttribute("offset", off);
+      st.setAttribute("stop-color", "#ff3d8e");
+      st.setAttribute("stop-opacity", deck);
+      grad.appendChild(st);
     }
-    sec.appendChild(ol);
-    add(sec, stub("Diaprojektor — Durchgang 7",
-      "Der Lichtpunkt aus Teil 03 fliegt in die Linse, der Strahl öffnet sich, " +
-      "die Arbeiten liegen auf der Wand."));
+    defs.appendChild(grad);
+    svg.appendChild(defs);
+    const keil = document.createElementNS(SVG, "polygon");
+    keil.setAttribute("fill", "url(#strahlFarbe)");
+    svg.appendChild(keil);
+    buehne.appendChild(svg);
+
+    /* Text, Dia und Projektor — die Reihenfolge im Markup ist die
+       Lesereihenfolge; das Raster stellt sie auf breiten Schirmen um. */
+    const text = el("div", "dia__text");
+    const tag = el("p", "dia__tag");
+    const titel = el("h3", "dia__titel");
+    const satz = el("p", "dia__satz");
+    const link = el("a", "dia__link");
+    link.target = "_blank";
+    link.rel = "noopener";
+    text.append(tag, titel, satz, link);
+
+    const spalte = el("div", "dia-spalte");
+    const dia = el("div", "dia");
+    const nr = el("span", "dia__nr");
+    const bilder = p.slides.map((d, i) => {
+      const img = el("img");
+      img.loading = i === 0 ? "eager" : "lazy";
+      img.decoding = "async";
+      img.alt = "";
+      img.dataset.src = d.bild;
+      dia.appendChild(img);
+      return img;
+    });
+    dia.appendChild(nr);
+    spalte.appendChild(dia);
+
+    const magazin = el("div", "magazin");
+    magazin.setAttribute("role", "group");
+    magazin.setAttribute("aria-label", "Arbeiten");
+    spalte.appendChild(magazin);
+
+    const knopf = el("button", "projektor");
+    knopf.type = "button";
+    const pimg = el("img");
+    /* src kommt erst aus dem Beobachter — siehe `projektor`. */
+    pimg.dataset.src = p.projektor.bild;
+    pimg.alt = "";
+    pimg.width = 800; pimg.height = 645;
+    knopf.appendChild(pimg);
+    knopf.setAttribute("aria-label", "Nächste Arbeit zeigen");
+
+    const punkt = el("div", "punkt");
+    punkt.setAttribute("aria-hidden", "true");
+
+    buehne.append(text, spalte, knopf, punkt);
+    sec.appendChild(buehne);
+
+    projektor(sec, buehne, { svg, keil, grad, dia, bilder, nr, tag, titel, satz, link,
+                             magazin, knopf, punkt, lens: p.projektor.lens, slides: p.slides });
     add(sec, hint(p));
   },
 
