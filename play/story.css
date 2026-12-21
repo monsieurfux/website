@@ -307,8 +307,13 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) {
   .figur__dreh,
   .figur__druck { display: none; }
-  /* Weder Drehung noch Druck: dann lädt der Hinweis zu nichts ein. */
-  .part__hint { display: none; }
+  /* Nur die Hinweise ausblenden, die ins Leere laufen: in Teil 01 gibt
+     es weder Drehung noch Druck, in Teil 03 sind die Blaetter schon
+     alle entwickelt. Teil 04 BLEIBT bedienbar — Projektor, Pfeiltasten
+     und Magazin funktionieren auch ruhig, und ohne den Hinweis erfaehrt
+     niemand, dass dort vier Arbeiten liegen. */
+  #start .part__hint,
+  #fotografie .part__hint { display: none; }
 }
 
 /* ---------- Die Bühne: hineinzoomen ins Rückdisplay (Guide Kap. 07) ----------
@@ -739,6 +744,31 @@ body[data-ground="paper"] .magazin button[aria-current="true"] { background: var
 }
 @media (prefers-reduced-motion: reduce) {
   .bogen { transform: none; opacity: 1; }
+}
+
+/* Ladebalken fuer die 45 Flipbook-Frames. Duenn und unter der Figur:
+   er soll sagen "gleich", nicht die Buehne uebernehmen. */
+.figur__laden {
+  position: absolute;
+  left: 12%;
+  right: 12%;
+  bottom: 4%;
+  height: 2px;
+  background: var(--paper-ink-faint);
+  overflow: hidden;
+}
+.figur__laden::after {
+  content: "";
+  display: block;
+  height: 100%;
+  width: calc(var(--f, 0) * 100%);
+  background: var(--accent);
+  transition: width 160ms linear;
+}
+body[data-ground="dark"] .figur__laden { background: var(--ink-faint); }
+@media (prefers-reduced-motion: reduce) {
+  .figur__laden { display: none; }
+  .figur__laden::after { transition: none; }
 }
 
 /* Während des Drucks wandert die Kamera aus dem Rahmen — das Fenster

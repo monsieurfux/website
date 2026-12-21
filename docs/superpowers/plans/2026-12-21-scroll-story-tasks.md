@@ -482,19 +482,83 @@ max 9,4 ms, 0 über 16,7 ms. Design-Hook sauber.
 
 ---
 
-## Durchgang 9 — Telefon, Reduced Motion, Barrierefreiheit, Gewicht
+## Durchgang 9 — Telefon, Reduced Motion, Barrierefreiheit, Gewicht ✅
 
 Nicht überspringen. Der Guide: die meisten öffnen den Link auf dem Handy.
 
-- [ ] Jeder Teil bei 390 × 844 geprüft, Screenshot pro Teil
-- [ ] Figur folgt Neigung oder Finger statt Cursor, „klicken" heißt überall „tippen"
-- [ ] Projektor steht unten und strahlt nach oben
-- [ ] **Reduced Motion:** ruhige Langfassung — alle Inhalte da, kein Scroll-Zwang, keine Verfolgung, keine Parallaxe
-- [ ] **Screenreader:** aller Text im DOM, Bilder mit Alt, die Story in logischer Lesereihenfolge
-- [ ] Ladebalken, solange die Frames laden
-- [ ] Gewicht messen, Ziel unter 1,5 MB für den ersten Bildschirm
+- [x] Jeder Teil bei 390 × 844 geprüft, Screenshot pro Teil
+- [x] Figur folgt Neigung oder Finger statt Cursor, „klicken" heißt überall „tippen"
+- [x] Projektor steht unten und strahlt nach oben
+- [x] **Reduced Motion:** ruhige Langfassung — alle Inhalte da, kein Scroll-Zwang, keine Verfolgung, keine Parallaxe
+- [x] **Screenreader:** aller Text im DOM, Bilder mit Alt, die Story in logischer Lesereihenfolge
+- [x] Ladebalken, solange die Frames laden
+- [x] Gewicht messen, Ziel unter 1,5 MB für den ersten Bildschirm
 
-**Geprüft wenn:** Alle Punkte abgehakt und belegt, nicht behauptet.
+### Finger statt Cursor
+
+Gebaut: Ziehen über die Figur dreht den Kopf. Unter 10 px Weg bleibt es ein
+Tipp und der Druck läuft. Geladen wird erst bei der ersten Berührung — wer
+nur vorbeiscrollt, zahlt das Megabyte nicht.
+
+Geprüft mit echten Touch-PointerEvents (der Pane sendet Mausklicks, also
+synthetisch — die Logik ist damit belegt, ein echter Finger nicht):
+0 → 45 Frames bei der ersten Berührung, fünf Zielpositionen (0,02 / 0,26 /
+0,5 / 0,74 / 0,98) ergeben fünf verschiedene Bilder, Abstand zum linken Ende
+monoton wachsend. Zug unterdrückt den Klick, reiner Tipp spielt das Video
+0 → 3,2 s. **Neigung bewusst nicht gebaut:** DeviceOrientation braucht auf
+iOS eine eigene Freigabe über eine Nutzergeste — der Finger ist direkter.
+
+### Reduced Motion, zum ersten Mal LAUFEND geprüft
+
+Seit Durchgang 5 stand das offen, weil der Pane die Media Query nicht
+emuliert. Jetzt über einen Prüfstand gelöst: `matchMedia` so gestubbt, dass
+`reduce` true meldet (alle JS-Zweige laufen ruhig), und alle 23
+`@media (prefers-reduced-motion)`-Regeln aus dem CSSOM gezogen und unbedingt
+neu eingefügt (die CSS-Seite ist live). Der Prüfstand lag nur während der
+Messung im Repo und ist wieder gelöscht.
+
+Ergebnis: alle 5 Teile da, 103/103 Wörter gefüllt, 4/4 Objekte, 21/21
+Blätter entwickelt, 1650 Zeichen Text. Bühne nicht klebend, Sektion genau
+eine Schirmhöhe (kein Scroll-Zwang). Canvas aus, Figur gesperrt (keine
+Verfolgung). Zoomer ohne Transform, Fenster und Lichtpunkt aus, Bogen ohne
+Transform (keine Parallaxe). **Der Vorspann wandert nachweislich nach Teil
+02** — im Fenster wäre er bei `display: none` verloren gewesen.
+
+### Was dabei herauskam
+
+- **Teil 04 war in der ruhigen Fassung stumm.** Die Regel blendete *alle*
+  Hinweise aus — aus Durchgang 3, als es nur die Figur gab. Projektor,
+  Pfeiltasten und Magazin funktionieren aber auch ruhig; ohne Hinweis
+  erfährt niemand, dass dort vier Arbeiten liegen. Jetzt nur noch Teil 01
+  und 03 ausgeblendet. Nachgeprüft: Klick 01 → 02, Pfeil → 03.
+- **Der Diawechsel war für Screenreader lautlos.** `aria-live="polite"` und
+  `aria-atomic` auf den Diatext.
+- **Das Flipbook lag im kritischen Pfad.** Es lud beim Sichtbarwerden, also
+  sofort: erster Schirm 1145 statt 115 KB, für eine Drehung, die ohne
+  Mausbewegung niemand sieht. Lädt jetzt bei der ersten Zeigerbewegung —
+  genau das, wozu der Hinweis auffordert.
+
+### Gewicht, aus Dateigrößen gerechnet statt aus dem Cache gelesen
+
+| | |
+|---|---|
+| Erster Schirm vor jeder Bewegung | **115 KB** (HTML, CSS, JS, Standbild, ein Objekt) |
+| + Druckvideo im Leerlauf | 565 KB |
+| Flipbook, auf Absicht | 1033 KB |
+| Kontaktbogen, auf Nähe | 377 KB |
+| Alles, wenn jemand jede Ecke anfasst | 3065 KB |
+
+Erste Messung im Browser war cache-verfälscht (45 Frames „13 KB"); die
+Tabelle kommt von `stat`, der Browser sagt nur noch, *was* lädt.
+
+### Offen, außerhalb dieses Durchgangs
+
+**Google Fonts laden extern** — auf der Story wie auf der ganzen Seite, und
+die Datenschutzseite erwähnt sie nicht. Für eine deutsche Seite heikel
+(LG München, 2022). Selbst hosten wäre ein Eingriff in die Live-Startseite:
+Entscheidung des Nutzers.
+
+**Geprüft:** Alle Punkte abgehakt und belegt, nicht behauptet.
 
 ---
 

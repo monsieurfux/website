@@ -61,7 +61,7 @@ const CONTENT = {
         },
       },
       hintPointer: "Beweg den Zeiger. Dann drück mich.",
-      hintTouch: "Tipp mich an.",
+      hintTouch: "Zieh mich. Oder tipp mich an.",
     },
 
     {

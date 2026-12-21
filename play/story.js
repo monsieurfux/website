@@ -295,6 +295,14 @@ function figur(f) {
   canvas.setAttribute("aria-hidden", "true");   // den Alt-Text trägt das <img>
   box.appendChild(canvas);
 
+  /* Ladebalken fuer die 45 Frames. Nicht aria-hidden: wer nicht sieht,
+     soll trotzdem mitbekommen, dass etwas laedt. */
+  const balken = el("div", "figur__laden");
+  balken.hidden = true;
+  balken.setAttribute("role", "progressbar");
+  balken.setAttribute("aria-label", "Drehung wird geladen");
+  box.appendChild(balken);
+
   const video = el("video", "figur__druck");
   /* Ohne src wird gar nichts abgerufen; die Quelle setzt druck(),
      wenn der Browser Luft hat. Mit src und preload="none" schickt
@@ -305,12 +313,12 @@ function figur(f) {
   video.setAttribute("aria-hidden", "true");
   box.appendChild(video);
 
-  druck(box, f.druck, dreh(box, canvas));
+  druck(box, f.druck, dreh(box, canvas, balken));
   return box;
 }
 
 /* Die Drehung selbst. Alles, was Zustand hat, bleibt in dieser Funktion. */
-function dreh(box, canvas) {
+function dreh(box, canvas, balken) {
   const NEUTRAL = FB.neutral;
   const LETZTE = FB.count - 1;
   const ctx = canvas.getContext("2d");
@@ -323,6 +331,9 @@ function dreh(box, canvas) {
   /* Waehrend des Drucks folgt sie nicht dem Zeiger. `beiMitte` meldet
      dem Druck, dass die gerade Haltung gezeichnet ist. */
   let gesperrt = false, beiMitte = null;
+  /* Nach einem Zieh-Gesten-Ende feuert der Browser trotzdem ein click.
+     Das meldet `druck()` ab, damit Ziehen nicht ausloest. */
+  let zogGerade = false;
 
   /* ----- Zeichnen ----- */
 
@@ -459,23 +470,69 @@ function dreh(box, canvas) {
      kann; den Druck in Durchgang 4 bekommt Touch separat. */
 
   async function laden() {
-    if (geladen || mqRuhe.matches || !mqFein.matches) return;
+    if (geladen || mqRuhe.matches) return;
     geladen = true;
+    let fertig = 0;
+    balken.hidden = false;
+    balken.style.setProperty("--f", "0");
     await Promise.all(Array.from({ length: FB.count }, (_, i) => {
       const im = new Image();
       im.decoding = "async";
       im.src = frameUrl(i);
       /* decode() statt onload: erst danach ist das Bild wirklich
          zeichenbereit, sonst stockt der erste Durchlauf. */
-      return im.decode().then(() => { bilder[i] = im; }, () => {});
+      return im.decode().then(() => { bilder[i] = im; }, () => {})
+        .then(() => {
+          fertig++;
+          balken.style.setProperty("--f", (fertig / FB.count).toFixed(3));
+        });
     }));
+    balken.hidden = true;
     if (!bilder[NEUTRAL]) { geladen = false; return; }   // nichts da: Standbild bleibt
     bereit = true;
     groesse();
     male(NEUTRAL);
     canvas.classList.add("is-on");
     addEventListener("pointermove", amZeiger, { passive: true });
+    if (!mqFein.matches) return;   // auf Touch keine Leerlauf-Blicke
     ruheTimer = setTimeout(idleStart, IDLE_AFTER);
+  }
+
+  /* ----- Finger statt Zeiger -----
+     Auf dem Telefon gibt es kein Darueberfahren, also zieht man die
+     Figur. Geladen wird erst bei der ersten Beruehrung: wer nur
+     vorbeiscrollt, zahlt das Megabyte nicht. Unter 10 px Weg bleibt es
+     ein Tipp und der Druck aus Durchgang 4 laeuft. */
+  let finger = null;
+
+  function amFinger(e) {
+    if (!finger || gesperrt) return;
+    if (!finger.zieht) {
+      if (Math.abs(e.clientX - finger.x) <= 10) return;
+      finger.zieht = true;
+      idleStop();
+    }
+    e.preventDefault();
+    const r = box.getBoundingClientRect();
+    if (!r.width) return;
+    const t = Math.min(Math.max((e.clientX - r.left) / r.width, 0), 1);
+    ziel = t <= 0.5
+      ? t * 2 * NEUTRAL
+      : NEUTRAL + (t - 0.5) * 2 * (LETZTE - NEUTRAL);
+    plane();
+  }
+
+  box.addEventListener("pointerdown", (e) => {
+    if (e.pointerType !== "touch" || mqRuhe.matches) return;
+    finger = { x: e.clientX, zieht: false };
+    laden();
+  });
+  box.addEventListener("pointermove", amFinger, { passive: false });
+  for (const ev of ["pointerup", "pointercancel"]) {
+    box.addEventListener(ev, () => {
+      if (finger && finger.zieht) zogGerade = true;
+      finger = null;
+    });
   }
 
   /* ----- An- und abschalten ----- */
@@ -483,7 +540,12 @@ function dreh(box, canvas) {
   new IntersectionObserver((eintraege) => {
     sichtbar = eintraege[0].isIntersecting;
     if (sichtbar) {
-      laden();
+      /* Nicht hier laden. Touch wartet auf die erste Beruehrung (siehe
+         `pointerdown`), der Zeiger auf die erste Mausbewegung (siehe
+         `vielleichtLaden`). Beim Sichtbarwerden zu laden hiess: ein
+         Megabyte im kritischen Pfad des ersten Schirms, gemessen
+         1145 statt 113 KB — fuer eine Drehung, die ohne Bewegung
+         niemand sieht. */
       plane();
       /* Auch ohne Mausweg wieder lebendig werden: wer zurückscrollt und
          den Zeiger stehen lässt, soll nicht auf eine Statue schauen. */
@@ -495,7 +557,16 @@ function dreh(box, canvas) {
     }
   }, { rootMargin: "200px" }).observe(box);
 
-  mqFein.addEventListener("change", () => { if (sichtbar) laden(); });
+  /* Erste Mausbewegung = Absicht. Genau das sagt auch der Hinweis
+     ("Beweg den Zeiger"), und genau dann faengt der Balken an. */
+  function vielleichtLaden() {
+    if (!sichtbar || geladen || mqRuhe.matches || !mqFein.matches) return;
+    removeEventListener("pointermove", vielleichtLaden);
+    laden();
+  }
+  addEventListener("pointermove", vielleichtLaden, { passive: true });
+
+  mqFein.addEventListener("change", () => { if (sichtbar) vielleichtLaden(); });
 
   mqRuhe.addEventListener("change", () => {
     if (mqRuhe.matches) {
@@ -528,6 +599,12 @@ function dreh(box, canvas) {
       setTimeout(einmal, 1000);
       ziel = NEUTRAL;
       plane();
+    },
+    /* Hat die letzte Geste gezogen statt getippt? Einmal abfragbar. */
+    zogGerade() {
+      const z = zogGerade;
+      zogGerade = false;
+      return z;
     },
     frei() {
       gesperrt = false;
@@ -596,7 +673,10 @@ function druck(box, cfg, dreher) {
     setTimeout(() => dreher.frei(), BLENDE_MS);
   });
 
-  box.addEventListener("click", los);
+  box.addEventListener("click", () => {
+    if (dreher.zogGerade()) return;   // das war Ziehen, kein Tippen
+    los();
+  });
 
   const stand = () => {
     box.disabled = mqRuhe.matches;
@@ -1024,6 +1104,11 @@ const builders = {
     /* Text, Dia und Projektor — die Reihenfolge im Markup ist die
        Lesereihenfolge; das Raster stellt sie auf breiten Schirmen um. */
     const text = el("div", "dia__text");
+    /* Der Diawechsel aendert Titel und Text stillschweigend. Ohne
+       aria-live merkt ein Screenreader nichts davon und der Knopf
+       "Naechste Arbeit" fuehlt sich an, als passiere nichts. */
+    text.setAttribute("aria-live", "polite");
+    text.setAttribute("aria-atomic", "true");
     const tag = el("p", "dia__tag");
     const titel = el("h3", "dia__titel");
     const satz = el("p", "dia__satz");
