@@ -1,0 +1,221 @@
+/* ═══════════════════════════════════════════════════════════════
+   content.js — ALLES, was auf der Story Text, Link oder Zahl ist.
+
+   Der Guide macht diese Datei zum allerersten Schritt (Kap. 09), und
+   zwar aus einem Grund: Sobald die Übergänge stehen, hängt ein neues
+   Foto sonst an vier Stellen gleichzeitig. Hier ist es eine Zeile.
+
+   REGEL: Kein Text im Markup. Nichts hier drin wird in index.html
+   wiederholt — story.js baut die Teile aus diesem Objekt.
+
+   Alle Texte sind von der Startseite übernommen, nicht neu geschrieben.
+   ═══════════════════════════════════════════════════════════════ */
+
+const CONTENT = {
+
+  meta: {
+    title: "Dennis Gall — Fotografie, Design & AI zum Anfassen",
+    description:
+      "Eine Seite zum Spielen: Dennis Gall, Fotograf aus Köln und AI Application Engineer. " +
+      "Portraits, Hochzeiten, Business — und was dabei entsteht, wenn Handwerk auf KI trifft.",
+    canonical: "https://dennisgall.de/play/",
+    ogImage: "https://dennisgall.de/assets/play/og-play.jpg", // Durchgang 10
+  },
+
+  /* Die fünf Teile. Reihenfolge = Scroll-Reihenfolge.
+     `ground` steuert den Hell-Dunkel-Hell-Bogen, `handoff` beschreibt,
+     wie dieser Teil in den nächsten übergeht (Guide Kap. 02). */
+  parts: [
+
+    {
+      id: "start",
+      num: "01",
+      label: "start",
+      ground: "paper",
+      handoff: "In das Rückdisplay der Kamera zoomen, bis Teil 02 die Seite füllt.",
+      eyebrow: "Fotograf seit 2010 — 100% Liebe, 10% Einhornglitzer",
+      claim:
+        "Portraits, Hochzeiten und Kampagnen — und Creatives für Marken wie " +
+        "TEDi, Huawei und E.ON. Analog im Blick, digital im Werkzeug.",
+      hintPointer: "Beweg den Zeiger. Dann drück mich.",
+      hintTouch: "Tipp mich an.",
+    },
+
+    {
+      id: "ueber",
+      num: "02",
+      label: "über mich",
+      ground: "paper",
+      handoff: "Die Wörter lassen eine Linie zurück, der Raum wird dunkel.",
+      /* Füllt sich beim Scrollen von blass zu Tusche.
+         `objects` sind die kleinen 3D-Dinger neben den Wörtern (Durchgang 5):
+         `after` ist das Wort, hinter dem das Objekt steht. */
+      paragraphs: [
+        {
+          text: "Hi, ich bin Dennis — AI Application Engineer bei Mawave und seit 2010 Fotograf mit Sitz in Köln.",
+          objects: [{ after: "Fotograf", asset: "obj-kamera.webp", alt: "Kamera" }],
+        },
+        {
+          text: "Hinter der Kamera gilt meine Leidenschaft den Menschen: Portraits, Hochzeiten und Business-Fotografie, die echte Momente festhält statt gestellter Bilder.",
+          objects: [{ after: "Hochzeiten", asset: "obj-ring.webp", alt: "Ehering" }],
+        },
+        {
+          text: "Zehn Jahre Art Direction und Teamleitung, dann Creatives für Marken wie TEDi, Huawei und E.ON — heute baue ich nutzerzentrierte KI-Anwendungen an der Schnittstelle von Design und Software Engineering.",
+          objects: [{ after: "KI-Anwendungen", asset: "obj-funke.webp", alt: "Funke" }],
+        },
+        {
+          text: "Was mich antreibt: verschiedene Kunstformen zu verschmelzen — analog und digital, Handwerk und KI — und daraus Dinge zu bauen, die es so noch nicht gab.",
+          objects: [{ after: "bauen", asset: "obj-drucker.webp", alt: "3D-Drucker" }],
+        },
+      ],
+      /* Werdegang und Leistungen bleiben auf der Startseite (entschieden
+         am 21.12.) — die Story verlinkt dorthin, statt sie zu wiederholen. */
+      backlink: { label: "Werdegang und Leistungen auf der Startseite", href: "/#werdegang" },
+    },
+
+    {
+      id: "fotografie",
+      num: "03",
+      label: "fotografie",
+      ground: "dark",
+      handoff: "Die Bilder ziehen sich auf einen Lichtpunkt zusammen, der in die Projektorlinse fliegt.",
+      heading: "Fotografie",
+      /* Die Bilder liegen schon als AVIF im Repo und sind optimiert
+         (Stand 24.08.2026, lange Kante max. 2000px). Nicht neu erzeugen. */
+      sets: [
+        {
+          id: "portraits",
+          titel: "Portraits",
+          tag: "Fotografie",
+          bilder: [
+            "../assets/portraits/portrait-1.avif",
+            "../assets/portraits/portrait-2.avif",
+            "../assets/portraits/portrait-3.avif",
+            "../assets/portraits/portrait-4.avif",
+            "../assets/portraits/portrait-5.avif",
+            "../assets/portraits/portrait-6.avif",
+            "../assets/portraits/portrait-7.avif",
+            "../assets/portraits/portrait-8.avif",
+            "../assets/portraits/portrait-9.avif",
+          ],
+          alt: "Portraitfotografie von Dennis Gall",
+        },
+        {
+          id: "hochzeiten",
+          titel: "Hochzeiten",
+          tag: "Fotografie",
+          bilder: [
+            "../assets/hochzeiten/hochzeit-1.avif",
+            "../assets/hochzeiten/hochzeit-2.avif",
+            "../assets/hochzeiten/hochzeit-3.avif",
+            "../assets/hochzeiten/hochzeit-4.avif",
+            "../assets/hochzeiten/hochzeit-5.avif",
+            "../assets/hochzeiten/hochzeit-6.avif",
+            "../assets/hochzeiten/hochzeit-7.avif",
+            "../assets/hochzeiten/hochzeit-8.avif",
+          ],
+          alt: "Hochzeitsfotografie von Dennis Gall",
+        },
+        {
+          id: "business",
+          titel: "Business",
+          tag: "Fotografie",
+          bilder: [
+            "../assets/business/business-1.avif",
+            "../assets/business/business-2.avif",
+            "../assets/business/business-3.avif",
+            "../assets/business/business-4.avif",
+          ],
+          alt: "Businessfotografie von Dennis Gall",
+        },
+      ],
+      hintPointer: "Schieb die Bilder zur Seite.",
+      hintTouch: "Wisch die Bilder zur Seite.",
+    },
+
+    {
+      id: "gebaut",
+      num: "04",
+      label: "gebaut",
+      ground: "dark",
+      handoff: "Der Raum wird wieder hell, zurück auf Papier.",
+      heading: "Gebaut",
+      hintPointer: "Klick den Projektor oder nimm die Pfeiltasten.",
+      hintTouch: "Tipp für die nächste Arbeit.",
+      /* Dias im Projektor. Texte wörtlich aus den Bildunterschriften
+         der Startseite. */
+      slides: [
+        {
+          titel: "Clawd Meter",
+          tag: "Tool & 3D-Druck",
+          bild: "../assets/freie-arbeiten/clawd-meter-1.avif",
+          text: "Ein Schreibtisch-Begleiter aus selbst modelliertem 3D-Druck-Gehäuse und eigenem Tool: Das Mini-Display zeigt die aktuelle Claude-Nutzung — und das Maskottchen Clawd verzieht je nach verbleibendem Kontingent das Gesicht.",
+          link: { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/clawd-meter" },
+        },
+        {
+          titel: "Konfiguration im Browser",
+          tag: "Interface",
+          bild: "../assets/freie-arbeiten/clawd-meter-2.avif",
+          text: "Anzeigen, Maskottchen und Wetterdaten lassen sich direkt über eine kleine Weboberfläche auf dem Gerät einstellen.",
+          link: null,
+        },
+        {
+          titel: "PSD Exporter & Importer",
+          tag: "Figma-Plugin",
+          bild: "../assets/freie-arbeiten/psd-plugin.avif",
+          text: "Ein Figma-Plugin, das den Bruch zwischen Figma und Photoshop schließt: Es überträgt Layouts in beide Richtungen — samt Textstilen, Vektoren, Verläufen, Masken, Effekten und Ebenenstruktur.",
+          link: { label: "Plugin bei Figma ↗", href: "https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" },
+        },
+        {
+          titel: "Foto trifft KI",
+          tag: "Digital Design",
+          bild: "../assets/digitaldesign/digitaldesign.avif",
+          text: "Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.",
+          link: null,
+        },
+      ],
+    },
+
+    {
+      id: "hallo",
+      num: "05",
+      label: "sag hallo",
+      ground: "paper",
+      handoff: null, // Ende
+      /* Gleiche Füll-Mechanik wie Teil 02, damit es endet, wo es anfing. */
+      heading: "Lass uns etwas Großes schaffen.",
+      text: "Schreib mir, wenn du etwas vorhast — oder sag einfach hallo.",
+      mail: "mail@dennisgall.de",
+      instagram: { label: "@monsieurfux", href: "https://www.instagram.com/monsieurfux" },
+      telefon: { label: "+49 176 61 61 86 76", href: "tel:+4917661618676", note: "Auftragsanfragen bitte per E-Mail" },
+      backlink: { label: "Zur klassischen Seite", href: "/" },
+    },
+  ],
+
+  /* Die vier Ecken des Kamera-Rückdisplays im Originalbild, in Pixeln.
+     Wird in Durchgang 5 gemessen — vorher kann der Zoom nicht sitzen.
+     Guide Kap. 07: am ORIGINALBILD messen, nicht am skalierten. */
+  screen: {
+    gemessenAn: null,          // Dateiname + Pixelmaße, sobald gemessen
+    topLeft: null,
+    topRight: null,
+    bottomRight: null,
+    bottomLeft: null,
+  },
+
+  /* Flipbook — Durchgang 2 */
+  flipbook: {
+    dir: "../assets/play/",
+    prefix: "turn",
+    pad: 2,
+    count: 45,                 // turn00 … turn44
+    ext: "webp",
+  },
+
+  rechtliches: [
+    { label: "Impressum", href: "../impressum.html" },
+    { label: "Datenschutz", href: "../datenschutz.html" },
+  ],
+
+  copyright: "© 2026 Dennis Gall — gebaut in Köln",
+};

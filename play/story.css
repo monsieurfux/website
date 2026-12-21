@@ -1,0 +1,214 @@
+/* ═══════════════════════════════════════════════════════════════
+   story.css — Durchgang 0: Tokens und Gerüst.
+   Noch keine Übergänge, keine Effekte. Nur: die fünf Teile stehen
+   untereinander, der Hell-Dunkel-Hell-Bogen ist sichtbar angelegt.
+   ═══════════════════════════════════════════════════════════════ */
+
+:root {
+  /* Aus style.css übernommen — eine Marke, zwei Seiten */
+  --bg: #0a0a0c;
+  --ink: #f4f1f2;
+  --ink-muted: rgba(244, 241, 242, 0.62);
+  --ink-faint: rgba(244, 241, 242, 0.32);
+  --accent: #ff3d8e;
+
+  /* NEU und der einzige neue Wert: Die Startseite hat keinen hellen
+     Grund. Die Story braucht ihn, weil der ganze Bogen hell → dunkel →
+     hell daran hängt (Guide Kap. 02). */
+  --paper: #f2ede6;
+  --paper-ink: #16151a;
+  --paper-ink-muted: rgba(22, 21, 26, 0.62);
+  --paper-ink-faint: rgba(22, 21, 26, 0.3);
+
+  --font-display: "Space Grotesk", -apple-system, sans-serif;
+  --font-serif: "Fraunces", Georgia, serif;
+  --font-mono: "IBM Plex Mono", monospace;
+
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-dramatic: cubic-bezier(0.77, 0, 0.175, 1);
+
+  --gut: clamp(1.25rem, 4vw, 4rem);
+  --measure: 34ch;
+}
+
+* { margin: 0; padding: 0; box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+
+body {
+  background: var(--paper);
+  color: var(--paper-ink);
+  font-family: var(--font-display);
+  font-size: 1rem;
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+  /* Der Grundwechsel ist die Dramaturgie — darum hier, nicht pro Teil */
+  transition: background-color 900ms var(--ease-out), color 900ms var(--ease-out);
+}
+
+/* Die Teile schalten den Grund der ganzen Seite um, nicht ihren eigenen.
+   Sonst sieht man beim Übergang eine Kante statt eines Raumwechsels. */
+body[data-ground="dark"] {
+  background: var(--bg);
+  color: var(--ink);
+}
+
+img { max-width: 100%; height: auto; display: block; }
+a { color: inherit; }
+button { font: inherit; color: inherit; background: none; border: 0; cursor: pointer; }
+::selection { background: var(--accent); color: var(--paper); }
+
+:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 3px;
+  border-radius: 2px;
+}
+:focus:not(:focus-visible) { outline: none; }
+
+.mono {
+  font-family: var(--font-mono);
+  font-size: 0.68rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sr {
+  position: absolute; width: 1px; height: 1px;
+  overflow: hidden; clip-path: inset(50%); white-space: nowrap;
+}
+
+/* ---------- Teile ---------- */
+
+.part {
+  position: relative;
+  min-height: 100svh;
+  padding: clamp(4rem, 12vh, 8rem) var(--gut);
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.4rem;
+}
+
+.part__num {
+  color: var(--paper-ink-faint);
+  letter-spacing: 0.2em;
+}
+body[data-ground="dark"] .part__num { color: var(--ink-faint); }
+
+.part__heading {
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 8vw, 5.5rem);
+  line-height: 0.95;
+  letter-spacing: -0.04em;
+}
+.part__heading em {
+  font-family: var(--font-serif);
+  font-style: italic;
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.part__text {
+  max-width: var(--measure);
+  font-size: clamp(1rem, 1.6vw, 1.2rem);
+}
+.part__text + .part__text { margin-top: 0.9rem; }
+
+.part__hint {
+  color: var(--paper-ink-faint);
+  margin-top: 0.6rem;
+}
+
+/* Zeiger- oder Tippfassung. Standard ist Tippen: wer keine Media-Query
+   ausgewertet bekommt, liest lieber "tipp" als "beweg den Zeiger". */
+.only-pointer { display: none; }
+@media (hover: hover) and (pointer: fine) {
+  .only-pointer { display: inline; }
+  .only-touch { display: none; }
+}
+body[data-ground="dark"] .part__hint { color: var(--ink-faint); }
+
+.part__backlink {
+  margin-top: 1.4rem;
+  display: inline-block;
+  width: fit-content;
+  border-bottom: 1px solid currentColor;
+  padding-bottom: 2px;
+  text-decoration: none;
+  font-size: 0.9rem;
+}
+.part__backlink:hover { color: var(--accent); border-color: var(--accent); }
+
+/* Platzhalter, solange die Assets aus Durchgang 1–7 fehlen.
+   Bewusst sichtbar: ein leeres Feld verschleiert, was noch fehlt. */
+.stub {
+  border: 1px dashed var(--paper-ink-faint);
+  border-radius: 4px;
+  padding: 1.2rem;
+  color: var(--paper-ink-muted);
+  max-width: 44ch;
+  font-size: 0.85rem;
+}
+body[data-ground="dark"] .stub {
+  border-color: var(--ink-faint);
+  color: var(--ink-muted);
+}
+.stub b { display: block; margin-bottom: 0.3rem; color: var(--accent); }
+
+/* ---------- Mail und Links in Teil 05 ---------- */
+
+.hallo__mail {
+  display: inline-block;
+  font-size: clamp(1.1rem, 3vw, 2rem);
+  letter-spacing: -0.02em;
+  text-decoration: none;
+  border-bottom: 2px solid var(--accent);
+  padding-bottom: 3px;
+  width: fit-content;
+}
+.hallo__rows { display: grid; gap: 0.5rem; margin-top: 1.4rem; }
+.hallo__rows a { text-decoration: none; border-bottom: 1px solid currentColor; }
+.hallo__rows a:hover { color: var(--accent); border-color: var(--accent); }
+
+/* ---------- Footer: Impressum und Datenschutz ----------
+   Der Guide sieht das nicht vor, weil Vivian es nicht braucht. In
+   Deutschland ist es Pflicht und darf nicht hinter 16 Bildschirmhöhen
+   verschwinden — darum zusätzlich als feste Leiste (siehe .legal). */
+
+.foot {
+  padding: 1.5rem var(--gut) 2.5rem;
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  border-top: 1px solid var(--paper-ink-faint);
+}
+body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
+.foot a { text-decoration: none; }
+.foot a:hover { color: var(--accent); }
+.foot__links { display: flex; gap: 1.4rem; }
+
+.legal {
+  position: fixed;
+  right: var(--gut);
+  bottom: 0.9rem;
+  z-index: 60;
+  display: flex;
+  gap: 1rem;
+  mix-blend-mode: difference;
+  color: #fff;
+}
+.legal a { text-decoration: none; opacity: 0.55; }
+.legal a:hover { opacity: 1; }
+@media (max-width: 640px) { .legal { display: none; } } /* mobil nur im Footer */
+
+/* ---------- Reduced Motion ----------
+   Durchgang 9 baut die ruhige Langfassung aus. Hier schon die Basis:
+   kein weicher Grundwechsel, kein Smooth-Scroll. */
+
+@media (prefers-reduced-motion: reduce) {
+  html { scroll-behavior: auto; }
+  body { transition: none; }
+}

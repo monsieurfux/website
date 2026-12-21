@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+  <title>Dennis Gall — Fotografie, Design &amp; AI zum Anfassen</title>
+  <meta name="description" content="Eine Seite zum Spielen: Dennis Gall, Fotograf aus Köln und AI Application Engineer. Portraits, Hochzeiten, Business — und was dabei entsteht, wenn Handwerk auf KI trifft.">
+  <link rel="canonical" href="https://dennisgall.de/play/">
+
+  <!-- Noindex bis die Story fertig ist: eine halbe Seite soll nicht
+       gegen die Startseite ranken. Raus in Durchgang 10. -->
+  <meta name="robots" content="noindex, follow">
+
+  <link rel="icon" href="../favicon.ico" sizes="32x32">
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="../apple-touch-icon.png">
+  <meta name="theme-color" content="#f2ede6">
+
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Dennis Gall">
+  <meta property="og:locale" content="de_DE">
+  <meta property="og:url" content="https://dennisgall.de/play/">
+  <meta property="og:title" content="Dennis Gall — Fotografie, Design &amp; AI zum Anfassen">
+  <meta property="og:description" content="Eine Seite zum Spielen: Portraits, Hochzeiten, Business — und was entsteht, wenn Handwerk auf KI trifft.">
+  <!-- og:image kommt in Durchgang 10, solange das der Story-Look noch nicht steht -->
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..700;1,9..144,300..700&family=Space+Grotesk:wght@400;500;700&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="story.css">
+</head>
+<body>
+
+  <h1 class="sr">Dennis Gall — Fotografie, Design und AI. Eine Seite zum Spielen.</h1>
+
+  <!-- story.js baut die fünf Teile aus content.js hier hinein.
+       Kein Text im Markup: er stünde sonst an zwei Stellen. -->
+  <main id="story"></main>
+
+  <noscript>
+    <p style="padding:2rem;max-width:40ch">
+      Diese Seite lebt von Bewegung und braucht JavaScript.
+      Alle Inhalte stehen auch auf der <a href="/">klassischen Startseite</a>.
+    </p>
+  </noscript>
+
+  <script src="content.js"></script>
+  <script src="story.js"></script>
+</body>
+</html>
