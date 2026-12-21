@@ -12,6 +12,15 @@
   --ink-faint: rgba(244, 241, 242, 0.32);
   --accent: #ff3d8e;
 
+  /* Das Marken-Pink traegt auf Dunkel (5,94:1), aber nicht auf Papier
+     (2,89:1). Statt die Marke zu verbiegen zwei Papier-Varianten, nur
+     fuer Text auf hellem Grund; --accent bleibt ueberall sonst gleich.
+       --accent-paper  3,00:1 — reicht fuer grosse Schrift, optisch
+                       kaum vom Marken-Pink zu unterscheiden
+       --accent-ink    4,50:1 — fuer kleine Schrift */
+  --accent-paper: #ff3388;
+  --accent-ink: #d8005a;
+
   /* NEU und der einzige neue Wert: Die Startseite hat keinen hellen
      Grund. Die Story braucht ihn, weil der ganze Bogen hell → dunkel →
      hell daran hängt (Guide Kap. 02).
@@ -74,7 +83,8 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 
 .mono {
   font-family: var(--font-mono);
-  font-size: 0.68rem;
+  /* 11px: unter dieser Grenze faellt Funktionstext auseinander. */
+  font-size: 0.6875rem;
   letter-spacing: 0.16em;
   text-transform: uppercase;
 }
@@ -97,10 +107,11 @@ button { font: inherit; color: inherit; background: none; border: 0; cursor: poi
 }
 
 .part__num {
-  color: var(--paper-ink-faint);
+  /* muted statt faint: faint ist 1,93:1 und damit unter AA. */
+  color: var(--paper-ink-muted);
   letter-spacing: 0.2em;
 }
-body[data-ground="dark"] .part__num { color: var(--ink-faint); }
+body[data-ground="dark"] .part__num { color: var(--ink-muted); }
 
 .part__heading {
   font-family: var(--font-display);
@@ -113,8 +124,10 @@ body[data-ground="dark"] .part__num { color: var(--ink-faint); }
   font-family: var(--font-serif);
   font-style: italic;
   font-weight: 400;
-  color: var(--accent);
+  color: var(--accent-paper);
 }
+/* Auf Dunkel traegt das Marken-Pink selbst (5,94:1). */
+body[data-ground="dark"] .part__heading em { color: var(--accent); }
 
 .part__text {
   max-width: var(--measure);
@@ -123,7 +136,7 @@ body[data-ground="dark"] .part__num { color: var(--ink-faint); }
 .part__text + .part__text { margin-top: 0.9rem; }
 
 .part__hint {
-  color: var(--paper-ink-faint);
+  color: var(--paper-ink-muted);
   margin-top: 0.6rem;
 }
 
@@ -134,7 +147,7 @@ body[data-ground="dark"] .part__num { color: var(--ink-faint); }
   .only-pointer { display: inline; }
   .only-touch { display: none; }
 }
-body[data-ground="dark"] .part__hint { color: var(--ink-faint); }
+body[data-ground="dark"] .part__hint { color: var(--ink-muted); }
 
 .part__backlink {
   margin-top: 1.4rem;
@@ -418,13 +431,15 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 /* ---------- Teil 02: der Absatz füllt sich Wort für Wort ---------- */
 
 .w {
-  color: var(--paper-ink-faint);
+  /* Ungefuellt war 1,93:1 — Text, den man noch nicht lesen kann, ist
+     trotzdem Text. muted → voller Ton traegt den Effekt genauso. */
+  color: var(--paper-ink-muted);
   transition: color 260ms var(--ease-out);
 }
 
 .w.an { color: var(--paper-ink); }
 
-body[data-ground="dark"] .w { color: var(--ink-faint); }
+body[data-ground="dark"] .w { color: var(--ink-muted); }
 body[data-ground="dark"] .w.an { color: var(--ink); }
 
 /* Die 3D-Objekte hängen hinter ihren Wörtern in der Zeile. Höhe in em,
@@ -498,6 +513,10 @@ body[data-ground="paper"] .bogen__kopf {
   position: relative;
   margin: 0;
   aspect-ratio: 4 / 5;
+  /* Streifen unter dem Bild fuer die Nummer. Vorher lag sie auf dem Foto,
+     und was dort an Kontrast herauskam, hing am Motiv — gemessen 3,1 bis
+     4,0:1. Jetzt steht sie auf der Kachel, wie auf dem Filmrand. */
+  padding-bottom: 1.45rem;
   /* Der Rand zwischen den Negativen: ein Hauch neben dem Grund. */
   background: rgba(244, 241, 242, 0.04);
 }
@@ -522,17 +541,17 @@ body[data-ground="paper"] .blatt { background: rgba(22, 21, 26, 0.04); }
 .blatt__nr {
   position: absolute;
   left: 0.3rem;
-  bottom: 0.2rem;
+  bottom: 0.15rem;
   font-family: var(--font-mono);
-  font-size: 0.6rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.1em;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
   pointer-events: none;
   transition: color 600ms var(--ease-out);
 }
 .blatt.da .blatt__nr { color: var(--accent); }
-body[data-ground="paper"] .blatt__nr { color: var(--paper-ink-faint); }
-body[data-ground="paper"] .blatt.da .blatt__nr { color: var(--accent); }
+body[data-ground="paper"] .blatt__nr { color: var(--paper-ink-muted); }
+body[data-ground="paper"] .blatt.da .blatt__nr { color: var(--accent-ink); }
 
 /* Die Linie, die Teil 02 zurücklässt (Guide: „leave a line behind").
    Sie zieht sich auf, während Teil 03 hereinkommt, und ist dann die
@@ -617,9 +636,9 @@ body[data-ground="paper"] .blatt.da .blatt__nr { color: var(--accent); }
   right: 0.5rem;
   bottom: 0.35rem;
   font-family: var(--font-mono);
-  font-size: 0.62rem;
+  font-size: 0.6875rem;
   letter-spacing: 0.12em;
-  color: var(--ink-faint);
+  color: var(--ink-muted);
 }
 
 .dia__text { min-height: 9.5rem; }

@@ -562,13 +562,47 @@ Entscheidung des Nutzers.
 
 ---
 
-## Durchgang 10 — Online
+## Durchgang 10 — Online ✅
 
-- [ ] Eigener Branch, PR, du schaust drauf
-- [ ] `/play/` in die Sitemap, `canonical` sitzt
-- [ ] Eigenes OG-Bild für die Story
-- [ ] Startseite verlinkt die Story, Story verlinkt zurück
+- [x] Eigener Branch, PR, du schaust drauf
+- [x] `/play/` in die Sitemap, `canonical` sitzt
+- [x] Eigenes OG-Bild für die Story
+- [x] Startseite verlinkt die Story, Story verlinkt zurück
 - [ ] Erst nach deinem OK überlegen, ob sie die Startseite wird
+
+**Was anders kam:** Beim Abnehmen habe ich den Design-Detektor zum ersten
+Mal auf die *gerenderte* Seite losgelassen statt nur per Regex auf die
+Dateien. 63 Befunde. Davon waren rund drei Viertel Artefakte: der Detektor
+misst einen Standbild-Zustand am Seitenanfang, und Teil 03 und 04 laufen
+dunkel, stehen dort aber noch auf Papiergrund.
+
+Mein eigener Gegencheck war anfangs genauso unbrauchbar — drei Läufe, drei
+Zahlen (31, 10, 60), weil ich mitten in Überblendung und Fülleffekt gemessen
+habe. Verlässlich wurde es erst in zwei Schritten: die Token-Paare statisch
+durchrechnen, und dann über 15 Scrollpunkte je Element den *schlechtesten*
+Fall nehmen. 188 Textelemente, am Ende null Durchfaller.
+
+Echt und behoben:
+- `--*-faint` als Textfarbe war 1,93:1 (Papier) und 2,62:1 (dunkel). Teil-
+  nummern, Hinweise, Blattnummern und der ungefüllte Zustand der Füll-
+  mechanik laufen jetzt auf `muted` (4,83:1 / 7,01:1). Als Rahmen- und
+  Flächenfarbe bleibt `faint`.
+- Mikrotypo lag bei 10,88 px, die Blattnummer bei 9,6 px. Alles auf
+  mindestens 11 px.
+- Marken-Pink auf Papier ist 2,89:1. Statt die Marke zu ändern zwei
+  Papier-Tokens: `--accent-paper` (3,00:1, optisch kaum unterscheidbar,
+  für Überschriften) und `--accent-ink` (4,50:1, für kleine Schrift).
+  `--accent` selbst bleibt überall `#ff3d8e`.
+- Die Blattnummer lag **auf dem Foto**. Ihr Kontrast hing am Motiv, gemessen
+  3,1 bis 4,0:1 — und mein CSS-Check hat das übersehen, weil er gegen die
+  Elternfarbe misst statt gegen Pixel. Sie steht jetzt in einem eigenen
+  Streifen unter dem Bild, wie auf dem Filmrand. Kleinste Luft über 21
+  Blätter: 3,2 px.
+
+Offen gelassen: der Detektor meldet `kicker-above-heading` für die
+nummerierten Teilüberschriften („04 — gebaut"). Das ist die Gliederung aus
+der Vorlage und steht so im Plan — entfernen wäre eine Designentscheidung,
+keine Korrektur.
 
 ---
 
