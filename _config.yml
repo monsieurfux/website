@@ -1,0 +1,4 @@
+# GitHub Pages baut die Seite mit Jekyll und liefert sonst jede Datei im
+# Repo aus. Die Bauplaene unter docs/ sind Arbeitsnotizen, keine Seiten.
+exclude:
+  - docs
