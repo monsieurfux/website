@@ -1,0 +1,293 @@
+/* ═══════════════════════════════════════════════════════════════
+   content.js — ALLES, was auf der Story Text, Link oder Zahl ist.
+
+   Der Guide macht diese Datei zum allerersten Schritt (Kap. 09), und
+   zwar aus einem Grund: Sobald die Übergänge stehen, hängt ein neues
+   Foto sonst an vier Stellen gleichzeitig. Hier ist es eine Zeile.
+
+   REGEL: Kein Text im Markup. Nichts hier drin wird in index.html
+   wiederholt — story.js baut die Teile aus diesem Objekt.
+
+   Alle Texte sind von der Startseite übernommen, nicht neu geschrieben.
+   ═══════════════════════════════════════════════════════════════ */
+
+const CONTENT = {
+
+  meta: {
+    title: "Dennis Gall — Fotografie, Design & AI zum Anfassen",
+    description:
+      "Eine Seite zum Spielen: Dennis Gall, Fotograf aus Köln und AI Application Engineer. " +
+      "Portraits, Hochzeiten, Business — und was dabei entsteht, wenn Handwerk auf KI trifft.",
+    canonical: "https://dennisgall.de/play/",
+    ogImage: "https://dennisgall.de/assets/play/og-play.jpg", // Durchgang 10
+  },
+
+  /* Die fünf Teile. Reihenfolge = Scroll-Reihenfolge.
+     `ground` steuert den Hell-Dunkel-Hell-Bogen, `handoff` beschreibt,
+     wie dieser Teil in den nächsten übergeht (Guide Kap. 02). */
+  parts: [
+
+    {
+      id: "start",
+      num: "01",
+      label: "start",
+      ground: "paper",
+      handoff: "In das Rückdisplay der Kamera zoomen, bis Teil 02 die Seite füllt.",
+      eyebrow: "Fotograf seit 2010 — 100% Liebe, 10% Einhornglitzer",
+      claim:
+        "Portraits, Hochzeiten und Kampagnen — und Creatives für Marken wie " +
+        "TEDi, Huawei und E.ON. Analog im Blick, digital im Werkzeug.",
+      /* Die Figur. `still` ist zugleich Frame 18 des Flipbooks (siehe
+         `flipbook` unten) — Standbild und Drehung kommen aus derselben
+         Quelle, sonst springt das Aussehen beim ersten Mausweg.
+         `displayBox` ist das Rückdisplay in Prozent des Bildes — dort
+         liegt in Durchgang 5 die Live-Sektion (Guide Kap. 07). */
+      figur: {
+        still: "../assets/play/figur-master.webp",
+        alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
+        /* Am Standbild gemessen, nicht geschätzt: eine zusammenhängende
+           Fläche der Displayfarbe, x 315..551 / y 863..1023 bei 900x1201.
+           Füllgrad 100,000 % ohne die 4px abgerundeten Ecken, also ragt
+           NICHTS hinein — keine freigestellte Kamera-Ebene nötig. Kanten
+           achsparallel (obere Zeile 316..548, untere 316..549), also auch
+           keine Vier-Ecken-Entzerrung: ein Rechteck reicht. */
+        displayBox: { x: 35.00, y: 71.86, w: 26.33, h: 13.41 },
+        /* Druck (Durchgang 4): er hebt die Kamera, löst aus, der Blitz
+           geht los, er senkt sie wieder. Erstes und letztes Frame sind
+           das Standbild, deshalb sind Ein- und Ausblende unsichtbar. */
+        druck: {
+          video: "../assets/play/druck.mp4",
+          label: "Dennis als 3D-Figur mit Kamera — drücken, dann fotografiert er dich",
+        },
+      },
+      hintPointer: "Beweg den Zeiger. Dann drück mich.",
+      hintTouch: "Zieh mich. Oder tipp mich an.",
+    },
+
+    {
+      id: "ueber",
+      num: "02",
+      label: "über mich",
+      ground: "paper",
+      handoff: "Die Wörter lassen eine Linie zurück, der Raum wird dunkel.",
+      /* Füllt sich beim Scrollen von blass zu Tusche, Wort für Wort.
+         `objects` sind die kleinen 3D-Dinger neben den Wörtern:
+         `after` ist das Wort, hinter dem das Objekt steht.
+
+         Der ERSTE Absatz ist der Vorspann: er läuft im Rückdisplay der
+         Kamera und füllt beim Hineinzoomen den Schirm (Guide Kap. 07).
+         Die übrigen stehen in dieser Sektion. Nichts doppelt. */
+      paragraphs: [
+        {
+          text: "Hi, ich bin Dennis — AI Application Engineer bei Mawave und seit 2010 Fotograf mit Sitz in Köln.",
+          objects: [{ after: "Fotograf", asset: "../assets/play/obj-kamera.webp", alt: "Kamera" }],
+        },
+        {
+          text: "Hinter der Kamera gilt meine Leidenschaft den Menschen: Portraits, Hochzeiten und Business-Fotografie, die echte Momente festhält statt gestellter Bilder.",
+          objects: [{ after: "Hochzeiten", asset: "../assets/play/obj-ring.webp", alt: "Ehering" }],
+        },
+        {
+          text: "Zehn Jahre Art Direction und Teamleitung, dann Creatives für Marken wie TEDi, Huawei und E.ON — heute baue ich nutzerzentrierte KI-Anwendungen an der Schnittstelle von Design und Software Engineering.",
+          objects: [{ after: "KI-Anwendungen", asset: "../assets/play/obj-funke.webp", alt: "Funke" }],
+        },
+        {
+          text: "Was mich antreibt: verschiedene Kunstformen zu verschmelzen — analog und digital, Handwerk und KI — und daraus Dinge zu bauen, die es so noch nicht gab.",
+          objects: [{ after: "bauen", asset: "../assets/play/obj-drucker.webp", alt: "3D-Drucker" }],
+        },
+      ],
+      /* Werdegang und Leistungen bleiben auf der Startseite (entschieden
+         am 21.12.) — die Story verlinkt dorthin, statt sie zu wiederholen. */
+      backlink: { label: "Werdegang und Leistungen auf der Startseite", href: "/#werdegang" },
+    },
+
+    {
+      id: "fotografie",
+      num: "03",
+      label: "fotografie",
+      ground: "dark",
+      handoff: "Die Bilder ziehen sich auf einen Lichtpunkt zusammen, der das Display in Teil 04 einschaltet.",
+      heading: "Fotografie",
+      /* Teil 03 ist ein Kontaktbogen: die Bilder liegen klein nebeneinander
+         und entwickeln sich, wo der Zeiger hinkommt (Dunkelkammer).
+
+         Deshalb NICHT die Galeriebilder aus assets/<serie>/, sondern
+         Blätter in Bogengröße: lange Kante 700px, avifenc -q 52. 21 Stück,
+         377 KB statt 2328 KB — und bei ~350px Darstellung auf 2x-Schirmen
+         immer noch sauber. Erzeugt aus genau denselben Dateien:
+           assets/portraits/  assets/hochzeiten/  assets/business/
+         Die Originale bleiben unangetastet und liegen weiter im Repo. */
+      sets: [
+        {
+          id: "portraits",
+          titel: "Portraits",
+          tag: "Fotografie",
+          bilder: [
+            "../assets/play/bogen/portrait-1.avif",
+            "../assets/play/bogen/portrait-2.avif",
+            "../assets/play/bogen/portrait-3.avif",
+            "../assets/play/bogen/portrait-4.avif",
+            "../assets/play/bogen/portrait-5.avif",
+            "../assets/play/bogen/portrait-6.avif",
+            "../assets/play/bogen/portrait-7.avif",
+            "../assets/play/bogen/portrait-8.avif",
+            "../assets/play/bogen/portrait-9.avif",
+          ],
+          alt: "Portraitfotografie von Dennis Gall",
+        },
+        {
+          id: "hochzeiten",
+          titel: "Hochzeiten",
+          tag: "Fotografie",
+          bilder: [
+            "../assets/play/bogen/hochzeit-1.avif",
+            "../assets/play/bogen/hochzeit-2.avif",
+            "../assets/play/bogen/hochzeit-3.avif",
+            "../assets/play/bogen/hochzeit-4.avif",
+            "../assets/play/bogen/hochzeit-5.avif",
+            "../assets/play/bogen/hochzeit-6.avif",
+            "../assets/play/bogen/hochzeit-7.avif",
+            "../assets/play/bogen/hochzeit-8.avif",
+          ],
+          alt: "Hochzeitsfotografie von Dennis Gall",
+        },
+        {
+          id: "business",
+          titel: "Business",
+          tag: "Fotografie",
+          bilder: [
+            "../assets/play/bogen/business-1.avif",
+            "../assets/play/bogen/business-2.avif",
+            "../assets/play/bogen/business-3.avif",
+            "../assets/play/bogen/business-4.avif",
+          ],
+          alt: "Businessfotografie von Dennis Gall",
+        },
+        /* Stand bis zur Werkbank in Teil 04. Es ist ein Bild und nichts
+           Gebautes, also gehört es auf den Bogen. */
+        {
+          id: "digital",
+          titel: "Foto trifft KI",
+          tag: "Digital Design",
+          satz: "Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.",
+          bilder: ["../assets/play/bogen/foto-trifft-ki.avif"],
+          alt: "Portrait mit KI-generierten Elementen von Dennis Gall",
+        },
+      ],
+      hintPointer: "Fahr über den Bogen. Die Bilder entwickeln sich.",
+      hintTouch: "Scroll weiter. Die Bilder entwickeln sich.",
+    },
+
+    {
+      id: "gebaut",
+      num: "04",
+      label: "gebaut",
+      ground: "dark",
+      handoff: "Der Raum wird wieder hell, zurück auf Papier.",
+      heading: "Gebaut",
+      hintPointer: "Bedien, was vorn steht. Oder hol das nächste Gerät nach vorn.",
+      hintTouch: "Tipp an, was vorn steht. Oder hol das nächste Gerät nach vorn.",
+      /* Die Werkbank: jedes Projekt steht als Gerät da, statt abfotografiert
+         zu werden. Ein neues Projekt ist ein weiterer Eintrag:
+
+           bild     freigestelltes Objekt, frontal, Unterkante = Standlinie
+           mass     Pixelmaß der Datei [Breite, Höhe]
+           breit    Breite vorn, in Prozent der Bankbreite
+           anzeige  Displayfläche in Prozent des Bildes, am Bild gemessen
+                    (weglassen, wenn das Ding kein Display hat)
+           geraet   Name des Treibers in story.js, der die Anzeige laufen
+                    lässt (weglassen, wenn nichts läuft)
+           schein   Farbe, die das Display auf die Bank wirft
+
+         Texte wörtlich aus den Bildunterschriften der Startseite. */
+      objekte: [
+        {
+          id: "clawd",
+          kurz: "Clawd Meter",
+          titel: "Clawd Meter",
+          tag: "Tool & 3D-Druck",
+          text: "Ein Schreibtisch-Begleiter aus selbst modelliertem 3D-Druck-Gehäuse und eigenem Tool: Das Mini-Display zeigt die aktuelle Claude-Nutzung — und das Maskottchen Clawd verzieht je nach verbleibendem Kontingent das Gesicht. Anzeigen, Maskottchen und Wetterdaten lassen sich direkt über eine kleine Weboberfläche auf dem Gerät einstellen.",
+          link: { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/clawd-meter" },
+          bild: "../assets/play/werkbank/clawd.avif",
+          mass: [825, 555],
+          breit: 66,
+          anzeige: { x: 21.45, y: 14.05, w: 53.33, h: 57.48 },
+          schein: "#ff8a4c",
+          geraet: "clawd",
+          foto: { bild: "../assets/play/werkbank/clawd-foto.avif", mass: [640, 360], label: "Das echte Gerät", alt: "Foto des Clawd Meter auf einem dunklen Holztisch: oranges Gehäuse aus dem 3D-Drucker, leuchtendes Display mit zwei Augen" },
+        },
+        {
+          id: "psd",
+          kurz: "PSD-Plugin",
+          titel: "PSD Exporter & Importer",
+          tag: "Figma-Plugin",
+          text: "Ein Figma-Plugin, das den Bruch zwischen Figma und Photoshop schließt: Es überträgt Layouts in beide Richtungen — samt Textstilen, Vektoren, Verläufen, Masken, Effekten und Ebenenstruktur.",
+          link: { label: "Plugin bei Figma ↗", href: "https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" },
+          bild: "../assets/play/werkbank/monitor.avif",
+          mass: [588, 974],
+          breit: 40,
+          anzeige: { x: 8.33, y: 4.41, w: 82.82, h: 72.79 },
+          schein: "#b8e1e6",
+          geraet: "fenster",
+          fenster: [
+            { label: "Export", bild: "../assets/play/werkbank/psd-export.avif", grund: "#fffefb", alt: "Fenster des Plugins beim Export: Artboards auswählen, Umfang, Modus, Skalierung und DPI einstellen, als PSD exportieren" },
+            { label: "Import", bild: "../assets/play/werkbank/psd-import.avif", grund: "#1f1f20", alt: "Fenster des Plugins beim Import: Vorschau der PSD-Datei mit Maßen und Ebenenzahl, fehlende Schrift ersetzen, nach Figma importieren" },
+          ],
+        },
+      ],
+    },
+
+    {
+      id: "hallo",
+      num: "05",
+      label: "sag hallo",
+      ground: "paper",
+      handoff: null, // Ende
+      /* Gleiche Füll-Mechanik wie Teil 02, damit es endet, wo es anfing. */
+      heading: "Lass uns etwas Großes schaffen.",
+      text: "Schreib mir, wenn du etwas vorhast — oder sag einfach hallo.",
+      mail: "mail@dennisgall.de",
+      instagram: { label: "@monsieurfux", href: "https://www.instagram.com/monsieurfux" },
+      telefon: { label: "+49 176 61 61 86 76", href: "tel:+4917661618676", note: "Auftragsanfragen bitte per E-Mail" },
+      /* Der Ausgang. Benennt, was dort wartet — Werdegang und
+         Leistungen bleiben auf der Startseite, die Story ersetzt sie
+         nicht. Anders als der Rückverweis in Teil 02, der mitten im
+         Lesen direkt auf #werdegang springt: hier ist es der Weg
+         hinaus, also auf die Seite und nicht in einen Abschnitt. */
+      backlink: { label: "Zur Startseite: Werdegang, Leistungen und alle Arbeiten", href: "/" },
+    },
+  ],
+
+  /* Die vier Ecken des Kamera-Rückdisplays im Originalbild, in Pixeln.
+     Wird in Durchgang 5 gemessen — vorher kann der Zoom nicht sitzen.
+     Guide Kap. 07: am ORIGINALBILD messen, nicht am skalierten. */
+  screen: {
+    gemessenAn: null,          // Dateiname + Pixelmaße, sobald gemessen
+    topLeft: null,
+    topRight: null,
+    bottomRight: null,
+    bottomLeft: null,
+  },
+
+  /* Flipbook — die 45 Frames der Kopfdrehung (Durchgang 2).
+     turn00 schaut nach links, turn44 nach rechts. */
+  flipbook: {
+    dir: "../assets/play/",
+    prefix: "turn",
+    pad: 2,
+    count: 45,                 // turn00 … turn44
+    ext: "webp",
+    width: 900,
+    height: 1201,
+    /* Die gerade Haltung mit direktem Blick. NICHT die Mitte der Liste:
+       der Schwenk geht weiter nach rechts als nach links. Dieses Frame
+       ist zugleich das Standbild `figur.still`. */
+    neutral: 18,
+  },
+
+  rechtliches: [
+    { label: "Impressum", href: "../impressum.html" },
+    { label: "Datenschutz", href: "../datenschutz.html" },
+  ],
+
+  copyright: "© 2026 Dennis Gall — gebaut in Köln",
+};
