@@ -45,9 +45,9 @@ const CONTENT = {
         still: "../assets/play/figur-master.webp",
         alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
         frames: null,
-        /* Am Freisteller gemessen, nicht geschätzt: lückenlos über
-           313 Zeilen, x 619..1076 / y 1677..1990 bei 1752x2336. */
-        displayBox: { x: 35.33, y: 71.79, w: 26.08, h: 13.40 },
+        /* Am Standbild gemessen, nicht geschätzt: lückenlos über
+           160 Zeilen, x 316..551 / y 863..1022 bei 900x1201. */
+        displayBox: { x: 35.11, y: 71.86, w: 26.11, h: 13.24 },
       },
       hintPointer: "Beweg den Zeiger. Dann drück mich.",
       hintTouch: "Tipp mich an.",

@@ -19,7 +19,7 @@ Gelten für jeden Durchgang und jeden Prompt.
 
 | Token | Wert | Wofür |
 |---|---|---|
-| `--paper` | `#F2EDE6` | **neu** — heller Grund für Teil 01, 02, 05 |
+| `--paper` | `#FCEBED` | **neu** — heller Grund für Teil 01, 02, 05 |
 | `--bg` | `#0A0A0C` | dunkler Grund für Teil 03, 04 |
 | `--ink` | `#F4F1F2` | Schrift auf Dunkel |
 | `--accent` | `#FF3D8E` | durchgehend |
@@ -41,7 +41,7 @@ Bleiben wie auf der Startseite und decken sich zufällig genau mit der Dreiteilu
 Kommt **an den Anfang jedes Bild-Prompts**. Nicht umformulieren, sonst driften die Objekte auseinander.
 
 ```text
-The look: ink and neon pink. Warm off-white paper background (#F2EDE6) for the
+The look: ink and neon pink. Warm off-white paper background (#FCEBED) for the
 open parts, near-black (#0A0A0C) for the dark middle, one hot pink accent
 (#FF3D8E). Things are made of matte charcoal, brushed black metal and soft pink
 light. Lots of empty space. No cards, no boxes around things, no flat icons:
@@ -105,7 +105,7 @@ PRÜF DAS, ich habe es aus deinen Fotos abgelesen]. Calm, self-assured
 expression. They wear [Outfit]. Chest-up, centred, facing the viewer, holding
 a black mirrorless camera at chest height with both hands, the rear display
 facing the viewer and glowing plain flat hot pink (#FF3D8E) with nothing on it.
-Seamless warm off-white (#F2EDE6) backdrop, soft studio light, clean stylised
+Seamless warm off-white (#FCEBED) backdrop, soft studio light, clean stylised
 3D shading.
 ```
 
@@ -114,37 +114,97 @@ Seamless warm off-white (#F2EDE6) backdrop, soft studio light, clean stylised
 
 **Geprüft wenn:** Du sagst, das bist erkennbar du. Das ist die einzige Abnahme, die hier zählt.
 
-**Wichtig fürs Weitere:** flaches, einfarbiges Display (für Durchgang 5), ruhige Pose (alles, was später animiert, braucht einen stillen Körper), Hintergrund exakt `#F2EDE6`.
+**Wichtig fürs Weitere:** flaches, einfarbiges Display (für Durchgang 5), ruhige Pose (alles, was später animiert, braucht einen stillen Körper), Hintergrund exakt `#FCEBED`.
 
 ---
 
-## Durchgang 2 — Der Flipbook
+## Durchgang 2 — Der Flipbook ✅
 
-- [ ] 6-Sekunden-Video erzeugen, erstes **und** letztes Frame = `still.webp`
+**So gelaufen, nicht wie oben geplant.** Drei Erkenntnisse aus der Umsetzung:
+
+1. **„turn all the way across" erzeugt eine 360°-Drehung.** Der erste Versuch
+   (Higgsfield Seedance 2.0, 8 s) zeigte ab Frame 70 den Hinterkopf. Die
+   Formulierung muss den Winkel nennen *und* Profil und Hinterkopf ausdrücklich
+   verbieten.
+2. **Start- und Endframe auf dasselbe Bild zu setzen erzwingt den Rückweg.**
+   Besser: die beiden Extrempositionen als Keyframes pinnen, dann muss das
+   Modell nur noch dazwischen interpolieren.
+3. **Ein 5-s-Schwenk liefert zu wenig Frames.** Der brauchbare, zusammenhängende
+   Teil war nur 27 Frames lang. Mit 10 s wurden es 79.
+
+### Was tatsächlich gebaut wurde
+
+- [x] Vorlauf: zwei Extremposen aus einem ersten Clip gewinnen (Higgsfield,
+      Seedance 2.0, 5 s/720p) und als Keyframes hochladen
+- [x] **Magnific, Kling 2.5, 10 s, 1080p, 3:4, Start- *und* Endframe gepinnt**
+      (650 Credits/Take, zwei Takes). Prompt siehe unten.
+- [x] Take 1 verworfen: die Kamera wanderte 320 px. Take 2 steht auf 2 px genau.
+- [x] 242 Frames zerlegt, je Frame gemessen:
+      *Gierwinkel* (Schwerpunkt der Hautfläche relativ zur Kopfmitte),
+      *Kameraposition* (dunkelste Fläche der unteren Bildhälfte),
+      *Lidschlag* (Augenweiß im Band y 28–38 %, als **lokaler Einbruch** gegen
+      den gleitenden Median — ein fester Schwellwert verwechselt den
+      abgewandten Kopf mit geschlossenen Augen)
+- [x] Grundton auf exakt `#FCEBED` gezogen: Flutfüllung nur vom Rand her, damit
+      das eingeschlossene rosa Display nicht mitgefärbt wird; weicher Saum über
+      die Farbdistanz, dann deckend auf Papier gerechnet
+- [x] Jedes Frame an der Kameraposition des ersten ausgerichtet (±2 px)
+- [x] 45 Frames **nach Gierwinkel** gewählt, nicht nach Zeitabstand — der
+      Schwenk läuft in der Mitte schneller als an den Rändern
+- [x] Auf 900×1201 skaliert (420 px Darstellung × 2 für Retina), WebP q74
+- [x] Kontaktbogen geprüft: gleichmäßige Drehung, alle Augen offen
+
+**Ergebnis:** `assets/play/turn00.webp … turn44.webp`, 44 von 45 Frames
+verschieden, Schritte +0,000…+0,008 bei Soll +0,004, **1,01 MB gesamt**
+(Referenz playwithvivian: 1,7 MB). Standbild = Frame 18, die frontalste Pose
+mit direktem Blick; `figur-master.webp` ist jetzt dieses Frame, damit Standbild
+und Flipbook aus derselben Quelle stammen und beim ersten Mausweg nichts springt.
+
+### Der Prompt, der funktioniert hat
 
 ```text
-Locked-off static camera, no camera movement, no zoom. The character stands
-perfectly still. Only their head turns, smoothly and slowly at an even speed:
-first they look far to the left of the frame, then turn steadily all the way
-across to look far to the right, then turn back to face the camera. Their eyes
-lead the turn. Their body, shoulders, arms, hands, the camera they are holding,
-hair below the chin and the plain #F2EDE6 background do not move at all. Same
-face, same neutral expression, same soft studio light throughout. No blinking,
-no talking, no other motion.
+Turntable-style head rotation, locked-off tripod shot.
+
+A stylised 3D animated-film character holds a black camera out towards the
+viewer with both hands, its flat pink rear screen facing the lens. He rotates
+his head at a single constant angular speed, like a motorised turntable: linear
+from the first frame to the last, the same number of degrees per frame
+throughout, no acceleration at the start and no deceleration at the end. The
+sweep is small, three-quarter view at most; both eyes stay visible for the
+entire shot.
+
+His body is rigid. Shoulders, chest, arms, hands, fingers and the held camera
+occupy identical pixels in every frame. The pink screen is a flat unchanging
+fill. No breathing, no blinking, no expression change.
+
+Camera locked. Lighting constant, soft and shadowless. Background a flat, even
+pale pink field.
+
+Rendering style unchanged from the supplied frames: matte clay skin in one flat
+tone, hair as a sculpted mass, beard as a flat shape, large graphic eyes,
+clearly animated and not photoreal.
 ```
 
-- [ ] Frame für Frame prüfen: bewegt sich irgendetwas außer dem Kopf, Video neu machen
-- [ ] Zerlegen und 45 gleichmäßige Frames behalten:
+Negativ-Prompt: `camera movement, panning, zooming, dolly, handheld shake, body
+movement, shoulders moving, arms moving, hands moving, the held camera moving or
+resizing, breathing, leaning, blinking, talking, changing expression, full side
+profile, back of the head, head spinning, fast motion, jerky motion, easing,
+slowing down, speeding up, lighting change, flicker, background gradient,
+photorealistic skin, different face`
 
-```bash
-ffmpeg -i turn.mp4 -vf fps=10 /tmp/frames/f%03d.png
-# den Abschnitt ganz-links → ganz-rechts suchen, 45 gleichmäßig daraus
-# als turn00.webp … turn44.webp, cwebp -q 72
-```
+**Geprüft:** 45 Frames über HTTP erreichbar, 1033 KB, keine Konsolenfehler,
+Displayfeld deckungsgleich mit der Messung (35,11 / 71,86 / 26,11 / 13,24 %).
 
-- [ ] Kontaktbogen bauen und ansehen, ob die Drehung gleichmäßig läuft
+**Offen für Durchgang 3:** `CONTENT.parts[0].figur.frames` steht noch auf `null`
+— die Cursor-Logik gehört in Durchgang 3, der `figur()`-Builder ist darauf
+vorbereitet.
 
-**Geprüft wenn:** Alle 45 Frames hintereinander ergeben eine saubere Drehung, Summe unter 2 MB.
+### Für Durchgang 4 (Druck-Schleife) mitnehmen
+
+- Kling 2.5 über Magnific, 10 s/1080p, 650 Credits — deutlich günstiger als
+  Seedance 2.5 (11 850 Credits für 15 s) und stabiler als Seedance 2.0
+- Higgsfield-Guthaben ist für diesen Monat aufgebraucht (59 von 15 000 Credits)
+- Magnific-Guthaben: rund 21 500 Credits
 
 ---
 
@@ -172,7 +232,7 @@ Statt Vivians Tanz: **du hebst die Kamera, löst aus, der Blitz geht los, du sen
 Locked-off camera, no zoom, no cut. The character raises the camera to their
 eye, takes one photo with a short soft flash, lowers the camera back to chest
 height and settles back into exactly their starting pose so the clip loops
-seamlessly. Same character, same look, same #F2EDE6 backdrop and soft light
+seamlessly. Same character, same look, same #FCEBED backdrop and soft light
 throughout.
 ```
 
