@@ -347,16 +347,48 @@ Zusammen 1593 KB.
 
 ---
 
-## Durchgang 6 — Teil 03 Fotografie, Licht aus
+## Durchgang 6 — Teil 03 Fotografie, Licht aus ✅
 
 Der Teil, den der Guide nicht abdeckt, weil Vivian keine Fotos zeigt. **Dein Kern.**
 
-- [ ] Übergang: die Wörter aus Teil 02 lassen eine Linie zurück, der Grund wird von `--paper` auf `--bg` dunkel
-- [ ] Deine Bilder aus `assets/portraits`, `assets/hochzeiten`, `assets/business` — schon AVIF und optimiert, direkt verwendbar
-- [ ] Interaktion: die Bilder regnen herein und stapeln sich, mit dem Cursor wegschiebbar. Alternative, falls das zu verspielt wirkt: Kontaktbogen, der sich unter dem Zeiger entwickelt
-- [ ] Bildunterschriften aus `content.js`
+- [x] Übergang: eine Linie zieht sich auf, während Teil 03 hereinkommt, und
+      ist dann die Oberkante des Bogens. Der Grund läuft über 16 Zwischenfarben
+      von `--paper` nach `--bg` — kein Sprung, kein Blitz
+- [x] **Kontaktbogen, nicht Regen.** Die dunkle Mitte ist bei einem Fotografen
+      eine Dunkelkammer: die Blätter liegen unentwickelt da und kommen hoch, wo
+      der Zeiger hinkommt. Entwickelt bleibt entwickelt, wie im Bad. Der Regen
+      hätte die Bilder verdeckt statt sie zu zeigen
+- [x] Blätter in Bogengröße statt der Galeriebilder: lange Kante 700px,
+      `avifenc -q 52`. 377 KB statt 2328 KB, erzeugt aus genau denselben
+      Dateien. Die Originale bleiben unangetastet im Repo
+- [x] Bildunterschriften: Serientitel und Bildzahl aus `content.js`, die
+      Blattnummer aus dem Index. Nichts erfunden
 
-**Geprüft wenn:** Der Übergang ins Dunkle läuft ohne Blitz, die Bilder laden erst in der Nähe, auf dem Telefon kein Ruckeln.
+**Geprüft:** Grundwechsel über 16 Zwischenfarben ohne Blitz. Beim Laden **0 von
+21** Blättern geladen, bei Teil 02 neun, kurz davor 17, drin 21. Bildtakt beim
+ersten Durchlauf durch den Bogen Median 8,3 ms bei 121 Hz, max 9,4 ms, kein Bild
+über 16,7 ms. Telefon (375×812): zwei Spalten, 0 Blätter beim Laden, versetztes
+Entwickeln beim Hereinscrollen, kein Überlauf. Keine Konsolenfehler.
+
+**Was anders kam:**
+
+- **`loading="lazy"` hielt nichts zurück.** Gemessen: alle 21 Blätter luden beim
+  Laden der Seite, 1972 px unter dem Schirm — eine Probe bei 6572 px wurde
+  dagegen zurückgehalten. Chromes Schwelle hängt an der geschätzten Verbindung.
+  Zwei naheliegende Erklärungen habe ich geprüft und verworfen: `loading` nach
+  `src` zu setzen (korrigiert, half nicht) und die Sektion erst nach dem Füllen
+  einzuhängen (korrigiert, half auch nicht). Jetzt setzt ein eigener Beobachter
+  mit einer Schirmhöhe Vorlauf das `src` — nachprüfbar statt geschätzt.
+- **Vorab dekodieren.** Ohne `img.decode()` kostete der erste Durchlauf ein Bild
+  von 166 ms, wenn ein Dutzend AVIFs gleichzeitig sichtbar wurden. Mit: 9,4 ms.
+- **`body[data-ground="light"]` traf nie** — der Grund heißt `paper`. Die
+  Bogenköpfe und Blattnummern wären unsichtbar gewesen, solange der Wechsel
+  noch läuft.
+- **Auf Touch entwickeln die Blätter beim Hereinscrollen**, versetzt, plus Tipp
+  zum Vorwegnehmen. Darüberfahren gibt es dort nicht, und ein dunkles Raster
+  ohne Weg weiter wäre eine Sackgasse. Die Hinweistexte sind entsprechend neu.
+- **Auch am Zeiger kommen übersprungene Blätter nach**, 1,4 s verzögert — sonst
+  bliebe der untere Teil des Bogens für jeden dunkel, der nur scrollt.
 
 ---
 

@@ -107,23 +107,30 @@ const CONTENT = {
       ground: "dark",
       handoff: "Die Bilder ziehen sich auf einen Lichtpunkt zusammen, der in die Projektorlinse fliegt.",
       heading: "Fotografie",
-      /* Die Bilder liegen schon als AVIF im Repo und sind optimiert
-         (Stand 24.08.2026, lange Kante max. 2000px). Nicht neu erzeugen. */
+      /* Teil 03 ist ein Kontaktbogen: die Bilder liegen klein nebeneinander
+         und entwickeln sich, wo der Zeiger hinkommt (Dunkelkammer).
+
+         Deshalb NICHT die Galeriebilder aus assets/<serie>/, sondern
+         Blätter in Bogengröße: lange Kante 700px, avifenc -q 52. 21 Stück,
+         377 KB statt 2328 KB — und bei ~350px Darstellung auf 2x-Schirmen
+         immer noch sauber. Erzeugt aus genau denselben Dateien:
+           assets/portraits/  assets/hochzeiten/  assets/business/
+         Die Originale bleiben unangetastet und liegen weiter im Repo. */
       sets: [
         {
           id: "portraits",
           titel: "Portraits",
           tag: "Fotografie",
           bilder: [
-            "../assets/portraits/portrait-1.avif",
-            "../assets/portraits/portrait-2.avif",
-            "../assets/portraits/portrait-3.avif",
-            "../assets/portraits/portrait-4.avif",
-            "../assets/portraits/portrait-5.avif",
-            "../assets/portraits/portrait-6.avif",
-            "../assets/portraits/portrait-7.avif",
-            "../assets/portraits/portrait-8.avif",
-            "../assets/portraits/portrait-9.avif",
+            "../assets/play/bogen/portrait-1.avif",
+            "../assets/play/bogen/portrait-2.avif",
+            "../assets/play/bogen/portrait-3.avif",
+            "../assets/play/bogen/portrait-4.avif",
+            "../assets/play/bogen/portrait-5.avif",
+            "../assets/play/bogen/portrait-6.avif",
+            "../assets/play/bogen/portrait-7.avif",
+            "../assets/play/bogen/portrait-8.avif",
+            "../assets/play/bogen/portrait-9.avif",
           ],
           alt: "Portraitfotografie von Dennis Gall",
         },
@@ -132,14 +139,14 @@ const CONTENT = {
           titel: "Hochzeiten",
           tag: "Fotografie",
           bilder: [
-            "../assets/hochzeiten/hochzeit-1.avif",
-            "../assets/hochzeiten/hochzeit-2.avif",
-            "../assets/hochzeiten/hochzeit-3.avif",
-            "../assets/hochzeiten/hochzeit-4.avif",
-            "../assets/hochzeiten/hochzeit-5.avif",
-            "../assets/hochzeiten/hochzeit-6.avif",
-            "../assets/hochzeiten/hochzeit-7.avif",
-            "../assets/hochzeiten/hochzeit-8.avif",
+            "../assets/play/bogen/hochzeit-1.avif",
+            "../assets/play/bogen/hochzeit-2.avif",
+            "../assets/play/bogen/hochzeit-3.avif",
+            "../assets/play/bogen/hochzeit-4.avif",
+            "../assets/play/bogen/hochzeit-5.avif",
+            "../assets/play/bogen/hochzeit-6.avif",
+            "../assets/play/bogen/hochzeit-7.avif",
+            "../assets/play/bogen/hochzeit-8.avif",
           ],
           alt: "Hochzeitsfotografie von Dennis Gall",
         },
@@ -148,16 +155,16 @@ const CONTENT = {
           titel: "Business",
           tag: "Fotografie",
           bilder: [
-            "../assets/business/business-1.avif",
-            "../assets/business/business-2.avif",
-            "../assets/business/business-3.avif",
-            "../assets/business/business-4.avif",
+            "../assets/play/bogen/business-1.avif",
+            "../assets/play/bogen/business-2.avif",
+            "../assets/play/bogen/business-3.avif",
+            "../assets/play/bogen/business-4.avif",
           ],
           alt: "Businessfotografie von Dennis Gall",
         },
       ],
-      hintPointer: "Schieb die Bilder zur Seite.",
-      hintTouch: "Wisch die Bilder zur Seite.",
+      hintPointer: "Fahr über den Bogen. Die Bilder entwickeln sich.",
+      hintTouch: "Scroll weiter. Die Bilder entwickeln sich.",
     },
 
     {

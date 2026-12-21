@@ -74,10 +74,12 @@ const absatz = (text, objekte) => {
     if (o) {
       n.appendChild(ziel);
       const img = el("img", "obj");
-      img.src = o.asset;
-      img.width = 192; img.height = 192;
+      /* loading VOR src: danach gesetzt ist der Abruf schon unterwegs
+         und das Attribut wirkungslos. */
       img.loading = "lazy";
       img.decoding = "async";
+      img.width = 192; img.height = 192;
+      img.src = o.asset;
       /* Leeres alt mit Absicht: das Objekt bebildert das Wort direkt
          davor. Mit alt="Kamera" läse ein Screenreader mitten im Satz
          "… seit 2010 Fotograf Kamera mit Sitz in Köln". */
@@ -610,6 +612,86 @@ function druck(box, cfg, dreher) {
   if (!mqRuhe.matches) wennLuft(laden);
 }
 
+/* ---------- Teil 03: entwickeln ----------
+
+   Am Zeiger: jedes Blatt kommt hoch, sobald der Zeiger darueber faehrt,
+   und bleibt oben — wie im Entwicklerbad, nicht wie ein Hover-Effekt.
+   Ein Listener pro Blatt statt pointermove auf dem Bogen: genauer, und
+   es laeuft nichts, solange der Zeiger stillsteht.
+
+   Auf Touch gibt es kein Darueberfahren. Dort kommen die Blaetter hoch,
+   waehrend sie ins Bild scrollen, versetzt — sonst stuende man vor
+   einem dunklen Raster ohne Weg weiter. Ein Tipp nimmt es vorweg. */
+
+function entwickeln(blaetter) {
+  if (!blaetter.length) return;
+
+  /* Nachladen in eigener Hand statt per `loading="lazy"`. Gemessen: das
+     Attribut hielt die Blaetter bei 1972 px unter dem Schirm NICHT zurueck
+     (eine Probe bei 6572 px schon) — Chromes Schwelle haengt an der
+     geschaetzten Verbindung und ist nichts, worauf man bauen sollte.
+     Ein Beobachter mit einer Schirmhoehe Vorlauf ist nachpruefbar. */
+  const laden = (b) => {
+    const img = b.querySelector("img");
+    if (!img.dataset.src) return;
+    img.src = img.dataset.src;
+    delete img.dataset.src;
+    /* Jetzt dekodieren statt beim ersten Zeichnen. Gemessen: ohne das
+       kostet der erste Durchlauf durch den Bogen ein Bild von 166 ms,
+       wenn ein Dutzend AVIFs gleichzeitig sichtbar werden. */
+    if (img.decode) img.decode().catch(() => {});
+  };
+  const lader = new IntersectionObserver((es) => {
+    for (const e of es) if (e.isIntersecting) { lader.unobserve(e.target); laden(e.target); }
+  }, { rootMargin: "100% 0px" });
+  for (const b of blaetter) lader.observe(b);
+
+  if (mqRuhe.matches) { for (const b of blaetter) b.classList.add("da"); return; }
+
+  /* Entwickelt wird erst, wenn das Bild auch da ist — sonst entwickelt
+     sich ein leerer Kasten. */
+  const auf = (b) => { laden(b); b.classList.add("da"); };
+
+  if (mqFein.matches) {
+    for (const b of blaetter) b.addEventListener("pointerenter", () => auf(b), { once: true });
+  }
+
+  /* Auch am Zeiger: was durchgescrollt wurde, ohne dass der Zeiger je
+     dort war, kommt verzoegert von selbst hoch — sonst bleibt der untere
+     Teil des Bogens fuer jeden dunkel, der nur scrollt. */
+  const verzug = mqFein.matches ? 1400 : 0;
+  const beob = new IntersectionObserver((eintraege) => {
+    for (const e of eintraege) {
+      if (!e.isIntersecting) continue;
+      const b = e.target;
+      beob.unobserve(b);
+      const i = blaetter.indexOf(b);
+      setTimeout(auf, verzug + (i % 6) * 110, b);
+    }
+  }, { rootMargin: "-12% 0px -12% 0px" });
+
+  for (const b of blaetter) {
+    beob.observe(b);
+    b.addEventListener("click", () => auf(b));
+  }
+}
+
+/* Die Linie zieht sich auf, waehrend Teil 03 hereinkommt. */
+function linieZiehen(sec, linie) {
+  if (mqRuhe.matches) return;
+  let geplant = false;
+  const zeichne = () => {
+    geplant = false;
+    const r = sec.getBoundingClientRect();
+    const z = (innerHeight - r.top) / (innerHeight * 0.55);
+    linie.style.setProperty("--z", Math.min(Math.max(z, 0), 1).toFixed(3));
+  };
+  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
+  addEventListener("scroll", plane, { passive: true });
+  addEventListener("resize", plane);
+  plane();
+}
+
 const buehnen = [];
 
 const builders = {
@@ -670,12 +752,43 @@ const builders = {
 
   fotografie(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
+    /* Die Linie, die Teil 02 zurücklässt, ist die Oberkante des Bogens. */
+    const linie = el("div", "linie");
+    linie.setAttribute("aria-hidden", "true");
+    sec.appendChild(linie);
     add(sec, el("h2", "part__heading", p.heading));
-    const anzahl = p.sets.reduce((s, x) => s + x.bilder.length, 0);
-    add(sec, stub("Bilder — Durchgang 6",
-      `${anzahl} Bilder aus ${p.sets.length} Serien (${p.sets.map((s) => s.titel).join(", ")}). ` +
-      "Sie regnen herein und stapeln sich, mit dem Zeiger wegschiebbar. " +
-      "Die Dateien liegen schon optimiert im Repo."));
+
+    const blaetter = [];
+    for (const serie of p.sets) {
+      const box = el("div", "bogen__serie");
+      const kopf = el("div", "bogen__kopf");
+      kopf.appendChild(el("span", null, serie.titel));
+      kopf.appendChild(el("span", null, `${serie.bilder.length} Bilder`));
+      box.appendChild(kopf);
+
+      const raster = el("div", "bogen__blaetter");
+      serie.bilder.forEach((src, i) => {
+        const blatt = el("figure", "blatt");
+        const img = el("img");
+        img.loading = "lazy";
+        img.decoding = "async";
+        /* Jedes Bild bekommt seine Nummer in den Alt-Text: 21-mal
+           derselbe Satz waere fuer einen Screenreader wertlos. */
+        img.alt = `${serie.alt}, Bild ${i + 1} von ${serie.bilder.length}`;
+        /* src kommt erst aus dem Beobachter — siehe `entwickeln`. */
+        img.dataset.src = src;
+        blatt.appendChild(img);
+        const nr = el("figcaption", "blatt__nr", String(i + 1).padStart(2, "0"));
+        blatt.appendChild(nr);
+        raster.appendChild(blatt);
+        blaetter.push(blatt);
+      });
+      box.appendChild(raster);
+      sec.appendChild(box);
+    }
+
+    entwickeln(blaetter);
+    linieZiehen(sec, linie);
     add(sec, hint(p));
   },
 
@@ -743,8 +856,13 @@ for (const p of CONTENT.parts) {
   label.id = `${p.id}-label`;
   sec.appendChild(label);
 
-  builders[p.id](sec, p);
+  /* Sektion ERST einhaengen, dann fuellen: `loading="lazy"` greift nur
+     bei Bildern, die im Dokument haengen. An einem losgeloesten <img>
+     startet `src` den Abruf sofort und das Attribut bleibt wirkungslos —
+     gemessen: alle 21 Blaetter luden beim Laden der Seite, 1972 px unter
+     dem Schirm. */
   main.appendChild(sec);
+  builders[p.id](sec, p);
 }
 
 for (const b of buehnen) b.los();
