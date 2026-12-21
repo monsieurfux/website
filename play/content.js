@@ -46,8 +46,8 @@ const CONTENT = {
         alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
         frames: null,
         /* Am Freisteller gemessen, nicht geschätzt: lückenlos über
-           313 Zeilen, x 618..1076 / y 1677..1990 bei 1752x2336. */
-        displayBox: { x: 35.27, y: 71.79, w: 26.14, h: 13.40 },
+           313 Zeilen, x 619..1076 / y 1677..1990 bei 1752x2336. */
+        displayBox: { x: 35.33, y: 71.79, w: 26.08, h: 13.40 },
       },
       hintPointer: "Beweg den Zeiger. Dann drück mich.",
       hintTouch: "Tipp mich an.",
