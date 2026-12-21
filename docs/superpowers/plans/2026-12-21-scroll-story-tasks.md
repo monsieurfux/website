@@ -208,17 +208,31 @@ vorbereitet.
 
 ---
 
-## Durchgang 3 — Teil 01, die Figur folgt dem Cursor
+## Durchgang 3 — Teil 01, die Figur folgt dem Cursor ✅
 
 Der größte Code-Brocken. Danach ist die Hauptmechanik gelöst.
 
-- [ ] Alle 45 Frames vorladen, bevor etwas angezeigt wird
-- [ ] Cursor-X wählt das Frame: ganz links `turn00`, Mitte `turn22`, ganz rechts `turn44`
-- [ ] Weiche Feder, Einschwingen in etwa 0,3 s, **nie ein Frame überspringen, nie überblenden** — Frames werden gezeigt und versteckt, nicht gecrossfadet
-- [ ] Ohne Cursorbewegung nach 3 s: alle 2 bis 4,5 s ein langsamer Blick zur Seite, 1,2 bis 2 s halten, zurück
-- [ ] Reduced Motion: Standbild, keine Verfolgung
+- [x] Alle 45 Frames vorladen, bevor etwas angezeigt wird — `new Image()` + `await img.decode()`, nicht `onload`: erst danach ist ein Bild wirklich zeichenbereit
+- [x] Cursor-X wählt das Frame: ganz links `turn00`, **Mitte `turn18`**, ganz rechts `turn44`
+- [x] Weiche Feder, Einschwingen in etwa 0,3 s, **nie ein Frame übersprungen, nie überblendet** — ein Canvas zeichnet genau ein Frame, es wird nichts gestapelt und nichts gecrossfadet
+- [x] Ohne Cursorbewegung nach 3 s: alle 2 bis 4,5 s ein langsamer Blick zur Seite, 1,2 bis 2 s halten, zurück
+- [x] Reduced Motion: Standbild, keine Verfolgung
+- [x] Touch: gar kein Flipbook, das Standbild bleibt — spart 1 MB auf dem Telefon
+- [x] Außerhalb des Bildes hält die Schleife an, bei der Rückkehr lebt sie ohne Mausweg wieder auf
 
-**Geprüft wenn:** Die Drehung läuft flüssig in beide Richtungen, kein Flackern beim ersten Mal, kein Doppelgesicht, auf dem Telefon kein Fehler.
+**Geprüft:** Zuordnung 0 / 18 / 44 getroffen; voller Schwenk 0,67 s hin wie zurück, 43 Schritte, **null Lücken**; Leerlauf-Umkehrpunkte in zwei Läufen bei 6–13 Frames von der Mitte, beide Seiten; Telefon lädt **0 Frame-Dateien**, kein Überlauf; Desktop 45 Dateien / 1033 KB; keine Konsolenfehler.
+
+### Drei Abweichungen vom geplanten Wortlaut, mit Grund
+
+**Die Mitte ist Frame 18, nicht 22.** Der Schwenk ist asymmetrisch: 0→18 deckt den Gierbereich −0,0717…+0,0021 ab, 18→44 die Spanne +0,0021…+0,1070. Frame 18 ist die gerade Haltung mit direktem Blick. „Schaut mich an, wenn der Zeiger mittig steht" fällt mehr auf als die etwas ungleiche Drehgeschwindigkeit der beiden Hälften.
+
+**Ein Canvas statt 45 gestapelter `<img>`.** 45 Bilder à 900×1201 wären rund 195 MB entschlüsselt — auf dem Telefon nicht tragbar. Das `<img>` mit dem Standbild bleibt darunter liegen: es trägt den Alt-Text und ist der Stand ohne JS, bei reduzierter Bewegung und auf Touch. Weil das Standbild Frame 18 **ist**, ist die Übernahme unsichtbar.
+
+**Alles zeitbasiert, nicht pro Bild.** Der erste Entwurf schaltete ein Frame je `requestAnimationFrame`. Gemessen: der Pane lief mit 120 Hz, der volle Schwenk dauerte 353 ms statt der erwarteten 0,7 s — die Drehgeschwindigkeit hing an der Bildwiederholrate. Jetzt rechnet die Feder mit `dt` und ein Frameschritt braucht mindestens 16 ms. Der Nachhol-Puffer ist auf zwei Schritte gedeckelt, damit nach einer Pause kein Sprung entsteht.
+
+### Fürs Telefon offen
+
+Touch bekommt in Durchgang 4 den Druck. Die Drehung bleibt dort bewusst aus.
 
 ---
 

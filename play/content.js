@@ -37,14 +37,14 @@ const CONTENT = {
       claim:
         "Portraits, Hochzeiten und Kampagnen — und Creatives für Marken wie " +
         "TEDi, Huawei und E.ON. Analog im Blick, digital im Werkzeug.",
-      /* Die Figur. `frames: null` heißt: noch Standbild, das Flipbook
-         kommt in Durchgang 2 und ersetzt `still` durch 45 Einzelframes.
+      /* Die Figur. `still` ist zugleich Frame 18 des Flipbooks (siehe
+         `flipbook` unten) — Standbild und Drehung kommen aus derselben
+         Quelle, sonst springt das Aussehen beim ersten Mausweg.
          `displayBox` ist das Rückdisplay in Prozent des Bildes — dort
          liegt in Durchgang 5 die Live-Sektion (Guide Kap. 07). */
       figur: {
         still: "../assets/play/figur-master.webp",
         alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
-        frames: null,
         /* Am Standbild gemessen, nicht geschätzt: lückenlos über
            160 Zeilen, x 316..551 / y 863..1022 bei 900x1201. */
         displayBox: { x: 35.11, y: 71.86, w: 26.11, h: 13.24 },
@@ -215,13 +215,20 @@ const CONTENT = {
     bottomLeft: null,
   },
 
-  /* Flipbook — Durchgang 2 */
+  /* Flipbook — die 45 Frames der Kopfdrehung (Durchgang 2).
+     turn00 schaut nach links, turn44 nach rechts. */
   flipbook: {
     dir: "../assets/play/",
     prefix: "turn",
     pad: 2,
     count: 45,                 // turn00 … turn44
     ext: "webp",
+    width: 900,
+    height: 1201,
+    /* Die gerade Haltung mit direktem Blick. NICHT die Mitte der Liste:
+       der Schwenk geht weiter nach rechts als nach links. Dieses Frame
+       ist zugleich das Standbild `figur.still`. */
+    neutral: 18,
   },
 
   rechtliches: [

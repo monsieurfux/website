@@ -9,7 +9,10 @@
    Durchgang 3. Was jetzt steht: Struktur, Texte, Grundwechsel.
    ═══════════════════════════════════════════════════════════════ */
 
-const REDUCED = matchMedia("(prefers-reduced-motion: reduce)").matches;
+/* Lebend abgefragt, nicht eingefroren: wer die Einstellung mitten in der
+   Sitzung umlegt, soll es sofort merken — dieselbe Falle wie beim Zeiger. */
+const mqRuhe = matchMedia("(prefers-reduced-motion: reduce)");
+const mqFein = matchMedia("(pointer: fine)");
 
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
@@ -49,23 +52,57 @@ const add = (parent, node) => { if (node) parent.appendChild(node); };
 
 /* ---------- Die fünf Teile ---------- */
 
-/* Die Figur. Solange `frames` leer ist, steht hier das Standbild;
-   Durchgang 2 tauscht es gegen das Flipbook, ohne dass sich das
-   Markup drumherum ändert. Das Rückdisplay bekommt schon jetzt seinen
-   Platzhalter an der gemessenen Stelle — so ist in jedem Durchgang
-   sichtbar, ob er sitzt, statt dass es erst in Durchgang 5 auffällt. */
+/* ---------- Die Figur (Teil 01) ----------
+
+   Aufbau: ein <img> mit dem Standbild, darüber deckend ein <canvas>.
+   Das <img> trägt den Alt-Text und ist zugleich der Stand ohne JS, bei
+   reduzierter Bewegung und auf Touch. Das Canvas zeigt immer genau EIN
+   Frame — gezeichnet, nicht überblendet, deshalb kann kein Doppelgesicht
+   entstehen. Weil das Standbild Frame 18 IST, ist der Moment, in dem das
+   Canvas übernimmt, unsichtbar.
+
+   Warum Canvas und nicht 45 gestapelte <img>: 45 Bilder à 900×1201
+   wären rund 195 MB entschlüsselt. Das Canvas hält nur eine Zeichenfläche
+   in Anzeigegröße; die Quellbilder darf der Browser verwerfen und bei
+   Bedarf neu entschlüsseln. */
+
+const FB = CONTENT.flipbook;
+
+/* Einholfaktor, bezogen auf 60 Hz: 0,18 heißt rund 0,27 s, bis der
+   Abstand zum Ziel unter 5 % liegt — die im Plan geforderten ~0,3 s.
+   Umgerechnet auf die tatsächliche Bildzeit, siehe tick(). */
+const EASE = 0.18;
+/* Höchstens ein Frame je 16 ms. Ohne diese Bremse schaltet die Drehung
+   einmal pro Bild weiter und liefe auf einem 120-Hz-Schirm doppelt so
+   schnell wie auf einem 60-Hz-Schirm. So dauert der volle Schwenk
+   überall 44 x 16 ms = 0,7 s. */
+const SCHRITT_MS = 16;
+const IDLE_AFTER = 3000;          // so lange Ruhe am Zeiger, dann Leerlauf
+const IDLE_PAUSE = [2000, 4500];  // Abstand zwischen zwei Blicken
+const IDLE_HOLD  = [1200, 2000];  // wie lange der Blick stehen bleibt
+const IDLE_TURN  = 900;           // Dauer einer Blickbewegung
+const IDLE_WEITE = [6, 13];       // wie weit zur Seite, in Frames
+
+const zufall = ([a, b]) => a + Math.random() * (b - a);
+const frameUrl = (i) =>
+  `${FB.dir}${FB.prefix}${String(i).padStart(FB.pad, "0")}.${FB.ext}`;
+
 function figur(f) {
   const box = el("div", "figur");
 
   const img = el("img", "figur__bild");
   img.src = f.still;
   img.alt = f.alt;
-  img.width = 900;
-  img.height = 1201;
+  img.width = FB.width;
+  img.height = FB.height;
   img.draggable = false;
   /* Das erste Bild der Seite: kein lazy, sonst blinkt es beim Laden auf. */
   img.decoding = "async";
   box.appendChild(img);
+
+  const canvas = el("canvas", "figur__dreh");
+  canvas.setAttribute("aria-hidden", "true");   // den Alt-Text trägt das <img>
+  box.appendChild(canvas);
 
   const d = f.displayBox;
   const schirm = el("div", "figur__schirm");
@@ -76,7 +113,204 @@ function figur(f) {
   schirm.setAttribute("aria-hidden", "true");
   box.appendChild(schirm);
 
+  dreh(box, canvas);
   return box;
+}
+
+/* Die Drehung selbst. Alles, was Zustand hat, bleibt in dieser Funktion. */
+function dreh(box, canvas) {
+  const NEUTRAL = FB.neutral;
+  const LETZTE = FB.count - 1;
+  const ctx = canvas.getContext("2d");
+
+  const bilder = new Array(FB.count).fill(null);
+  let bereit = false, sichtbar = false, geladen = false;
+  let gezeigt = NEUTRAL, weich = NEUTRAL, ziel = NEUTRAL;
+  let raf = 0, tween = null, idleTimer = 0, ruheTimer = 0, idleAn = false;
+  let letzterTick = 0, guthaben = 0;
+
+  /* ----- Zeichnen ----- */
+
+  function groesse() {
+    const r = box.getBoundingClientRect();
+    if (!r.width) return;
+    const dpr = Math.min(devicePixelRatio || 1, 3);
+    /* Nie größer als die Quelle — mehr Pixel bringen nichts. */
+    const w = Math.min(FB.width, Math.round(r.width * dpr));
+    if (canvas.width === w) return;
+    canvas.width = w;
+    canvas.height = Math.round((w * FB.height) / FB.width);
+    if (bereit) male(gezeigt);
+  }
+
+  function male(i) {
+    const b = bilder[i];
+    if (!b) return;                       // defektes Frame: Stand halten
+    ctx.drawImage(b, 0, 0, canvas.width, canvas.height);
+    gezeigt = i;
+    /* Der gezeichnete Stand steht im DOM: so ist in den Entwicklerwerkzeugen
+       und im Test ablesbar, welches Frame liegt, ohne ins Canvas zu greifen. */
+    canvas.dataset.frame = i;
+  }
+
+  /* ----- Die Schleife -----
+     Der Zielwert wird weich eingeholt, aber pro Bild höchstens EIN Frame
+     weitergeschaltet. Ein Sprung quer über den Schirm überspringt so
+     keine Zwischenstellung (Plan: „nie ein Frame überspringen“); er
+     braucht dann 44/60 ≈ 0,7 s und liest sich als Drehung statt als
+     Schnitt. Kleine Wege sind nach ~0,3 s da. */
+
+  function tick(jetzt) {
+    raf = 0;
+    /* Nach einer Pause (Tab im Hintergrund) ist der Abstand riesig —
+       dann lieber einen normalen Schritt annehmen als springen. */
+    const dt = letzterTick ? Math.min(jetzt - letzterTick, 100) : 16.667;
+    letzterTick = jetzt;
+
+    if (tween) {
+      const p = Math.min((jetzt - tween.start) / tween.dauer, 1);
+      /* easeInOutSine: ruhig an, ruhig ab, kein Überschwingen. */
+      ziel = tween.von + (tween.nach - tween.von) * (0.5 - Math.cos(Math.PI * p) / 2);
+      if (p >= 1) tween = null;
+    }
+
+    /* Auf die tatsächliche Bildzeit umgerechnet, damit die Feder auf
+       jedem Schirm gleich weich ist. */
+    weich += (ziel - weich) * (1 - Math.pow(1 - EASE, dt / 16.667));
+
+    guthaben = Math.min(guthaben + dt, SCHRITT_MS * 2);
+    const will = Math.round(weich);
+    while (will !== gezeigt && guthaben >= SCHRITT_MS) {
+      male(gezeigt + Math.sign(will - gezeigt));
+      guthaben -= SCHRITT_MS;
+    }
+
+    if (tween || Math.abs(ziel - weich) > 0.01 || gezeigt !== Math.round(weich)) plane();
+    else { letzterTick = 0; guthaben = 0; }
+  }
+
+  function plane() {
+    if (!raf && bereit && sichtbar) raf = requestAnimationFrame(tick);
+  }
+
+  function halt() {
+    if (raf) cancelAnimationFrame(raf);
+    raf = 0;
+    letzterTick = 0;
+    guthaben = 0;
+  }
+
+  /* ----- Der Zeiger -----
+     Die Bildschirmmitte zeigt die gerade Haltung, nicht die Mitte der
+     Frameliste: der Schwenk geht weiter nach rechts als nach links, und
+     „schaut mich an, wenn der Zeiger mittig steht“ fällt mehr auf als
+     die leicht ungleiche Drehgeschwindigkeit der beiden Hälften. */
+
+  function amZeiger(e) {
+    if (e.pointerType === "touch") return;
+    idleStop();
+    const t = Math.min(Math.max(e.clientX / innerWidth, 0), 1);
+    ziel = t <= 0.5
+      ? t * 2 * NEUTRAL
+      : NEUTRAL + (t - 0.5) * 2 * (LETZTE - NEUTRAL);
+    plane();
+    clearTimeout(ruheTimer);
+    ruheTimer = setTimeout(idleStart, IDLE_AFTER);
+  }
+
+  /* ----- Leerlauf: ab und zu ein Blick zur Seite ----- */
+
+  function idleStart() {
+    if (idleAn || !sichtbar || mqRuhe.matches) return;
+    idleAn = true;
+    idleTimer = setTimeout(idleBlick, zufall(IDLE_PAUSE) / 2);
+  }
+
+  function idleStop() {
+    idleAn = false;
+    clearTimeout(idleTimer);
+    tween = null;
+  }
+
+  function idleBlick() {
+    if (!idleAn || !sichtbar) return;
+    /* Die Weite in Frames, nicht in Anteilen der jeweiligen Seite: die
+       Frames sind gleichmäßig im Winkel verteilt, Anteile wären es nicht
+       — der Schwenk geht nach rechts weiter als nach links, und ein
+       Blick nach rechts fiele sonst deutlich größer aus. Nie an den
+       Anschlag: ein beiläufiger Blick, kein Umdrehen. */
+    const weite = Math.round(zufall(IDLE_WEITE));
+    const nach = Math.random() < 0.5
+      ? Math.max(0, NEUTRAL - weite)
+      : Math.min(LETZTE, NEUTRAL + weite);
+    tween = { von: ziel, nach, dauer: IDLE_TURN, start: performance.now() };
+    plane();
+    idleTimer = setTimeout(() => {
+      if (!idleAn) return;
+      tween = { von: ziel, nach: NEUTRAL, dauer: IDLE_TURN, start: performance.now() };
+      plane();
+      idleTimer = setTimeout(idleBlick, IDLE_TURN + zufall(IDLE_PAUSE));
+    }, IDLE_TURN + zufall(IDLE_HOLD));
+  }
+
+  /* ----- Laden -----
+     Erst wenn die Figur im Bild ist UND ein feiner Zeiger da ist. Auf dem
+     Telefon lädt so kein Megabyte für eine Drehung, die niemand auslösen
+     kann; den Druck in Durchgang 4 bekommt Touch separat. */
+
+  async function laden() {
+    if (geladen || mqRuhe.matches || !mqFein.matches) return;
+    geladen = true;
+    await Promise.all(Array.from({ length: FB.count }, (_, i) => {
+      const im = new Image();
+      im.decoding = "async";
+      im.src = frameUrl(i);
+      /* decode() statt onload: erst danach ist das Bild wirklich
+         zeichenbereit, sonst stockt der erste Durchlauf. */
+      return im.decode().then(() => { bilder[i] = im; }, () => {});
+    }));
+    if (!bilder[NEUTRAL]) { geladen = false; return; }   // nichts da: Standbild bleibt
+    bereit = true;
+    groesse();
+    male(NEUTRAL);
+    canvas.classList.add("is-on");
+    addEventListener("pointermove", amZeiger, { passive: true });
+    ruheTimer = setTimeout(idleStart, IDLE_AFTER);
+  }
+
+  /* ----- An- und abschalten ----- */
+
+  new IntersectionObserver((eintraege) => {
+    sichtbar = eintraege[0].isIntersecting;
+    if (sichtbar) {
+      laden();
+      plane();
+      /* Auch ohne Mausweg wieder lebendig werden: wer zurückscrollt und
+         den Zeiger stehen lässt, soll nicht auf eine Statue schauen. */
+      clearTimeout(ruheTimer);
+      ruheTimer = setTimeout(idleStart, IDLE_AFTER);
+    } else {
+      halt();
+      idleStop();
+    }
+  }, { rootMargin: "200px" }).observe(box);
+
+  mqFein.addEventListener("change", () => { if (sichtbar) laden(); });
+
+  mqRuhe.addEventListener("change", () => {
+    if (mqRuhe.matches) {
+      /* Zurück auf das Standbild: Canvas aus, Schleife aus. */
+      halt(); idleStop();
+      clearTimeout(ruheTimer);
+      removeEventListener("pointermove", amZeiger);
+      canvas.classList.remove("is-on");
+    } else if (sichtbar) {
+      laden();
+      if (bereit) { canvas.classList.add("is-on"); plane(); }
+    }
+  });
+
+  addEventListener("resize", groesse, { passive: true });
 }
 
 const builders = {
@@ -85,9 +319,9 @@ const builders = {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
     add(sec, el("p", "mono", p.eyebrow));
     add(sec, figur(p.figur));
-    add(sec, stub("Drehung, Druck und Display — Durchgang 2, 4 und 5",
-      "Noch ein Standbild. Es folgt: 45 Frames für die Cursor-Drehung, " +
-      "eine Schleife fürs Drücken, und Teil 02 live auf dem Rückdisplay."));
+    add(sec, stub("Druck und Display — Durchgang 4 und 5",
+      "Die Drehung läuft. Es folgt: eine Schleife fürs Drücken, " +
+      "und Teil 02 live auf dem Rückdisplay."));
     add(sec, el("p", "part__text", p.claim));
     add(sec, hint(p));
   },

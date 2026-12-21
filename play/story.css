@@ -240,6 +240,25 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
   -webkit-user-drag: none;
 }
 
+/* Die Drehung liegt deckend über dem Standbild. Weil das Standbild
+   Frame 18 IST, ist der Moment, in dem sie übernimmt, nicht zu sehen —
+   die kurze Blende ist nur Versicherung gegen einen Blitzer. */
+.figur__dreh {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 160ms linear;
+  pointer-events: none;
+}
+
+.figur__dreh.is-on { opacity: 1; }
+
+@media (prefers-reduced-motion: reduce) {
+  .figur__dreh { display: none; }
+}
+
 /* Platzhalter für das Rückdisplay, bis Teil 02 dort live läuft.
    An der gemessenen Stelle, damit der Sitz in jedem Durchgang prüfbar ist. */
 .figur__schirm {
