@@ -1,12 +1,9 @@
 /* ═══════════════════════════════════════════════════════════════
-   story.js — Durchgang 0: baut die fünf Teile aus CONTENT.
+   story.js — baut die fünf Teile aus CONTENT und treibt sie an.
 
    Hier steht bewusst KEIN Text. Alles kommt aus content.js, damit ein
    neuer Satz oder ein neues Foto später eine Zeile ist und kein
    Eingriff in vier Übergänge (Guide Kap. 09).
-
-   Noch ohne Flipbook, Übergänge und Projektor — die kommen ab
-   Durchgang 3. Was jetzt steht: Struktur, Texte, Grundwechsel.
    ═══════════════════════════════════════════════════════════════ */
 
 /* Lebend abgefragt, nicht eingefroren: wer die Einstellung mitten in der
@@ -792,178 +789,272 @@ function linieZiehen(sec, linie) {
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/* ---------- Teil 04: der Diaprojektor ----------
+/* ---------- Teil 04: die Werkbank ----------
 
-   Der Strahl wird aus echten Rects aufgespannt: Linse (am erzeugten
-   Bild gemessen, siehe content.js) und die linke Kante des Dias. Feste
-   Werte waeren auf dem naechsten Schirm falsch. */
+   Jedes Projekt steht als Gerät auf der Bank. Vorn ist, was man gerade
+   bedient; ein Klick auf ein anderes holt es nach vorn. Was im Display
+   läuft, kommt aus einem Treiber in `geraete` — ein Projekt ohne eigenen
+   Treiber steht einfach da. */
 
-function projektor(sec, buehne, t) {
-  let i = -1;
+/* Clawds Gesicht, Punkt für Punkt nach der Firmware des Clawd Meter
+   (src/channels/ch_clawd.cpp): dieselben Maße im 320×240-Raster, dieselben
+   Schwellen für den Verbrauch des 5-Stunden-Fensters. */
+const AUGE = { l: 80, r: 240, y: 94, b: 78, h: 84 };
 
-  /* Projektor und Dias liegen vier Schirme tief. Sie erst holen, wenn
-     der Teil naeherkommt, und gleich dekodieren: sonst kostet der erste
-     Durchlauf ein Bild von 142 ms (gemessen) und 62 KB beim Laden der
-     Seite, die dort niemand braucht. */
-  let nah = false;
-  function bildLaden(k) {
-    if (!nah) return;
-    const img = t.bilder[k];
-    if (!img || !img.dataset.src) return;
-    img.src = img.dataset.src;
-    delete img.dataset.src;
-    if (img.decode) img.decode().catch(() => {});
+const STIMMUNGEN = [
+  { bis: 20,  name: "begeistert" },
+  { bis: 40,  name: "zufrieden" },
+  { bis: 60,  name: "wach" },
+  { bis: 80,  name: "besorgt" },
+  { bis: 95,  name: "am Limit" },
+  { bis: 101, name: "k. o." },
+];
+const stimmungVon = (v) => STIMMUNGEN.findIndex((s) => v < s.bis);
+
+/* Balken mit eckigen Enden (`thickLine`). Alle Teile laufen im
+   Uhrzeigersinn, sonst löschen sich Überlappungen gegenseitig aus. */
+const balken = (x0, y0, x1, y1, w) => {
+  const n = Math.hypot(x1 - x0, y1 - y0);
+  const ox = -(y1 - y0) / n * w / 2, oy = (x1 - x0) / n * w / 2;
+  return `M${x0 + ox} ${y0 + oy}L${x0 - ox} ${y0 - oy}L${x1 - ox} ${y1 - oy}L${x1 + ox} ${y1 + oy}Z`;
+};
+const punktForm = (x, y, r) =>
+  `M${x - r} ${y}A${r} ${r} 0 0 1 ${x + r} ${y}A${r} ${r} 0 0 1 ${x - r} ${y}Z`;
+const kasten = (cx, h) =>
+  `M${cx - AUGE.b / 2} ${AUGE.y - h / 2}h${AUGE.b}v${h}h${-AUGE.b}Z`;
+
+function augenForm(stimmung, links, zu) {
+  const cx = links ? AUGE.l : AUGE.r, y = AUGE.y;
+  const hb = AUGE.b / 2, v = AUGE.h / 3;
+  if (stimmung === 0) {
+    const R = AUGE.h / 2 - (zu ? 16 : 6), r = R * 0.32;
+    let d = "";
+    for (let k = 0; k < 8; k++) {
+      const a = (-90 + k * 45) * Math.PI / 180, rad = k % 2 ? r : R;
+      d += `${k ? "L" : "M"}${(cx + rad * Math.cos(a)).toFixed(2)} ${(y + rad * Math.sin(a)).toFixed(2)}`;
+    }
+    return d + "Z";
   }
+  if (stimmung === 1) {
+    return balken(cx - hb, y + v, cx, y - v, 14) + balken(cx, y - v, cx + hb, y + v, 14) + punktForm(cx, y - v, 7);
+  }
+  if (stimmung === 5) {
+    const h = hb - 4, w = AUGE.h / 2 - 8;
+    return balken(cx - h, y - w, cx + h, y + w, 13) + balken(cx - h, y + w, cx + h, y - w, 13);
+  }
+  if (zu) return kasten(cx, 12);
+  if (stimmung === 4) {
+    const s = links ? 1 : -1;
+    return balken(cx - s * hb, y - v, cx + s * hb, y, 14) + balken(cx + s * hb, y, cx - s * hb, y + v, 14)
+         + punktForm(cx + s * hb, y, 7);
+  }
+  return kasten(cx, AUGE.h);
+}
+const braue = (links) => {
+  const cx = links ? AUGE.l : AUGE.r, hb = AUGE.b / 2, oben = AUGE.y - AUGE.h / 2;
+  return balken(cx - hb, oben - (links ? 12 : 26), cx + hb, oben - (links ? 26 : 12), 9);
+};
+
+const svgEl = (tag, attrs) => {
+  const n = document.createElementNS(SVG, tag);
+  for (const k in attrs) n.setAttribute(k, attrs[k]);
+  return n;
+};
+
+/* Ein Treiber bekommt die Displayfläche und seinen Eintrag aus content.js.
+   Zurück kommen: `bedienung` (steht unter der Bank), `tippe` (Klick auf
+   das Gerät, wenn es vorn ist), `tun` (was dieser Klick macht, für
+   Screenreader) und `regung` (die Leute sind da, also darf es leben). */
+const geraete = {
+
+  clawd(flaeche) {
+    const svg = svgEl("svg", { viewBox: "0 0 320 240", preserveAspectRatio: "none", class: "clawd", "aria-hidden": "true" });
+    const licht = svgEl("linearGradient", { id: "clawdLicht", x1: 0, y1: 0, x2: 1, y2: 1 });
+    licht.append(svgEl("stop", { offset: 0, "stop-color": "#ffb776" }), svgEl("stop", { offset: 1, "stop-color": "#fd8064" }));
+    svg.append(licht, svgEl("rect", { width: 320, height: 240, class: "clawd__grund" }));
+    const blick = svgEl("g", { class: "clawd__blick" });
+    const augen = [true, false].map((links) => {
+      const g = svgEl("g", { class: `clawd__auge clawd__auge--${links ? "l" : "r"}` });
+      const auge = svgEl("path", {}), br = svgEl("path", { d: braue(links) });
+      g.append(auge, br);
+      blick.appendChild(g);
+      return { auge, br, links };
+    });
+    const zeile = svgEl("text", { x: 160, y: 224, class: "clawd__zeile" });
+    svg.append(blick, zeile);
+    flaeche.appendChild(svg);
+
+    const box = el("div", "regler");
+    const label = el("label", "regler__label", "Kontingent verbraucht");
+    label.htmlFor = "clawd-regler";
+    const stand = el("output", "regler__stand");
+    stand.htmlFor = "clawd-regler";
+    const regler = el("input", "regler__bahn");
+    Object.assign(regler, { type: "range", id: "clawd-regler", min: 0, max: 100, step: 1, value: 10 });
+    box.append(label, stand, regler);
+
+    let zu = false, uhr = 0, wachBis = 0;
+    const male = () => {
+      const s = stimmungVon(+regler.value);
+      for (const a of augen) {
+        a.auge.setAttribute("d", augenForm(s, a.links, zu));
+        a.br.style.display = s === 3 ? "" : "none";
+      }
+    };
+    const setze = () => {
+      const v = +regler.value, name = STIMMUNGEN[stimmungVon(v)].name;
+      zeile.textContent = `5H ${v}% USED`;
+      stand.textContent = `${v} %, ${name}`;
+      regler.setAttribute("aria-valuetext", `${v} Prozent verbraucht, Clawd ist ${name}`);
+      regler.style.setProperty("--v", v / 100);
+      male();
+    };
+    /* Blinzeln nur, solange jemand da ist: fünf Sekunden nach der letzten
+       Regung steht das Gesicht still. Dauerbewegung neben Text braucht
+       sonst einen Ausschalter (WCAG 2.2.2). */
+    const takt = () => {
+      uhr = 0;
+      if (mqRuhe.matches || performance.now() > wachBis) return;
+      zu = true; male();
+      setTimeout(() => { zu = false; male(); }, stimmungVon(+regler.value) ? 150 : 420);
+      uhr = setTimeout(takt, 1900);
+    };
+    const regung = () => {
+      wachBis = performance.now() + 5000;
+      if (!uhr && !mqRuhe.matches) uhr = setTimeout(takt, 900);
+    };
+    regler.addEventListener("input", () => { setze(); regung(); });
+    setze();
+
+    return {
+      bedienung: box,
+      tun: "Clawds nächste Stimmung",
+      tippe() {
+        const s = (stimmungVon(+regler.value) + 1) % STIMMUNGEN.length;
+        regler.value = [10, 30, 50, 70, 88, 98][s];
+        setze();
+      },
+      regung,
+      schau(x) { svg.style.setProperty("--blick", (x * 14).toFixed(1)); },
+    };
+  },
+
+  fenster(flaeche, o) {
+    const bilder = o.fenster.map((f) => {
+      const img = el("img", "fenster04");
+      img.dataset.src = f.bild;
+      img.alt = f.alt;
+      img.decoding = "async";
+      img.style.background = f.grund;
+      flaeche.appendChild(img);
+      return img;
+    });
+    const box = el("div", "wahl");
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", "Fenster des Plugins");
+    let i = 0;
+    const zeige = (n) => {
+      i = n;
+      bilder.forEach((b, k) => { b.classList.toggle("an", k === i); b.setAttribute("aria-hidden", String(k !== i)); });
+      [...box.children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    };
+    o.fenster.forEach((f, k) => {
+      const b = el("button", null, f.label);
+      b.type = "button";
+      b.addEventListener("click", () => zeige(k));
+      box.appendChild(b);
+    });
+    zeige(0);
+    return { bedienung: box, tun: "Zwischen Export und Import wechseln", tippe: () => zeige((i + 1) % bilder.length) };
+  },
+};
+
+function werkbank(sec, bank, punkt, dinge, ansage) {
+  let vorn = -1;
+
+  /* Wer steht wo: das vordere in der Mitte, die übrigen abwechselnd
+     rechts und links dahinter. Bei zweien rückt das vordere etwas nach
+     links, damit das zweite Platz hat. */
+  function stelle(n, still) {
+    vorn = n;
+    const z = dinge.length;
+    dinge.forEach((d, k) => {
+      let rel = (k - n + z) % z;
+      if (rel > z / 2) rel -= z;
+      const weit = Math.abs(rel), seite = Math.sign(rel);
+      d.wurzel.style.setProperty("--x", weit ? seite * (29 + weit * 9) : (z === 2 ? -9 : 0));
+      d.wurzel.style.setProperty("--y", weit ? 11 + weit * 2 : 0);
+      d.wurzel.style.setProperty("--s", weit ? Math.max(0.5 - (weit - 1) * 0.12, 0.2) : 1);
+      d.wurzel.style.zIndex = z - weit;
+      d.wurzel.toggleAttribute("data-vorn", !weit);
+      d.griff.setAttribute("aria-label", weit ? `${d.o.kurz} nach vorn holen` : (d.treiber ? d.treiber.tun : d.o.kurz));
+      d.text.toggleAttribute("data-weg", !!weit);
+      if (d.bedienung) d.bedienung.toggleAttribute("data-weg", !!weit);
+    });
+    bank.style.setProperty("--schein", dinge[n].o.schein || "transparent");
+    if (!still) ansage.textContent = `Vorn: ${dinge[n].o.titel}`;
+    regen();
+  }
+
+  const regen = () => { const t = dinge[vorn].treiber; if (t && t.regung) t.regung(); };
+
+  dinge.forEach((d, k) => {
+    d.griff.addEventListener("click", () => {
+      if (k !== vorn) { stelle(k); return; }
+      if (d.treiber) { d.treiber.tippe(); regen(); }
+    });
+  });
+
+  /* Clawd schaut dem Zeiger nach. */
+  bank.addEventListener("pointermove", (e) => {
+    if (!mqFein.matches || mqRuhe.matches) return;
+    regen();
+    const r = bank.getBoundingClientRect();
+    const x = Math.min(Math.max(((e.clientX - r.left) / r.width - 0.5) * 2, -1), 1);
+    for (const d of dinge) if (d.treiber && d.treiber.schau) d.treiber.schau(x);
+  });
+
+  /* Die Bilder liegen vier Schirme tief: erst holen, wenn der Teil
+     näherkommt, und gleich dekodieren (siehe `entwickeln`). */
   const naeher = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     naeher.disconnect();
-    nah = true;
-    const pimg = t.knopf.querySelector("img");
-    if (pimg.dataset.src) {
-      pimg.src = pimg.dataset.src;
-      delete pimg.dataset.src;
-      if (pimg.decode) pimg.decode().catch(() => {});
+    for (const img of sec.querySelectorAll("img[data-src]")) {
+      img.src = img.dataset.src;
+      delete img.dataset.src;
+      if (img.decode) img.decode().catch(() => {});
     }
-    bildLaden(i);
   }, { rootMargin: "100% 0px" });
-  naeher.observe(buehne);
+  naeher.observe(bank);
 
-  function zeige(n, blinken) {
-    const neu = (n + t.slides.length) % t.slides.length;
-    if (neu === i) return;
-    const d = t.slides[neu];
-
-    const setzen = () => {
-      i = neu;
-      bildLaden(neu);
-      t.bilder.forEach((img, k) => img.classList.toggle("an", k === neu));
-      t.nr.textContent = `${String(neu + 1).padStart(2, "0")} / ${String(t.slides.length).padStart(2, "0")}`;
-      t.tag.textContent = d.tag;
-      t.titel.textContent = d.titel;
-      t.satz.textContent = d.text;
-      if (d.link) {
-        t.link.textContent = d.link.label;
-        t.link.href = d.link.href;
-        t.link.hidden = false;
-      } else {
-        t.link.hidden = true;
-        t.link.removeAttribute("href");
-      }
-      for (const b of t.magazin.children) {
-        b.setAttribute("aria-current", String(+b.dataset.i === neu));
-      }
-    };
-
-    /* Kurzer Aussetzer wie beim echten Magazin — aber nur beim
-       Weiterschalten, nicht beim ersten Aufbau. */
-    if (blinken && !mqRuhe.matches) {
-      t.dia.classList.add("wechsel");
-      setTimeout(() => { setzen(); t.dia.classList.remove("wechsel"); }, 110);
-    } else {
-      setzen();
-    }
-  }
-
-  t.slides.forEach((d, k) => {
-    const b = el("button");
-    b.type = "button";
-    b.dataset.i = k;
-    b.setAttribute("aria-label", `${k + 1}. Arbeit: ${d.titel}`);
-    b.addEventListener("click", () => zeige(k, true));
-    t.magazin.appendChild(b);
-  });
-
-  t.knopf.addEventListener("click", () => zeige(i + 1, true));
-  t.dia.addEventListener("click", () => zeige(i + 1, true));
-  sec.addEventListener("keydown", (e) => {
-    if (e.key === "ArrowRight" || e.key === "ArrowDown") { zeige(i + 1, true); e.preventDefault(); }
-    if (e.key === "ArrowLeft" || e.key === "ArrowUp") { zeige(i - 1, true); e.preventDefault(); }
-  });
-
-  zeige(0, false);
-
-  /* --- Strahl und Oeffnen --- */
-  function spannen() {
-    const rb = buehne.getBoundingClientRect();
-    const rk = t.knopf.getBoundingClientRect();
-    const rd = t.dia.getBoundingClientRect();
-    if (!rb.width || !rk.width) return;
-    t.svg.setAttribute("viewBox", `0 0 ${rb.width} ${rb.height}`);
-
-    const lx = rk.left - rb.left + rk.width * t.lens.x / 100;
-    const ly = rk.top - rb.top + rk.height * t.lens.y / 100;
-    const dx = rd.left - rb.left;
-    const dy = rd.top - rb.top;
-
-    /* Nicht fest auf die linke Kante zielen: welche Kante das Dia der
-       Linse zuwendet, haengt vom Umbruch ab (untereinander oder
-       nebeneinander). Also die beiden Ecken nehmen, die von der Linse
-       aus den groessten Winkel aufspannen — die Silhouette des Dias.
-       Dann endet der Strahl in jedem Layout genau an seinem Rand. */
-    const ecken = [[dx, dy], [dx + rd.width, dy],
-                   [dx + rd.width, dy + rd.height], [dx, dy + rd.height]];
-    const mx = dx + rd.width / 2 - lx, my = dy + rd.height / 2 - ly;
-    const mitte = Math.atan2(my, mx);
-    const rel = ecken.map(([x, y]) => {
-      let a = Math.atan2(y - ly, x - lx) - mitte;
-      while (a > Math.PI) a -= 2 * Math.PI;
-      while (a < -Math.PI) a += 2 * Math.PI;
-      return { x, y, a };
-    }).sort((u, v) => u.a - v.a);
-    const c1 = rel[0], c2 = rel[rel.length - 1];
-
-    /* Die Blende an der Linse ist schmal, das Dia ist das breite Ende. */
-    const n = Math.hypot(mx, my) || 1;
-    const qx = -my / n * 5, qy = mx / n * 5;
-
-    t.keil.setAttribute("points",
-      `${lx + qx},${ly + qy} ${c1.x},${c1.y} ${c2.x},${c2.y} ${lx - qx},${ly - qy}`);
-    t.grad.setAttribute("x1", lx); t.grad.setAttribute("y1", ly);
-    t.grad.setAttribute("x2", lx + mx); t.grad.setAttribute("y2", ly + my);
-
-    t.punkt.dataset.lx = lx;
-    t.punkt.dataset.ly = ly;
-    /* Startpunkt: oben mittig ueber der Buehne — dort, wo sich der
-       Bogen aus Teil 03 gerade zusammengezogen hat. */
-    t.punkt.dataset.sx = rb.width / 2;
-  }
-
+  /* Der Lichtpunkt aus Teil 03 fällt ins vordere Display und schaltet es
+     ein (`--an` 0..1). Sein Takt hängt an der Displaymitte auf dem Schirm:
+     er beginnt, wenn sie von unten hereinkommt, und ist da, wenn sie auf
+     rund zwei Dritteln Höhe steht — so liegt die ganze Bahn im Bild. */
   let geplant = false;
   function zeichne() {
     geplant = false;
-    const r = sec.getBoundingClientRect();
-    /* 0, wenn die Sektion noch unten steht; 1, sobald sie zur Haelfte
-       durchgelaufen ist. */
-    const auf = Math.min(Math.max((innerHeight - r.top) / (innerHeight * 0.75), 0), 1);
-    buehne.style.setProperty("--auf", auf.toFixed(3));
-    /* Der Lichtpunkt faehrt von oben in die Linse und erlischt dort —
-       der Uebergang aus Teil 03 (Guide: "shrink to a dot").
-
-       Sein Takt haengt an der Linse auf dem Schirm, nicht an `auf`:
-       gemessen war er mit `auf` am hellsten, waehrend er noch 200 bis
-       600 px unter der Schirmkante lag, also nie zu sehen. Jetzt
-       beginnt er, wenn die Linse von unten hereinkommt, und erlischt,
-       wenn sie auf rund zwei Dritteln Hoehe steht. Start ist eine
-       Handbreit unter der oberen Schirmkante, damit die Bahn ganz im
-       Bild liegt, egal wie hoch der Schirm ist. */
-    const rbTop = buehne.getBoundingClientRect().top;
-    const lx = +t.punkt.dataset.lx || 0, ly = +t.punkt.dataset.ly || 0;
-    const linseY = rbTop + ly;
-    const q = Math.min(Math.max((innerHeight - linseY) / (innerHeight * 0.38), 0), 1);
-    const sx = +t.punkt.dataset.sx || 0;
-    const sy = -rbTop + 60;
-    const e = q * q * (3 - 2 * q);          // weich rein und raus
-    t.punkt.style.left = (sx + (lx - sx) * e).toFixed(1) + "px";
-    t.punkt.style.top = (sy + (ly - sy) * e).toFixed(1) + "px";
-    t.punkt.style.setProperty("--punkt-an", (q > 0 && q < 1 ? Math.min(q * 4, 1) * (1 - q) : 0).toFixed(3));
+    if (mqRuhe.matches) { bank.style.setProperty("--an", 1); return; }
+    const rb = bank.getBoundingClientRect();
+    const ziel = (dinge[vorn].anzeige || dinge[vorn].wurzel).getBoundingClientRect();
+    const zx = ziel.left + ziel.width / 2 - rb.left, zy = ziel.top + ziel.height / 2 - rb.top;
+    const q = Math.min(Math.max((innerHeight - rb.top - zy) / (innerHeight * 0.38), 0), 1);
+    const e = q * q * (3 - 2 * q);
+    const sx = rb.width / 2, sy = 60 - rb.top;
+    punkt.style.transform = `translate(${(sx + (zx - sx) * e).toFixed(1)}px, ${(sy + (zy - sy) * e).toFixed(1)}px)`;
+    punkt.style.opacity = (q > 0 && q < 1 ? Math.min(q * 4, (1 - q) * 5, 1) : 0).toFixed(3);
+    const an = Math.min(Math.max((q - 0.82) / 0.18, 0), 1);
+    if (an > 0 && bank.style.getPropertyValue("--an") !== "1") regen();
+    bank.style.setProperty("--an", an === 1 ? "1" : an.toFixed(3));
   }
   const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
 
-  spannen();
+  stelle(0, true);
   zeichne();
   addEventListener("scroll", plane, { passive: true });
-  addEventListener("resize", () => { spannen(); plane(); });
-  new ResizeObserver(() => { spannen(); plane(); }).observe(buehne);
+  addEventListener("resize", plane);
+  bank.addEventListener("transitionend", plane);
+  mqRuhe.addEventListener("change", plane);
 }
 
 const buehnen = [];
@@ -1034,14 +1125,15 @@ const builders = {
 
     /* Alles in einer Klammer, damit sich der Bogen beim Hinausscrollen
        als Ganzes zusammenzieht — die Bilder sammeln sich, bevor der
-       Lichtpunkt in Teil 04 in die Linse faehrt. */
+       Lichtpunkt in Teil 04 das Display einschaltet. */
     const bogen = el("div", "bogen");
     const blaetter = [];
     for (const serie of p.sets) {
       const box = el("div", "bogen__serie");
       const kopf = el("div", "bogen__kopf");
       kopf.appendChild(el("span", null, serie.titel));
-      kopf.appendChild(el("span", null, `${serie.bilder.length} Bilder`));
+      const zahl = serie.bilder.length;
+      kopf.appendChild(el("span", null, zahl === 1 ? "1 Bild" : `${zahl} Bilder`));
       box.appendChild(kopf);
 
       const raster = el("div", "bogen__blaetter");
@@ -1052,7 +1144,7 @@ const builders = {
         img.decoding = "async";
         /* Jedes Bild bekommt seine Nummer in den Alt-Text: 21-mal
            derselbe Satz waere fuer einen Screenreader wertlos. */
-        img.alt = `${serie.alt}, Bild ${i + 1} von ${serie.bilder.length}`;
+        img.alt = zahl === 1 ? serie.alt : `${serie.alt}, Bild ${i + 1} von ${zahl}`;
         /* src kommt erst aus dem Beobachter — siehe `entwickeln`. */
         img.dataset.src = src;
         blatt.appendChild(img);
@@ -1061,6 +1153,7 @@ const builders = {
         raster.appendChild(blatt);
         blaetter.push(blatt);
       });
+      if (serie.satz) raster.appendChild(el("p", "bogen__satz", serie.satz));
       box.appendChild(raster);
       bogen.appendChild(box);
     }
@@ -1073,88 +1166,86 @@ const builders = {
   },
 
   gebaut(sec, p) {
-    add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
-    add(sec, el("h2", "part__heading", p.heading));
+    const stand = el("div", "stand");
+    const kopf = el("div", "stand__kopf");
+    add(kopf, el("p", "part__num mono", `${p.num} — ${p.label}`));
+    add(kopf, el("h2", "part__heading", p.heading));
+    const bank = el("div", "bank");
+    /* Alle Texte und alle Regler liegen übereinander in je einer Zelle:
+       die Höhe steht damit fest und nichts springt beim Wechseln. */
+    const texte = el("div", "stapel stand__text");
+    const regler = el("div", "stapel stand__regler");
 
-    const buehne = el("div", "buehne04");
-
-    /* Der Strahl liegt hinter allem und wird in JS aufgespannt. */
-    const svg = document.createElementNS(SVG, "svg");
-    svg.setAttribute("class", "strahl");
-    svg.setAttribute("aria-hidden", "true");
-    svg.setAttribute("preserveAspectRatio", "none");
-    const defs = document.createElementNS(SVG, "defs");
-    const grad = document.createElementNS(SVG, "linearGradient");
-    grad.id = "strahlFarbe";
-    grad.setAttribute("gradientUnits", "userSpaceOnUse");
-    for (const [off, deck] of [["0%", "0.55"], ["55%", "0.16"], ["100%", "0.05"]]) {
-      const st = document.createElementNS(SVG, "stop");
-      st.setAttribute("offset", off);
-      st.setAttribute("stop-color", "#ff3d8e");
-      st.setAttribute("stop-opacity", deck);
-      grad.appendChild(st);
-    }
-    defs.appendChild(grad);
-    svg.appendChild(defs);
-    const keil = document.createElementNS(SVG, "polygon");
-    keil.setAttribute("fill", "url(#strahlFarbe)");
-    svg.appendChild(keil);
-    buehne.appendChild(svg);
-
-    /* Text, Dia und Projektor — die Reihenfolge im Markup ist die
-       Lesereihenfolge; das Raster stellt sie auf breiten Schirmen um. */
-    const text = el("div", "dia__text");
-    /* Der Diawechsel aendert Titel und Text stillschweigend. Ohne
-       aria-live merkt ein Screenreader nichts davon und der Knopf
-       "Naechste Arbeit" fuehlt sich an, als passiere nichts. */
-    text.setAttribute("aria-live", "polite");
-    text.setAttribute("aria-atomic", "true");
-    const tag = el("p", "dia__tag");
-    const titel = el("h3", "dia__titel");
-    const satz = el("p", "dia__satz");
-    const link = el("a", "dia__link");
-    link.target = "_blank";
-    link.rel = "noopener";
-    text.append(tag, titel, satz, link);
-
-    const spalte = el("div", "dia-spalte");
-    const dia = el("div", "dia");
-    const nr = el("span", "dia__nr");
-    const bilder = p.slides.map((d, i) => {
-      const img = el("img");
-      img.loading = i === 0 ? "eager" : "lazy";
-      img.decoding = "async";
+    const dinge = p.objekte.map((o) => {
+      const wurzel = el("div", "ding");
+      wurzel.style.setProperty("--breit", o.breit);
+      const koerper = el("div", "ding__koerper");
+      const img = el("img", "ding__bild");
+      /* src kommt erst aus dem Beobachter — siehe `werkbank`. */
+      img.dataset.src = o.bild;
       img.alt = "";
-      img.dataset.src = d.bild;
-      dia.appendChild(img);
-      return img;
+      img.decoding = "async";
+      [img.width, img.height] = o.mass;
+      koerper.appendChild(img);
+
+      let anzeige = null, treiber = null;
+      if (o.anzeige) {
+        anzeige = el("div", "ding__anzeige");
+        anzeige.style.left = o.anzeige.x + "%";
+        anzeige.style.top = o.anzeige.y + "%";
+        anzeige.style.width = o.anzeige.w + "%";
+        anzeige.style.height = o.anzeige.h + "%";
+        koerper.appendChild(anzeige);
+        if (o.geraet) treiber = geraete[o.geraet](anzeige, o);
+      }
+
+      /* Der Knopf liegt über Bild und Display, damit das ganze Gerät
+         antippbar ist und das Display trotzdem kein Kind des Knopfs. */
+      const griff = el("button", "ding__griff");
+      griff.type = "button";
+      koerper.appendChild(griff);
+
+      const name = el("span", "ding__name mono", o.kurz);
+      name.setAttribute("aria-hidden", "true");
+      wurzel.append(koerper, name);
+      bank.appendChild(wurzel);
+
+      const text = el("div", "werk");
+      text.appendChild(el("h3", "werk__titel", o.titel));
+      text.appendChild(el("p", "werk__tag", o.tag));
+      text.appendChild(el("p", "werk__satz", o.text));
+      if (o.link) {
+        const a = el("a", "werk__link", o.link.label);
+        a.href = o.link.href; a.target = "_blank"; a.rel = "noopener";
+        text.appendChild(a);
+      }
+      if (o.foto) {
+        const f = el("figure", "werk__foto");
+        const fi = el("img");
+        fi.dataset.src = o.foto.bild;
+        fi.alt = o.foto.alt;
+        fi.decoding = "async";
+        [fi.width, fi.height] = o.foto.mass;
+        f.append(fi, el("figcaption", "mono", o.foto.label));
+        text.appendChild(f);
+      }
+      texte.appendChild(text);
+
+      const bedienung = treiber ? treiber.bedienung : null;
+      if (bedienung) regler.appendChild(bedienung);
+      return { o, wurzel, griff, anzeige, treiber, text, bedienung };
     });
-    dia.appendChild(nr);
-    spalte.appendChild(dia);
-
-    const magazin = el("div", "magazin");
-    magazin.setAttribute("role", "group");
-    magazin.setAttribute("aria-label", "Arbeiten");
-    spalte.appendChild(magazin);
-
-    const knopf = el("button", "projektor");
-    knopf.type = "button";
-    const pimg = el("img");
-    /* src kommt erst aus dem Beobachter — siehe `projektor`. */
-    pimg.dataset.src = p.projektor.bild;
-    pimg.alt = "";
-    pimg.width = 800; pimg.height = 645;
-    knopf.appendChild(pimg);
-    knopf.setAttribute("aria-label", "Nächste Arbeit zeigen");
 
     const punkt = el("div", "punkt");
     punkt.setAttribute("aria-hidden", "true");
+    bank.appendChild(punkt);
 
-    buehne.append(text, spalte, knopf, punkt);
-    sec.appendChild(buehne);
+    const ansage = el("p", "sr");
+    ansage.setAttribute("aria-live", "polite");
 
-    projektor(sec, buehne, { svg, keil, grad, dia, bilder, nr, tag, titel, satz, link,
-                             magazin, knopf, punkt, lens: p.projektor.lens, slides: p.slides });
+    stand.append(kopf, bank, regler, texte, ansage);
+    sec.appendChild(stand);
+    werkbank(sec, bank, punkt, dinge, ansage);
     add(sec, hint(p));
   },
 

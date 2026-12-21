@@ -392,7 +392,11 @@ Entwickeln beim Hereinscrollen, kein Überlauf. Keine Konsolenfehler.
 
 ---
 
-## Durchgang 7 — Teil 04 gebaut, der Diaprojektor ✅
+## Durchgang 7 — Teil 04 gebaut, der Diaprojektor ✅ (ersetzt)
+
+> **Der Diaprojektor ist wieder raus.** Dennis mochte ihn nicht. An seiner
+> Stelle steht die Werkbank, siehe „Durchgang 11". Der Abschnitt bleibt als
+> Protokoll stehen.
 
 - [x] Übergang: die Bilder ziehen sich auf einen Lichtpunkt zusammen, der in die Projektorlinse fliegt
 - [x] Projektor als 3D-Objekt im selben Stil erzeugen
@@ -612,3 +616,32 @@ Zwei Dinge, sonst rate ich:
 
 1. **Zwei bis drei klare Fotos von dir**, Gesicht frontal, gutes Licht. Die beiden im Repo nehme ich ohnehin, aber mehr Winkel macht die Figur treffsicherer.
 2. **Die Klammern im Prompt bestätigen** — Bart, Haare, Tattoos, Outfit. Ich habe sie aus deinen Fotos abgelesen, aber dein Avatar soll nicht auf meiner Vermutung beruhen.
+
+---
+
+## Durchgang 11 — Teil 04 neu: die Werkbank ✅
+
+Der Projektor zeigte Fotos von Dingen, die selbst Displays haben. Jetzt stehen
+die Dinge da und laufen. Gewählt aus drei Scribbles (Werkbank, Setzkasten,
+Explosionszeichnung).
+
+- [x] Clawd Meter und ein Monitor fürs PSD-Plugin als 3D-Objekte im Stil der Kamera
+- [x] Clawds Display läuft live: sechs Stimmungen am Regler, Maße und Schwellen aus `ch_clawd.cpp`
+- [x] PSD-Plugin schaltet zwischen den beiden echten Fenstern Export und Import um
+- [x] Der Lichtpunkt aus Teil 03 schaltet das vordere Display ein und wird zu Clawds ✦ ✦
+- [x] „Konfiguration im Browser" geht im Clawd Meter auf, „Foto trifft KI" zieht auf den Kontaktbogen
+- [ ] Das dritte Projekt: Eintrag in `CONTENT … objekte`, freigestelltes Bild, bei Bedarf ein Treiber in `geraete`
+
+**Geprüft:** Mit echten Klicks und nur per Tastatur bedient. Lichtpunkt auf der
+ganzen Bahn im Bild, Landung mit 0 px Abweichung. Scrollen und Gerätewechsel
+Median 8,3 ms, max 10,4 ms, nichts über 16,7 ms. 0 Werkbank-Dateien beim Laden
+der Seite. Ruhige Fassung im Prüfstand: Display an, kein Blinzeln, Wechsel ohne
+Bewegung. Ein drittes Testgerät ohne Display und ohne Treiber fügt sich ohne
+Codeänderung ein. Kontrast eingeschwungen auf beiden Gründen mindestens 4,78:1.
+
+**Beim Messen gefunden:**
+
+- Das Display lag per `z-index` über dem Knopf und schluckte jeden Klick. Mit
+  `element.click()` wäre das nicht aufgefallen, nur mit echten Mausklicks.
+- Clawd blinzelt nur, solange jemand da ist. Fünf Sekunden nach der letzten
+  Regung steht er still (WCAG 2.2.2).

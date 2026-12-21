@@ -105,7 +105,7 @@ const CONTENT = {
       num: "03",
       label: "fotografie",
       ground: "dark",
-      handoff: "Die Bilder ziehen sich auf einen Lichtpunkt zusammen, der in die Projektorlinse fliegt.",
+      handoff: "Die Bilder ziehen sich auf einen Lichtpunkt zusammen, der das Display in Teil 04 einschaltet.",
       heading: "Fotografie",
       /* Teil 03 ist ein Kontaktbogen: die Bilder liegen klein nebeneinander
          und entwickeln sich, wo der Zeiger hinkommt (Dunkelkammer).
@@ -162,6 +162,16 @@ const CONTENT = {
           ],
           alt: "Businessfotografie von Dennis Gall",
         },
+        /* Stand bis zur Werkbank in Teil 04. Es ist ein Bild und nichts
+           Gebautes, also gehört es auf den Bogen. */
+        {
+          id: "digital",
+          titel: "Foto trifft KI",
+          tag: "Digital Design",
+          satz: "Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.",
+          bilder: ["../assets/play/bogen/foto-trifft-ki.avif"],
+          alt: "Portrait mit KI-generierten Elementen von Dennis Gall",
+        },
       ],
       hintPointer: "Fahr über den Bogen. Die Bilder entwickeln sich.",
       hintTouch: "Scroll weiter. Die Bilder entwickeln sich.",
@@ -174,48 +184,54 @@ const CONTENT = {
       ground: "dark",
       handoff: "Der Raum wird wieder hell, zurück auf Papier.",
       heading: "Gebaut",
-      hintPointer: "Klick den Projektor oder nimm die Pfeiltasten.",
-      hintTouch: "Tipp für die nächste Arbeit.",
-      /* Der Projektor. `lens` ist die Stelle, an der der Strahl austritt,
-         in Prozent des Bildes — am erzeugten Bild gemessen, nicht
-         geschätzt: der rosa Strahl beginnt dort als 8px schmaler Punkt
-         und öffnet sich nach rechts. Von dort zieht story.js den Strahl
-         zum Dia. */
-      projektor: {
-        bild: "../assets/play/projektor.avif",
-        alt: "Ein Diaprojektor als 3D-Objekt",
-        lens: { x: 73.66, y: 15.93 },
-      },
-      /* Dias im Projektor. Texte wörtlich aus den Bildunterschriften
-         der Startseite. */
-      slides: [
+      hintPointer: "Bedien, was vorn steht. Oder hol das nächste Gerät nach vorn.",
+      hintTouch: "Tipp an, was vorn steht. Oder hol das nächste Gerät nach vorn.",
+      /* Die Werkbank: jedes Projekt steht als Gerät da, statt abfotografiert
+         zu werden. Ein neues Projekt ist ein weiterer Eintrag:
+
+           bild     freigestelltes Objekt, frontal, Unterkante = Standlinie
+           mass     Pixelmaß der Datei [Breite, Höhe]
+           breit    Breite vorn, in Prozent der Bankbreite
+           anzeige  Displayfläche in Prozent des Bildes, am Bild gemessen
+                    (weglassen, wenn das Ding kein Display hat)
+           geraet   Name des Treibers in story.js, der die Anzeige laufen
+                    lässt (weglassen, wenn nichts läuft)
+           schein   Farbe, die das Display auf die Bank wirft
+
+         Texte wörtlich aus den Bildunterschriften der Startseite. */
+      objekte: [
         {
+          id: "clawd",
+          kurz: "Clawd Meter",
           titel: "Clawd Meter",
           tag: "Tool & 3D-Druck",
-          bild: "../assets/freie-arbeiten/clawd-meter-1.avif",
-          text: "Ein Schreibtisch-Begleiter aus selbst modelliertem 3D-Druck-Gehäuse und eigenem Tool: Das Mini-Display zeigt die aktuelle Claude-Nutzung — und das Maskottchen Clawd verzieht je nach verbleibendem Kontingent das Gesicht.",
+          text: "Ein Schreibtisch-Begleiter aus selbst modelliertem 3D-Druck-Gehäuse und eigenem Tool: Das Mini-Display zeigt die aktuelle Claude-Nutzung — und das Maskottchen Clawd verzieht je nach verbleibendem Kontingent das Gesicht. Anzeigen, Maskottchen und Wetterdaten lassen sich direkt über eine kleine Weboberfläche auf dem Gerät einstellen.",
           link: { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/clawd-meter" },
+          bild: "../assets/play/werkbank/clawd.avif",
+          mass: [825, 555],
+          breit: 66,
+          anzeige: { x: 21.45, y: 14.05, w: 53.33, h: 57.48 },
+          schein: "#ff8a4c",
+          geraet: "clawd",
+          foto: { bild: "../assets/play/werkbank/clawd-foto.avif", mass: [640, 360], label: "Das echte Gerät", alt: "Foto des Clawd Meter auf einem dunklen Holztisch: oranges Gehäuse aus dem 3D-Drucker, leuchtendes Display mit zwei Augen" },
         },
         {
-          titel: "Konfiguration im Browser",
-          tag: "Interface",
-          bild: "../assets/freie-arbeiten/clawd-meter-2.avif",
-          text: "Anzeigen, Maskottchen und Wetterdaten lassen sich direkt über eine kleine Weboberfläche auf dem Gerät einstellen.",
-          link: null,
-        },
-        {
+          id: "psd",
+          kurz: "PSD-Plugin",
           titel: "PSD Exporter & Importer",
           tag: "Figma-Plugin",
-          bild: "../assets/freie-arbeiten/psd-plugin.avif",
           text: "Ein Figma-Plugin, das den Bruch zwischen Figma und Photoshop schließt: Es überträgt Layouts in beide Richtungen — samt Textstilen, Vektoren, Verläufen, Masken, Effekten und Ebenenstruktur.",
           link: { label: "Plugin bei Figma ↗", href: "https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" },
-        },
-        {
-          titel: "Foto trifft KI",
-          tag: "Digital Design",
-          bild: "../assets/digitaldesign/digitaldesign.avif",
-          text: "Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.",
-          link: null,
+          bild: "../assets/play/werkbank/monitor.avif",
+          mass: [588, 974],
+          breit: 40,
+          anzeige: { x: 8.33, y: 4.41, w: 82.82, h: 72.79 },
+          schein: "#b8e1e6",
+          geraet: "fenster",
+          fenster: [
+            { label: "Export", bild: "../assets/play/werkbank/psd-export.avif", grund: "#fffefb", alt: "Fenster des Plugins beim Export: Artboards auswählen, Umfang, Modus, Skalierung und DPI einstellen, als PSD exportieren" },
+            { label: "Import", bild: "../assets/play/werkbank/psd-import.avif", grund: "#1f1f20", alt: "Fenster des Plugins beim Import: Vorschau der PSD-Datei mit Maßen und Ebenenzahl, fehlende Schrift ersetzen, nach Figma importieren" },
+          ],
         },
       ],
     },
