@@ -210,6 +210,14 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 .legal a:hover { opacity: 1; }
 @media (max-width: 640px) { .legal { display: none; } } /* mobil nur im Footer */
 
+/* Die feste Leiste hilft nur unterwegs. Sobald der Footer im Bild ist,
+   stehen Impressum und Datenschutz dort — beides zugleich, und noch
+   dazu in derselben Ecke, sah nach Fehler aus (bei 1280 px standen sie
+   untereinander). story.js schaltet die Klasse. */
+.legal { transition: opacity 300ms var(--ease-out); }
+.legal.legal--weg { opacity: 0; pointer-events: none; }
+@media (prefers-reduced-motion: reduce) { .legal { transition: none; } }
+
 /* ---------- Reduced Motion ----------
    Durchgang 9 baut die ruhige Langfassung aus. Hier schon die Basis:
    kein weicher Grundwechsel, kein Smooth-Scroll. */

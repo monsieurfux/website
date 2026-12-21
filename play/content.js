@@ -232,7 +232,12 @@ const CONTENT = {
       mail: "mail@dennisgall.de",
       instagram: { label: "@monsieurfux", href: "https://www.instagram.com/monsieurfux" },
       telefon: { label: "+49 176 61 61 86 76", href: "tel:+4917661618676", note: "Auftragsanfragen bitte per E-Mail" },
-      backlink: { label: "Zur klassischen Seite", href: "/" },
+      /* Der Ausgang. Benennt, was dort wartet — Werdegang und
+         Leistungen bleiben auf der Startseite, die Story ersetzt sie
+         nicht. Anders als der Rückverweis in Teil 02, der mitten im
+         Lesen direkt auf #werdegang springt: hier ist es der Weg
+         hinaus, also auf die Seite und nicht in einen Abschnitt. */
+      backlink: { label: "Zur Startseite: Werdegang, Leistungen und alle Arbeiten", href: "/" },
     },
   ],
 

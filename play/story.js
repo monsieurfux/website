@@ -1076,7 +1076,12 @@ const builders = {
   hallo(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
     add(sec, el("h2", "part__heading", p.heading));
-    add(sec, el("p", "part__text", p.text));
+
+    /* Dieselbe Fuell-Mechanik wie Teil 02: die Story endet, wo sie
+       angefangen hat. Ohne Objekte — das Ende darf ruhig sein. */
+    const satz = absatz(p.text, null);
+    sec.appendChild(satz);
+    fuellenBeimScrollen([satz]);
 
     const mail = el("a", "hallo__mail", p.mail);
     mail.href = `mailto:${p.mail}`;
@@ -1131,9 +1136,9 @@ for (const r of CONTENT.rechtliches) {
   a.href = r.href;
   fl.appendChild(a);
 }
-const home = el("a", null, "Startseite");
-home.href = "/";
-fl.appendChild(home);
+/* Kein zweiter Startseiten-Link hier: den trug der Footer, solange
+   Teil 05 keinen eigenen Ausgang hatte. Seit Durchgang 8 steht der
+   benannte Weg zurueck sechs Zeilen darueber im Inhalt. */
 foot.appendChild(fl);
 main.appendChild(foot);
 
@@ -1148,10 +1153,17 @@ for (const r of CONTENT.rechtliches) {
 }
 document.body.appendChild(legal);
 
+/* Leiste weg, sobald der Footer im Bild ist — sonst stehen Impressum
+   und Datenschutz doppelt in derselben Ecke. */
+new IntersectionObserver(([e]) => {
+  legal.classList.toggle("legal--weg", e.isIntersecting);
+}).observe(foot);
+
 /* ---------- Grundwechsel hell ↔ dunkel ----------
    Der Teil, der die Mitte des Bildschirms schneidet, bestimmt den Grund
-   der ganzen Seite. Ab Durchgang 6 übernimmt das der Übergang; bis dahin
-   zeigt das schon, ob der Bogen trägt. */
+   der ganzen Seite. Der Wechsel selbst liegt im CSS auf `body` (900 ms),
+   hier faellt nur die Entscheidung, welcher Grund gilt. Paper → dunkel
+   vor Teil 03, dunkel → paper vor Teil 05: so schliesst sich der Bogen. */
 
 const parts = [...document.querySelectorAll(".part")];
 let queued = false;

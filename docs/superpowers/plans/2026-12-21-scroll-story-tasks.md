@@ -446,14 +446,39 @@ Linse. Breit: Projektor links unten, Dia rechts. Schmal: gestapelt, kein
 
 ---
 
-## Durchgang 8 — Teil 05 und Licht an
+## Durchgang 8 — Teil 05 und Licht an ✅
 
-- [ ] Der Raum wird wieder hell, zurück auf `--paper`
-- [ ] Gleiche Füll-Mechanik wie Teil 02, damit es endet, wo es anfing
-- [ ] Mail, Instagram, Link zurück auf die Startseite für Werdegang und Leistungen
-- [ ] Kein Spielzeug mehr. Der Guide hat recht: das Ende darf ruhig sein.
+- [x] Der Raum wird wieder hell, zurück auf `--paper`
+- [x] Gleiche Füll-Mechanik wie Teil 02, damit es endet, wo es anfing
+- [x] Mail, Instagram, Link zurück auf die Startseite für Werdegang und Leistungen
+- [x] Kein Spielzeug mehr. Der Guide hat recht: das Ende darf ruhig sein.
 
-**Geprüft wenn:** Der Bogen schließt sich sichtbar, alle Links stimmen.
+**Geprüft:** Der Bogen schließt sich — paper, paper, dunkel, dunkel, paper,
+alle fünf Teile stimmen mit ihrem `ground` überein. Der Wechsel dunkel →
+paper läuft über 67 Zwischenfarben, kein Blitz. Füllung in Teil 05 0 → 11
+Wörter, monoton. Zehn Links, keiner defekt, genau einer auf die Startseite.
+Teil 05 enthält kein `button`, `canvas` oder `video` — das Ende bleibt
+ruhig. Zweiter und dritter Durchlauf über die ganze Seite: Median 8,3 ms,
+max 9,4 ms, 0 über 16,7 ms. Design-Hook sauber.
+
+**Was anders kam:**
+
+- **Der Ausgang benennt, was dort wartet** statt „Zur klassischen Seite":
+  `Zur Startseite: Werdegang, Leistungen und alle Arbeiten` → `/`. Anders
+  als der Rückverweis in Teil 02, der mitten im Lesen auf `#werdegang`
+  springt — am Ende ist es der Weg hinaus, also auf die Seite.
+- **Keine Objekte in der Füllung.** Teil 02 hat vier, Teil 05 keins: die
+  Mechanik ist der Rückbezug, der Rest soll ruhig bleiben.
+
+**Zwei Doppelungen gefunden, beide aus Durchgang 0:**
+
+- Der Footer trug einen zweiten „Startseite"-Link, sechs Zeilen unter dem
+  neuen Ausgang. Raus — der Footer behält Impressum und Datenschutz.
+- **Impressum und Datenschutz standen bei 1280 px doppelt untereinander:**
+  feste Leiste und Footer gleichzeitig, in derselben Ecke. Nur `.legal` war
+  unter 640 px ausgeblendet, `.foot__links` nie. Die Leiste hilft jetzt nur
+  unterwegs und blendet ab, sobald der Footer im Bild ist. Geprüft an vier
+  Stellen: oben und Teil 04 Leiste sichtbar, Teil 05 und ganz unten weg.
 
 ---
 
