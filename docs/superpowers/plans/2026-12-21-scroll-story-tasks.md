@@ -281,13 +281,23 @@ Start- UND Endframe auf dasselbe Bild zu setzen war in Durchgang 2 der Fehler (e
 
 ---
 
-## Durchgang 5 — Teil 02 und der Übergang hinein
+## Durchgang 5 — Teil 02 und der Übergang hinein ✅
 
-- [ ] Kamera-Ebene freistellen: Kopie des Bildes, alles außer Kamera und Händen weg, Display ebenfalls weg → `camera_layer.webp`, gleiche Größe
-- [ ] Die vier Displayecken in Pixeln am Originalbild messen und in `content.js` schreiben
-- [ ] Drei Ebenen stapeln: Standbild hinten, Teil 02 live in der Mitte, `camera_layer.webp` oben
-- [ ] Beim Scrollen in das Display zoomen, bis Teil 02 die Seite füllt. Zurückscrollen spielt es rückwärts.
-- [ ] Teil 02: dein Absatz füllt sich von blass zu Tusche, kleine 3D-Objekte neben den Wörtern
+- [x] ~~Kamera-Ebene freistellen~~ — **entfällt, gemessen statt angenommen.** Die
+      Displayfläche ist zu 100,000 % gefüllt (ohne die 4 px runden Ecken): es
+      ragt nichts hinein, was vor der Live-Sektion liegen müsste. Vivian braucht
+      die dritte Ebene, weil bei ihr eine Hand über dem Laptopschirm liegt.
+- [x] Die vier Displayecken gemessen: x 315..551, y 863..1023 bei 900×1201.
+      Kanten achsparallel (obere Zeile 316..548, untere 316..549), also reicht
+      ein Rechteck — keine Vier-Ecken-Entzerrung. In `content.js`: x 35,00 %,
+      y 71,86 %, w 26,33 %, h 13,41 %
+- [x] Zwei Ebenen statt drei: Standbild hinten, Teil 02 live im Display.
+      **Eine einzige Transformation** auf `.zoomer`; `.fenster` ist ihr Kind
+      und wächst deshalb zwangsläufig im selben Takt wie die Kamera drumherum
+- [x] Zoom in beide Richtungen: Rückweg über 21 Messpunkte identisch
+      (Abweichung < 0,001), monoton, größter Schritt Faktor 1,14
+- [x] Teil 02 füllt sich Wort für Wort von blass zu Tusche, die 3D-Objekte
+      schalten mit ihrem Wort an
 
 ```text
 [LOOK-ABSATZ]
@@ -300,9 +310,40 @@ whole object in frame, isolated on a fully transparent background, no shadow,
 no text.
 ```
 
-- [ ] Erstes gelungenes Objekt als Referenzbild für alle weiteren, Prompt dann mit „In exactly the same style, material and lighting as the reference object"
+- [x] Kamera (k1) als Referenzbild, die drei anderen mit „In exactly the same
+      style, material and lighting as the reference object". 450 Credits.
 
-**Geprüft wenn:** Der Zoom läuft in beide Richtungen ohne Sprung, das Display ist nicht verzerrt, die Objekte sehen aus wie ein Satz.
+**Geprüft:** Rückweg identisch, kein Sprung (max. Faktor 1,14 pro Schritt),
+Verzerrung des Displays max. 0,0124 am Seitenverhältnis 1,478 — formtreu.
+Am Ende deckt das Fenster 1452×987 den Schirm 554×986.
+
+**Was anders kam:**
+
+- **Keine Kamera-Ebene.** Siehe oben: nichts überlappt das Display.
+- **`will-change: transform` musste weg.** Damit friert Chrome die Rasterung
+  auf dem Maßstab beim Befördern der Ebene ein, und der Vorspann kam nach
+  14-fachem Zoom unscharf an. Ohne: Median 8,3 ms bei 120 Hz, kein Bild über
+  16,7 ms — es kostet hier nichts.
+- **Grid zentriert übergroße Items nicht.** `place-items: center` klemmte
+  `.innen` (554 px breit) an den Anfang seiner 102-px-Zelle; gemessen landete
+  es 3210 px rechts außerhalb. Jetzt absolut plus `translate(-50%, -50%)`.
+- **`messen()` liest `offsetWidth/offsetHeight`,** nicht
+  `getBoundingClientRect()`. Layoutmaße kennen die Transformation nicht, also
+  stimmen sie auch mitten im Zoom — der Transform muss zum Messen nicht kurz
+  abgeschaltet werden.
+- **Der Vorspann ist der erste Absatz von Teil 02,** keine neue Überschrift:
+  er läuft im Display und füllt beim Hineinfliegen den Schirm. Kein erfundener
+  Text, keine Dopplung. Bei reduzierter Bewegung wandert er per JS nach Teil 02,
+  weil er im 102-px-Display unlesbar wäre.
+- **`img { display: block }` aus dem Grundstil** sprengte die Zeile, in der die
+  Objekte stehen sollen. `.obj` ist jetzt `inline-block`, Wort und Objekt
+  stehen in einer `.paar`-Klammer mit `white-space: nowrap`.
+- **`alt=""` auf den Objekten.** Mit `alt="Kamera"` läse ein Screenreader
+  mitten im Satz „… seit 2010 Fotograf Kamera mit Sitz in Köln".
+
+**Gewicht:** erster Schirm 110 KB (Seite 55 + Standbild 23 + vier Objekte 31).
+Flipbook 1033 KB nur bei Zeigergeräten, Druckvideo 450 KB im Leerlauf.
+Zusammen 1593 KB.
 
 ---
 

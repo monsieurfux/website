@@ -45,9 +45,13 @@ const CONTENT = {
       figur: {
         still: "../assets/play/figur-master.webp",
         alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
-        /* Am Standbild gemessen, nicht geschätzt: lückenlos über
-           160 Zeilen, x 316..551 / y 863..1022 bei 900x1201. */
-        displayBox: { x: 35.11, y: 71.86, w: 26.11, h: 13.24 },
+        /* Am Standbild gemessen, nicht geschätzt: eine zusammenhängende
+           Fläche der Displayfarbe, x 315..551 / y 863..1023 bei 900x1201.
+           Füllgrad 100,000 % ohne die 4px abgerundeten Ecken, also ragt
+           NICHTS hinein — keine freigestellte Kamera-Ebene nötig. Kanten
+           achsparallel (obere Zeile 316..548, untere 316..549), also auch
+           keine Vier-Ecken-Entzerrung: ein Rechteck reicht. */
+        displayBox: { x: 35.00, y: 71.86, w: 26.33, h: 13.41 },
         /* Druck (Durchgang 4): er hebt die Kamera, löst aus, der Blitz
            geht los, er senkt sie wieder. Erstes und letztes Frame sind
            das Standbild, deshalb sind Ein- und Ausblende unsichtbar. */
@@ -66,25 +70,29 @@ const CONTENT = {
       label: "über mich",
       ground: "paper",
       handoff: "Die Wörter lassen eine Linie zurück, der Raum wird dunkel.",
-      /* Füllt sich beim Scrollen von blass zu Tusche.
-         `objects` sind die kleinen 3D-Dinger neben den Wörtern (Durchgang 5):
-         `after` ist das Wort, hinter dem das Objekt steht. */
+      /* Füllt sich beim Scrollen von blass zu Tusche, Wort für Wort.
+         `objects` sind die kleinen 3D-Dinger neben den Wörtern:
+         `after` ist das Wort, hinter dem das Objekt steht.
+
+         Der ERSTE Absatz ist der Vorspann: er läuft im Rückdisplay der
+         Kamera und füllt beim Hineinzoomen den Schirm (Guide Kap. 07).
+         Die übrigen stehen in dieser Sektion. Nichts doppelt. */
       paragraphs: [
         {
           text: "Hi, ich bin Dennis — AI Application Engineer bei Mawave und seit 2010 Fotograf mit Sitz in Köln.",
-          objects: [{ after: "Fotograf", asset: "obj-kamera.webp", alt: "Kamera" }],
+          objects: [{ after: "Fotograf", asset: "../assets/play/obj-kamera.webp", alt: "Kamera" }],
         },
         {
           text: "Hinter der Kamera gilt meine Leidenschaft den Menschen: Portraits, Hochzeiten und Business-Fotografie, die echte Momente festhält statt gestellter Bilder.",
-          objects: [{ after: "Hochzeiten", asset: "obj-ring.webp", alt: "Ehering" }],
+          objects: [{ after: "Hochzeiten", asset: "../assets/play/obj-ring.webp", alt: "Ehering" }],
         },
         {
           text: "Zehn Jahre Art Direction und Teamleitung, dann Creatives für Marken wie TEDi, Huawei und E.ON — heute baue ich nutzerzentrierte KI-Anwendungen an der Schnittstelle von Design und Software Engineering.",
-          objects: [{ after: "KI-Anwendungen", asset: "obj-funke.webp", alt: "Funke" }],
+          objects: [{ after: "KI-Anwendungen", asset: "../assets/play/obj-funke.webp", alt: "Funke" }],
         },
         {
           text: "Was mich antreibt: verschiedene Kunstformen zu verschmelzen — analog und digital, Handwerk und KI — und daraus Dinge zu bauen, die es so noch nicht gab.",
-          objects: [{ after: "bauen", asset: "obj-drucker.webp", alt: "3D-Drucker" }],
+          objects: [{ after: "bauen", asset: "../assets/play/obj-drucker.webp", alt: "3D-Drucker" }],
         },
       ],
       /* Werdegang und Leistungen bleiben auf der Startseite (entschieden

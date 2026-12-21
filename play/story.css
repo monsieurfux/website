@@ -303,17 +303,147 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
   .part__hint { display: none; }
 }
 
-/* Platzhalter für das Rückdisplay, bis Teil 02 dort live läuft.
-   An der gemessenen Stelle, damit der Sitz in jedem Durchgang prüfbar ist. */
-.figur__schirm {
-  position: absolute;
-  outline: 1px dashed var(--accent);
-  outline-offset: 1px;
-  pointer-events: none;
-  transition: opacity 200ms linear;
+/* ---------- Die Bühne: hineinzoomen ins Rückdisplay (Guide Kap. 07) ----------
+
+   Aufbau: eine 200svh hohe Sektion mit einer 100svh hohen klebenden
+   Bühne. Über die erste Hälfte läuft der Zoom, danach löst sich die
+   Bühne und scrollt mit Teil 02 weiter nach oben.
+
+   Nur EINE Transformation, auf `.zoomer`. Weil `.fenster` ein Kind
+   davon ist, wächst das Display genau so schnell wie die Kamera
+   drumherum — es gibt nichts, was auseinanderlaufen könnte. `.innen`
+   ist in voller Schirmgröße gesetzt und um 1/Send heruntergerechnet;
+   am Ende der Transformation steht es wieder bei 1:1. Deshalb bricht
+   der Text beim Zoomen nicht um und bleibt scharf. */
+
+.part--buehne {
+  min-height: 200svh;
+  padding: 0;
+  display: block;
 }
 
-/* Waehrend des Drucks wandert die Kamera aus dem Rahmen — der
-   Platzhalter wuerde in der Luft haengen. (Geruest, faellt in
-   Durchgang 5 mit dem Platzhalter zusammen weg.) */
-.figur__druck.is-on ~ .figur__schirm { opacity: 0; }
+.buehne {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 1.4rem;
+  padding: clamp(2rem, 6vh, 5rem) var(--gut);
+}
+
+/* Alles außer der Figur tritt ab, sobald der Zoom anfängt. */
+.buehne__text {
+  display: flex;
+  flex-direction: column;
+  gap: 1.4rem;
+  opacity: calc(1 - var(--p, 0) / 0.22);
+}
+
+.zoomer {
+  position: relative;
+  width: min(46vh, 70vw, 420px);
+  aspect-ratio: 900 / 1201;
+  margin-inline: auto;
+  flex: none;
+  /* Der Drehpunkt ist die Mitte des Displays: beim Skalieren bleibt sie
+     stehen, die Verschiebung bringt sie dann auf die Schirmmitte. */
+  transform-origin: var(--ox) var(--oy);
+  /* KEIN will-change: transform. Gemessen: damit friert Chrome die
+     Rasterung auf dem Massstab beim Befoerdern der Ebene ein, und der
+     Vorspann im Display — der 14x mitwaechst — kommt am Ende unscharf
+     an. Lesbarkeit am Ziel ist der ganze Zweck des Zooms. */
+}
+
+.zoomer > .figur { position: absolute; inset: 0; width: 100%; }
+
+.fenster {
+  position: absolute;
+  overflow: hidden;
+  /* Das Display ist breit (1,47:1), der Schirm hochkant. Was `.innen`
+     nicht abdeckt, ist Papier — wie ein Hochformat auf einem Querformat-
+     Display. */
+  background: var(--paper);
+}
+
+/* NICHT per Grid zentrieren: ein Item, das groesser als seine Zelle ist,
+   wird von Chrome an den Zellanfang geklemmt statt zentriert (gemessen:
+   `.innen` landete 3210 px rechts ausserhalb). Absolut plus translate
+   haelt die Mitte verlaesslich. */
+.innen {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: 100svw;
+  height: 100svh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: var(--gut);
+  transform: translate(-50%, -50%) scale(var(--k, 0.07));
+}
+
+.innen .part__text {
+  font-size: clamp(1.75rem, 6.5vw, 4rem);
+  line-height: 1.15;
+  letter-spacing: -0.02em;
+  max-width: 16ch;
+}
+
+/* Bei reduzierter Bewegung gibt es keinen Zoom: die Buehne ist eine
+   gewoehnliche Sektion, und der Vorspann wandert per JS nach Teil 02. */
+@media (prefers-reduced-motion: reduce) {
+  .part--buehne { min-height: 100svh; }
+  .buehne { position: static; height: auto; min-height: 100svh; overflow: visible; }
+  .buehne__text { opacity: 1; }
+  .zoomer { transform: none; }
+  .fenster { display: none; }
+}
+
+/* ---------- Teil 02: der Absatz füllt sich Wort für Wort ---------- */
+
+.w {
+  color: var(--paper-ink-faint);
+  transition: color 260ms var(--ease-out);
+}
+
+.w.an { color: var(--paper-ink); }
+
+body[data-ground="dark"] .w { color: var(--ink-faint); }
+body[data-ground="dark"] .w.an { color: var(--ink); }
+
+/* Die 3D-Objekte hängen hinter ihren Wörtern in der Zeile. Höhe in em,
+   damit sie mit der Schrift mitwachsen; der negative Versatz hält die
+   Zeilenhöhe ruhig. */
+/* Wort und Objekt bleiben zusammen in einer Zeile — sonst rutscht das
+   Objekt allein in die naechste. */
+.paar { white-space: nowrap; }
+
+.obj {
+  /* Der Grundstil setzt `img { display: block }` — als Block sprengt das
+     Objekt die Zeile, in der es stehen soll. */
+  display: inline-block;
+  height: 1.7em;
+  width: auto;
+  vertical-align: -0.45em;
+  margin-inline: 0.18em -0.02em;
+  opacity: 0;
+  transform: scale(0.6) rotate(-12deg);
+  transition: opacity 320ms var(--ease-out), transform 420ms var(--spring, cubic-bezier(0.34, 1.4, 0.5, 1));
+}
+
+.obj.an { opacity: 1; transform: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  .w { color: var(--paper-ink); transition: none; }
+  .obj { opacity: 1; transform: none; transition: none; }
+}
+
+/* Während des Drucks wandert die Kamera aus dem Rahmen — das Fenster
+   mit dem Vorspann bliebe sonst in der Luft hängen. */
+.zoomer:has(.figur__druck.is-on) .fenster {
+  opacity: 0;
+  transition: opacity 200ms linear;
+}

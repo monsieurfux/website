@@ -50,11 +50,194 @@ const backlink = (b) => {
 
 const add = (parent, node) => { if (node) parent.appendChild(node); };
 
+/* ---------- Absätze, die sich Wort für Wort füllen ----------
+
+   Jedes Wort ist ein eigener <span>, die Leerzeichen bleiben als
+   Textknoten dazwischen: so liest ein Screenreader den Satz am Stück.
+   Umgeschaltet wird per Klasse und nur dort, wo sich etwas ändert —
+   nicht 40 Stile pro Bild. */
+
+const absatz = (text, objekte) => {
+  const n = el("p", "part__text fuellt");
+  const nach = new Map((objekte || []).map((o) => [o.after, o]));
+  let i = 0;
+  for (const t of text.split(/(\s+)/)) {
+    if (!t) continue;
+    if (!t.trim()) { n.appendChild(document.createTextNode(t)); continue; }
+    const wort = el("span", "w", t);
+    /* Satzzeichen abstreifen, damit "Fotograf" auch in "Fotograf," trifft. */
+    const o = nach.get(t.replace(/[^\p{L}\p{N}-]/gu, ""));
+    /* Mit Objekt kommen beide in eine Klammer, die nicht umbricht;
+       ohne Objekt haengt das Wort direkt im Absatz. */
+    const ziel = o ? el("span", "paar") : n;
+    ziel.appendChild(wort);
+    if (o) {
+      n.appendChild(ziel);
+      const img = el("img", "obj");
+      img.src = o.asset;
+      img.width = 192; img.height = 192;
+      img.loading = "lazy";
+      img.decoding = "async";
+      /* Leeres alt mit Absicht: das Objekt bebildert das Wort direkt
+         davor. Mit alt="Kamera" läse ein Screenreader mitten im Satz
+         "… seit 2010 Fotograf Kamera mit Sitz in Köln". */
+      img.alt = "";
+      img.setAttribute("aria-hidden", "true");
+      img.dataset.nach = i;
+      ziel.appendChild(img);
+      nach.delete(o.after);
+    }
+    i++;
+  }
+  return n;
+};
+
+/* Gibt eine Funktion zurück, die einen Anteil 0..1 auf den Absatz legt. */
+const fueller = (n) => {
+  const woerter = [...n.querySelectorAll(".w")];
+  const objekte = [...n.querySelectorAll(".obj")];
+  let stand = 0;
+  return (anteil) => {
+    const ziel = Math.round(Math.min(Math.max(anteil, 0), 1) * woerter.length);
+    if (ziel === stand) return;
+    if (ziel > stand) for (let i = stand; i < ziel; i++) woerter[i].classList.add("an");
+    else for (let i = stand - 1; i >= ziel; i--) woerter[i].classList.remove("an");
+    stand = ziel;
+    for (const o of objekte) o.classList.toggle("an", ziel > +o.dataset.nach);
+  };
+};
+
+/* Füllt die Absätze einer Sektion, während sie durchs Bild laufen.
+   Fertig, sobald die Oberkante bei 35 % steht — also bevor der Absatz
+   oben hinausläuft. */
+const fuellenBeimScrollen = (knoten) => {
+  if (!knoten.length) return;
+  const legen = knoten.map((n) => ({ n, setzen: fueller(n) }));
+  if (mqRuhe.matches) { for (const k of legen) k.setzen(1); return; }
+  let geplant = false;
+  const zeichne = () => {
+    geplant = false;
+    const oben = innerHeight * 0.85, unten = innerHeight * 0.35;
+    for (const k of legen) {
+      const r = k.n.getBoundingClientRect();
+      k.setzen((oben - r.top) / (oben - unten));
+    }
+  };
+  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
+  addEventListener("scroll", plane, { passive: true });
+  addEventListener("resize", plane);
+  plane();
+};
+
+/* ---------- Der Zoom ins Rückdisplay (Guide Kap. 07) ----------
+
+   Eine einzige Transformation auf `.zoomer`. Der Drehpunkt liegt in
+   der Displaymitte, also bleibt sie beim Skalieren stehen; die
+   Verschiebung bringt sie auf die Schirmmitte. `.fenster` ist ein Kind
+   und wächst deshalb exakt mit — Kamera und Display können nicht
+   auseinanderlaufen.
+
+   S(p) = Send^p statt linear: gleichmäßige Zoomrate. Linear wäre am
+   Anfang ein Sprung und am Ende Stillstand. */
+
+function zoom(sec, buehne, zoomer, fenster, innen, d) {
+  let send = 1, tx = 0, ty = 0;
+  const mitteX = d.x + d.w / 2, mitteY = d.y + d.h / 2;
+  zoomer.style.setProperty("--ox", mitteX + "%");
+  zoomer.style.setProperty("--oy", mitteY + "%");
+
+  /* Ueber offsetWidth/offsetHeight statt getBoundingClientRect: das sind
+     Layoutmasse ohne Transformation, also stimmen sie auch mitten im Zoom.
+     Die Lage kommt von `.buehne`, die nie transformiert wird und zugleich
+     der offsetParent ist (sticky ist positioniert). So muss der Transform
+     zum Messen nicht kurz abgeschaltet werden — das waere ein Flackern
+     und eine Fehlerquelle. */
+  function messen() {
+    const bw = zoomer.offsetWidth, bh = zoomer.offsetHeight;
+    const dw = bw * d.w / 100, dh = bh * d.h / 100;
+    if (!dw || !dh) return false;
+    const rb = buehne.getBoundingClientRect();
+    send = Math.max(innerWidth / dw, innerHeight / dh);
+    tx = innerWidth / 2 - (rb.left + zoomer.offsetLeft + bw * mitteX / 100);
+    ty = innerHeight / 2 - (rb.top + zoomer.offsetTop + bh * mitteY / 100);
+    innen.style.setProperty("--k", 1 / send);
+    return true;
+  }
+
+  function stand() {
+    const bahn = sec.offsetHeight - buehne.offsetHeight;
+    if (bahn <= 0) return 0;
+    return Math.min(Math.max(-sec.getBoundingClientRect().top / bahn, 0), 1);
+  }
+
+  let geplant = false, fuellLead = null, warW = 0, warH = 0;
+  function zeichne() {
+    geplant = false;
+    /* Der Schirm kann sich geaendert haben, ohne dass ein resize kam —
+       beim ersten Messen war er 897 hoch, gezeichnet wurde auf 986, und
+       der Zoom blieb 10 % zu klein. Ein Vergleich pro Bild, kein Layout. */
+    if (innerWidth !== warW || innerHeight !== warH) {
+      warW = innerWidth; warH = innerHeight;
+      messen();
+    }
+    const p = stand();
+    const s = Math.pow(send, p);
+    const e = send > 1 ? (s - 1) / (send - 1) : 0;
+    zoomer.style.transform = `translate(${(tx * e).toFixed(2)}px, ${(ty * e).toFixed(2)}px) scale(${s.toFixed(4)})`;
+    buehne.style.setProperty("--p", p.toFixed(4));
+    /* Der Vorspann füllt sich beim Hineinfliegen, nicht erst danach. */
+    if (fuellLead) fuellLead((p - 0.12) / 0.6);
+  }
+  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
+
+  /* Bei reduzierter Bewegung: kein Zoom, und der Vorspann wandert aus
+     dem Display heraus nach Teil 02 — sonst wäre er 38 px breit und
+     unlesbar. Lebend, nicht beim Laden eingefroren. */
+  let lead = null, heim = null;
+  function ruhe() {
+    if (mqRuhe.matches) {
+      zoomer.style.transform = "none";
+      buehne.style.setProperty("--p", "0");
+      if (lead && heim && lead.parentElement !== heim) {
+        /* Vor den ersten Absatz, nicht an den Anfang der Sektion: dort
+           stehen die versteckte Ueberschrift und die Nummer. */
+        heim.insertBefore(lead, heim.querySelector(".fuellt"));
+        for (const w of lead.querySelectorAll(".w")) w.classList.add("an");
+        for (const o of lead.querySelectorAll(".obj")) o.classList.add("an");
+      }
+    } else {
+      if (lead && lead.parentElement !== innen) innen.appendChild(lead);
+      if (messen()) zeichne();
+    }
+  }
+
+  return {
+    vorspann(n, teil02) {
+      lead = n; heim = teil02;
+      innen.appendChild(n);
+      fuellLead = fueller(n);
+    },
+    los() {
+      mqRuhe.addEventListener("change", ruhe);
+      addEventListener("scroll", plane, { passive: true });
+      addEventListener("resize", plane);
+      /* Die Figur kann ihre Groesse auch ohne resize aendern (Schrift
+         nachgeladen, Zoom im Browser). Transform beeinflusst die
+         Layoutgroesse nicht, also kann das hier nicht kreisen. */
+      new ResizeObserver(() => { warW = 0; plane(); }).observe(zoomer);
+      ruhe();
+    },
+  };
+}
+
+
 /* ---------- Die fünf Teile ---------- */
 
 /* ---------- Die Figur (Teil 01) ----------
 
    Aufbau: ein <img> mit dem Standbild, darüber deckend ein <canvas>.
+   Das Rückdisplay bleibt frei: dort liegt `.fenster` der Bühne, und
+   nichts der Figur ragt hinein (gemessen, siehe content.js).
    Das <img> trägt den Alt-Text und ist zugleich der Stand ohne JS, bei
    reduzierter Bewegung und auf Touch. Das Canvas zeigt immer genau EIN
    Frame — gezeichnet, nicht überblendet, deshalb kann kein Doppelgesicht
@@ -119,15 +302,6 @@ function figur(f) {
   video.playsInline = true;
   video.setAttribute("aria-hidden", "true");
   box.appendChild(video);
-
-  const d = f.displayBox;
-  const schirm = el("div", "figur__schirm");
-  schirm.style.left = d.x + "%";
-  schirm.style.top = d.y + "%";
-  schirm.style.width = d.w + "%";
-  schirm.style.height = d.h + "%";
-  schirm.setAttribute("aria-hidden", "true");
-  box.appendChild(schirm);
 
   druck(box, f.druck, dreh(box, canvas));
   return box;
@@ -436,31 +610,61 @@ function druck(box, cfg, dreher) {
   if (!mqRuhe.matches) wennLuft(laden);
 }
 
+const buehnen = [];
+
 const builders = {
 
   start(sec, p) {
-    add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
-    add(sec, el("p", "mono", p.eyebrow));
-    add(sec, figur(p.figur));
-    add(sec, stub("Das Display — Durchgang 5",
-      "Drehung und Druck laufen. Es folgt: Teil 02 live auf dem " +
-      "Rückdisplay, und der Übergang dort hinein."));
-    add(sec, el("p", "part__text", p.claim));
-    add(sec, hint(p));
+    sec.classList.add("part--buehne");
+    const buehne = el("div", "buehne");
+
+    const kopf = el("div", "buehne__text");
+    add(kopf, el("p", "part__num mono", `${p.num} — ${p.label}`));
+    add(kopf, el("p", "mono", p.eyebrow));
+    buehne.appendChild(kopf);
+
+    const zoomer = el("div", "zoomer");
+    zoomer.appendChild(figur(p.figur));
+
+    const d = p.figur.displayBox;
+    const fenster = el("div", "fenster");
+    fenster.style.left = d.x + "%";
+    fenster.style.top = d.y + "%";
+    fenster.style.width = d.w + "%";
+    fenster.style.height = d.h + "%";
+    const innen = el("div", "innen");
+    fenster.appendChild(innen);
+    zoomer.appendChild(fenster);
+    buehne.appendChild(zoomer);
+
+    const fuss = el("div", "buehne__text");
+    add(fuss, el("p", "part__text", p.claim));
+    add(fuss, hint(p));
+    buehne.appendChild(fuss);
+
+    sec.appendChild(buehne);
+    /* Der Treiber wird erst gestartet, wenn Teil 02 im DOM steht —
+       er braucht dessen Sektion als Heimat für den Vorspann. */
+    buehnen.push(zoom(sec, buehne, zoomer, fenster, innen, d));
   },
 
   ueber(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
-    for (const abs of p.paragraphs) {
-      const n = el("p", "part__text", abs.text);
-      /* Die Objekte hängen in Durchgang 5 hinter ihren Wörtern.
-         Solange sie fehlen, bleibt der Satz unangetastet lesbar. */
-      n.dataset.objects = abs.objects.map((o) => `${o.after}:${o.asset}`).join(",");
+
+    /* Der erste Absatz ist der Vorspann: er läuft im Rückdisplay und
+       füllt beim Hineinzoomen den Schirm. Hier stehen die übrigen. */
+    const [vorspann, ...rest] = p.paragraphs;
+    const knoten = rest.map((a) => {
+      const n = absatz(a.text, a.objects);
       sec.appendChild(n);
+      return n;
+    });
+    fuellenBeimScrollen(knoten);
+
+    if (vorspann && buehnen.length) {
+      buehnen[0].vorspann(absatz(vorspann.text, vorspann.objects), sec);
     }
-    add(sec, stub("Fülltext und Objekte — Durchgang 5",
-      "Der Absatz füllt sich beim Scrollen von blass zu Tusche, " +
-      "vier 3D-Objekte stehen hinter ihren Wörtern."));
+
     add(sec, backlink(p.backlink));
   },
 
@@ -542,6 +746,8 @@ for (const p of CONTENT.parts) {
   builders[p.id](sec, p);
   main.appendChild(sec);
 }
+
+for (const b of buehnen) b.los();
 
 /* Footer */
 const foot = el("footer", "foot mono");
