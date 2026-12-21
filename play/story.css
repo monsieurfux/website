@@ -658,15 +658,22 @@ body[data-ground="paper"] .dia__satz { color: var(--paper-ink-muted); }
 .projektor:focus-visible { outline: 2px solid var(--accent); outline-offset: 6px; }
 .projektor:active img { transform: translateY(1px); }
 
-/* Der Lichtpunkt aus Teil 03 faehrt in die Linse. */
+/* Der Lichtpunkt aus Teil 03 faehrt in die Linse.
+
+   Als Radialverlauf gezeichnet, nicht als Scheibe mit box-shadow-Halo:
+   eine Lichtquelle hat einen weichen Abfall und keine harte Kante mit
+   Schein dahinter. Nebenbei faellt damit der farbige Nullversatz-
+   Schatten weg, den der Design-Hook zu Recht anstreicht. */
 .punkt {
   position: absolute;
-  width: 10px;
-  height: 10px;
-  margin: -5px 0 0 -5px;
-  border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 18px 6px rgba(255, 61, 142, 0.55);
+  width: 56px;
+  height: 56px;
+  margin: -28px 0 0 -28px;
+  background: radial-gradient(circle,
+    rgba(255, 61, 142, 0.95) 0%,
+    rgba(255, 61, 142, 0.55) 16%,
+    rgba(255, 61, 142, 0.18) 40%,
+    rgba(255, 61, 142, 0) 70%);
   pointer-events: none;
   opacity: var(--punkt-an, 0);
 }

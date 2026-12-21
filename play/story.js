@@ -856,15 +856,26 @@ function projektor(sec, buehne, t) {
        durchgelaufen ist. */
     const auf = Math.min(Math.max((innerHeight - r.top) / (innerHeight * 0.75), 0), 1);
     buehne.style.setProperty("--auf", auf.toFixed(3));
-    /* Der Lichtpunkt faehrt von oben mittig in die Linse und erlischt
-       dort — der Uebergang aus Teil 03 (Guide: "shrink to a dot"). */
-    const q = Math.min(auf / 0.45, 1);
+    /* Der Lichtpunkt faehrt von oben in die Linse und erlischt dort —
+       der Uebergang aus Teil 03 (Guide: "shrink to a dot").
+
+       Sein Takt haengt an der Linse auf dem Schirm, nicht an `auf`:
+       gemessen war er mit `auf` am hellsten, waehrend er noch 200 bis
+       600 px unter der Schirmkante lag, also nie zu sehen. Jetzt
+       beginnt er, wenn die Linse von unten hereinkommt, und erlischt,
+       wenn sie auf rund zwei Dritteln Hoehe steht. Start ist eine
+       Handbreit unter der oberen Schirmkante, damit die Bahn ganz im
+       Bild liegt, egal wie hoch der Schirm ist. */
+    const rbTop = buehne.getBoundingClientRect().top;
     const lx = +t.punkt.dataset.lx || 0, ly = +t.punkt.dataset.ly || 0;
-    const sx = +t.punkt.dataset.sx || 0, sy = -40;
+    const linseY = rbTop + ly;
+    const q = Math.min(Math.max((innerHeight - linseY) / (innerHeight * 0.38), 0), 1);
+    const sx = +t.punkt.dataset.sx || 0;
+    const sy = -rbTop + 60;
     const e = q * q * (3 - 2 * q);          // weich rein und raus
     t.punkt.style.left = (sx + (lx - sx) * e).toFixed(1) + "px";
     t.punkt.style.top = (sy + (ly - sy) * e).toFixed(1) + "px";
-    t.punkt.style.setProperty("--punkt-an", (q < 1 ? Math.min(q * 4, 1) * (1 - q) : 0).toFixed(3));
+    t.punkt.style.setProperty("--punkt-an", (q > 0 && q < 1 ? Math.min(q * 4, 1) * (1 - q) : 0).toFixed(3));
   }
   const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
 

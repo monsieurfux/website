@@ -422,6 +422,19 @@ Linse. Breit: Projektor links unten, Dia rechts. Schmal: gestapelt, kein
   mit einer Schirmhöhe Vorlauf. Spart 62 KB beim Laden und nimmt dem ersten
   Durchlauf ein Bild von 142 ms.
 
+**Nach dem Design-Hook nachgebessert:**
+
+- Der Lichtpunkt war ein rosa Punkt mit farbigem Nullversatz-Schatten. Jetzt
+  ein Radialverlauf: eine Lichtquelle hat einen weichen Abfall, keine harte
+  Scheibe mit Schein dahinter. Detektor auf `play/index.html` sauber.
+- **Dabei einen echten Fehler gefunden:** der Punkt war am hellsten, während
+  er noch 200 bis 600 px unter der Schirmkante lag — nie zu sehen. Ich hatte
+  die Bahn geprüft, nicht die Sichtbarkeit. Sein Takt hängt jetzt an der
+  Linse auf dem Schirm statt an `auf`: er beginnt, wenn die Linse von unten
+  hereinkommt, und erlischt auf rund zwei Dritteln Höhe. Gemessen: vier
+  Messpunkte leuchtend im Bild auf Desktop wie Telefon, Landung auf der
+  Linse ohne Abweichung.
+
 **Zwei Fehler beim Messen gefunden:**
 
 - `np.polyfit` über die rosa Pixel gab eine Steigung nach unten, weil der
