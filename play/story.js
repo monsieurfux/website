@@ -49,14 +49,45 @@ const add = (parent, node) => { if (node) parent.appendChild(node); };
 
 /* ---------- Die fünf Teile ---------- */
 
+/* Die Figur. Solange `frames` leer ist, steht hier das Standbild;
+   Durchgang 2 tauscht es gegen das Flipbook, ohne dass sich das
+   Markup drumherum ändert. Das Rückdisplay bekommt schon jetzt seinen
+   Platzhalter an der gemessenen Stelle — so ist in jedem Durchgang
+   sichtbar, ob er sitzt, statt dass es erst in Durchgang 5 auffällt. */
+function figur(f) {
+  const box = el("div", "figur");
+
+  const img = el("img", "figur__bild");
+  img.src = f.still;
+  img.alt = f.alt;
+  img.width = 1536;
+  img.height = 2048;
+  img.draggable = false;
+  /* Das erste Bild der Seite: kein lazy, sonst blinkt es beim Laden auf. */
+  img.decoding = "async";
+  box.appendChild(img);
+
+  const d = f.displayBox;
+  const schirm = el("div", "figur__schirm");
+  schirm.style.left = d.x + "%";
+  schirm.style.top = d.y + "%";
+  schirm.style.width = d.w + "%";
+  schirm.style.height = d.h + "%";
+  schirm.setAttribute("aria-hidden", "true");
+  box.appendChild(schirm);
+
+  return box;
+}
+
 const builders = {
 
   start(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
     add(sec, el("p", "mono", p.eyebrow));
-    add(sec, stub("Centerpiece — Durchgang 1 bis 4",
-      "Hier steht die 3D-Figur mit der Kamera: folgt dem Cursor über 45 Frames, " +
-      "auf Druck hebt sie die Kamera und löst aus. Das Rückdisplay zeigt Teil 02 live."));
+    add(sec, figur(p.figur));
+    add(sec, stub("Drehung, Druck und Display — Durchgang 2, 4 und 5",
+      "Noch ein Standbild. Es folgt: 45 Frames für die Cursor-Drehung, " +
+      "eine Schleife fürs Drücken, und Teil 02 live auf dem Rückdisplay."));
     add(sec, el("p", "part__text", p.claim));
     add(sec, hint(p));
   },

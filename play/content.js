@@ -37,6 +37,18 @@ const CONTENT = {
       claim:
         "Portraits, Hochzeiten und Kampagnen — und Creatives für Marken wie " +
         "TEDi, Huawei und E.ON. Analog im Blick, digital im Werkzeug.",
+      /* Die Figur. `frames: null` heißt: noch Standbild, das Flipbook
+         kommt in Durchgang 2 und ersetzt `still` durch 45 Einzelframes.
+         `displayBox` ist das Rückdisplay in Prozent des Bildes — dort
+         liegt in Durchgang 5 die Live-Sektion (Guide Kap. 07). */
+      figur: {
+        still: "../assets/play/figur-master.webp",
+        alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
+        frames: null,
+        /* Am Freisteller gemessen, nicht geschätzt: lückenlos über
+           170 Zeilen, x 635..879 / y 1533..1702 bei 1536x2048. */
+        displayBox: { x: 41.34, y: 74.85, w: 15.95, h: 8.30 },
+      },
       hintPointer: "Beweg den Zeiger. Dann drück mich.",
       hintTouch: "Tipp mich an.",
     },

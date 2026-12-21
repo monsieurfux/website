@@ -14,8 +14,14 @@
 
   /* NEU und der einzige neue Wert: Die Startseite hat keinen hellen
      Grund. Die Story braucht ihn, weil der ganze Bogen hell → dunkel →
-     hell daran hängt (Guide Kap. 02). */
-  --paper: #f2ede6;
+     hell daran hängt (Guide Kap. 02).
+
+     Abgeleitet aus dem Markenakzent: 6% #ff3d8e in warmem Weiss. Der
+     erste Versuch (#f2ede6) war ein beliebiges Creme — heller UND
+     blasser als Vorlage und Guide, also genau das sichere Off-White,
+     das man reflexhaft nimmt. Dieser Ton kommt aus der eigenen Palette.
+     Kontrast zu --paper-ink: 15,6:1. */
+  --paper: #fcebed;
   --paper-ink: #16151a;
   --paper-ink-muted: rgba(22, 21, 26, 0.62);
   --paper-ink-faint: rgba(22, 21, 26, 0.3);
@@ -211,4 +217,33 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
   body { transition: none; }
+}
+
+/* ---------- Die Figur (Teil 01) ---------- */
+
+.figur {
+  position: relative;
+  width: min(46vh, 70vw, 420px);
+  margin-inline: auto;
+  /* Die Leinwand ist 1536x2048; der Torso läuft unten bündig aus dem
+     Rahmen, deshalb sitzt die Figur ohne Abstand auf ihrer Grundlinie. */
+  aspect-ratio: 1536 / 2048;
+}
+
+.figur__bild {
+  display: block;
+  width: 100%;
+  height: auto;
+  /* Freigestellt: kein Hintergrund, kein Kasten (Guide Kap. 04). */
+  user-select: none;
+  -webkit-user-drag: none;
+}
+
+/* Platzhalter für das Rückdisplay, bis Teil 02 dort live läuft.
+   An der gemessenen Stelle, damit der Sitz in jedem Durchgang prüfbar ist. */
+.figur__schirm {
+  position: absolute;
+  outline: 1px dashed var(--accent);
+  outline-offset: 1px;
+  pointer-events: none;
 }
