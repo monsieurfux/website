@@ -225,9 +225,9 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
   position: relative;
   width: min(46vh, 70vw, 420px);
   margin-inline: auto;
-  /* Die Leinwand ist 1536x2048; der Torso läuft unten bündig aus dem
+  /* Die Leinwand ist 1752x2336; der Torso läuft unten bündig aus dem
      Rahmen, deshalb sitzt die Figur ohne Abstand auf ihrer Grundlinie. */
-  aspect-ratio: 1536 / 2048;
+  aspect-ratio: 1752 / 2336;
 }
 
 .figur__bild {

@@ -60,8 +60,8 @@ function figur(f) {
   const img = el("img", "figur__bild");
   img.src = f.still;
   img.alt = f.alt;
-  img.width = 1536;
-  img.height = 2048;
+  img.width = 1752;
+  img.height = 2336;
   img.draggable = false;
   /* Das erste Bild der Seite: kein lazy, sonst blinkt es beim Laden auf. */
   img.decoding = "async";
