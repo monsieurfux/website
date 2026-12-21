@@ -88,7 +88,13 @@ const frameUrl = (i) =>
   `${FB.dir}${FB.prefix}${String(i).padStart(FB.pad, "0")}.${FB.ext}`;
 
 function figur(f) {
-  const box = el("div", "figur");
+  /* Eine Schaltflaeche, kein div: Druecken ist das Spielzeug dieses
+     Teils, und ueber die Tastatur muss man da hin kommen. Der
+     aria-label beschreibt Figur UND Handlung, weil er den Alt-Text
+     des Bildes als Name der Schaltflaeche ueberschreibt. */
+  const box = el("button", "figur");
+  box.type = "button";
+  box.setAttribute("aria-label", f.druck.label);
 
   const img = el("img", "figur__bild");
   img.src = f.still;
@@ -104,6 +110,16 @@ function figur(f) {
   canvas.setAttribute("aria-hidden", "true");   // den Alt-Text trägt das <img>
   box.appendChild(canvas);
 
+  const video = el("video", "figur__druck");
+  /* Ohne src wird gar nichts abgerufen; die Quelle setzt druck(),
+     wenn der Browser Luft hat. Mit src und preload="none" schickt
+     Chrome trotzdem einen Erstabruf, den das Laden dann abbricht. */
+  video.preload = "none";
+  video.muted = true;              // stumm, und es gibt keine Tonspur
+  video.playsInline = true;
+  video.setAttribute("aria-hidden", "true");
+  box.appendChild(video);
+
   const d = f.displayBox;
   const schirm = el("div", "figur__schirm");
   schirm.style.left = d.x + "%";
@@ -113,7 +129,7 @@ function figur(f) {
   schirm.setAttribute("aria-hidden", "true");
   box.appendChild(schirm);
 
-  dreh(box, canvas);
+  druck(box, f.druck, dreh(box, canvas));
   return box;
 }
 
@@ -128,6 +144,9 @@ function dreh(box, canvas) {
   let gezeigt = NEUTRAL, weich = NEUTRAL, ziel = NEUTRAL;
   let raf = 0, tween = null, idleTimer = 0, ruheTimer = 0, idleAn = false;
   let letzterTick = 0, guthaben = 0;
+  /* Waehrend des Drucks folgt sie nicht dem Zeiger. `beiMitte` meldet
+     dem Druck, dass die gerade Haltung gezeichnet ist. */
+  let gesperrt = false, beiMitte = null;
 
   /* ----- Zeichnen ----- */
 
@@ -151,6 +170,11 @@ function dreh(box, canvas) {
     /* Der gezeichnete Stand steht im DOM: so ist in den Entwicklerwerkzeugen
        und im Test ablesbar, welches Frame liegt, ohne ins Canvas zu greifen. */
     canvas.dataset.frame = i;
+    if (beiMitte && i === NEUTRAL) {
+      const fertig = beiMitte;
+      beiMitte = null;
+      fertig();
+    }
   }
 
   /* ----- Die Schleife -----
@@ -207,7 +231,7 @@ function dreh(box, canvas) {
      die leicht ungleiche Drehgeschwindigkeit der beiden Hälften. */
 
   function amZeiger(e) {
-    if (e.pointerType === "touch") return;
+    if (gesperrt || e.pointerType === "touch") return;
     idleStop();
     const t = Math.min(Math.max(e.clientX / innerWidth, 0), 1);
     ziel = t <= 0.5
@@ -311,6 +335,105 @@ function dreh(box, canvas) {
   });
 
   addEventListener("resize", groesse, { passive: true });
+
+  /* Der Griff, mit dem der Druck die Drehung anhaelt und wieder loslaesst. */
+  return {
+    zurMitte(fertig) {
+      gesperrt = true;
+      idleStop();
+      clearTimeout(ruheTimer);
+      /* Ohne geladene Frames (Touch, reduzierte Bewegung) gibt es
+         nichts zu drehen — dann sofort weiter. */
+      if (!bereit || gezeigt === NEUTRAL) { fertig(); return; }
+      let offen = true;
+      const einmal = () => { if (offen) { offen = false; fertig(); } };
+      beiMitte = einmal;
+      /* Sicherung: haengt die Feder, laeuft es trotzdem an. */
+      setTimeout(einmal, 1000);
+      ziel = NEUTRAL;
+      plane();
+    },
+    frei() {
+      gesperrt = false;
+      beiMitte = null;
+      clearTimeout(ruheTimer);
+      ruheTimer = setTimeout(idleStart, IDLE_AFTER);
+    },
+    sperren(an) { if (an) { gesperrt = true; idleStop(); } },
+  };
+}
+
+/* ---------- Druck: er hebt die Kamera und loest aus ----------
+
+   Das Video liegt ueber Standbild und Drehung und faehrt nur seine
+   eigene Deckkraft hoch; darunter bleibt alles stehen. Erstes und
+   letztes Videoframe sind das Standbild, also ist weder beim Ein-
+   noch beim Ausblenden etwas zu sehen. */
+
+const BLENDE_MS = 200;
+
+/* Laedt erst, wenn der Browser Luft hat: das Video gehoert nicht in
+   den ersten Bildschirm, aber es muss da sein, bevor jemand drueckt. */
+const wennLuft = (fn) => {
+  const los = () => ("requestIdleCallback" in window)
+    ? requestIdleCallback(fn, { timeout: 3000 })
+    : setTimeout(fn, 1200);
+  if (document.readyState === "complete") los();
+  else addEventListener("load", los, { once: true });
+};
+
+function druck(box, cfg, dreher) {
+  const video = box.querySelector(".figur__druck");
+  let laeuft = false, angefordert = false;
+
+  function laden() {
+    if (angefordert) return;
+    angefordert = true;
+    video.preload = "auto";
+    video.src = cfg.video;
+  }
+
+  function zurueck() {
+    laeuft = false;
+    video.classList.remove("is-on");
+    dreher.frei();
+  }
+
+  function los() {
+    if (laeuft || mqRuhe.matches) return;
+    laeuft = true;
+    laden();
+    dreher.zurMitte(() => {
+      if (video.currentTime) video.currentTime = 0;
+      const p = video.play();
+      if (p) p.catch(zurueck);     // Autoplay verweigert, Datei fehlt
+    });
+  }
+
+  video.addEventListener("playing", () => video.classList.add("is-on"));
+  video.addEventListener("error", zurueck);
+  video.addEventListener("ended", () => {
+    laeuft = false;
+    video.classList.remove("is-on");
+    /* Erst wenn die Blende durch ist, darf der Zeiger wieder drehen —
+       sonst springt das Bild unter dem noch sichtbaren Video. */
+    setTimeout(() => dreher.frei(), BLENDE_MS);
+  });
+
+  box.addEventListener("click", los);
+
+  const stand = () => {
+    box.disabled = mqRuhe.matches;
+    if (mqRuhe.matches) {
+      video.pause();
+      zurueck();
+      dreher.sperren(true);
+    }
+  };
+  mqRuhe.addEventListener("change", stand);
+  stand();
+
+  if (!mqRuhe.matches) wennLuft(laden);
 }
 
 const builders = {
@@ -319,9 +442,9 @@ const builders = {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
     add(sec, el("p", "mono", p.eyebrow));
     add(sec, figur(p.figur));
-    add(sec, stub("Druck und Display — Durchgang 4 und 5",
-      "Die Drehung läuft. Es folgt: eine Schleife fürs Drücken, " +
-      "und Teil 02 live auf dem Rückdisplay."));
+    add(sec, stub("Das Display — Durchgang 5",
+      "Drehung und Druck laufen. Es folgt: Teil 02 live auf dem " +
+      "Rückdisplay, und der Übergang dort hinein."));
     add(sec, el("p", "part__text", p.claim));
     add(sec, hint(p));
   },

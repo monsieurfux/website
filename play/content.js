@@ -48,6 +48,13 @@ const CONTENT = {
         /* Am Standbild gemessen, nicht geschätzt: lückenlos über
            160 Zeilen, x 316..551 / y 863..1022 bei 900x1201. */
         displayBox: { x: 35.11, y: 71.86, w: 26.11, h: 13.24 },
+        /* Druck (Durchgang 4): er hebt die Kamera, löst aus, der Blitz
+           geht los, er senkt sie wieder. Erstes und letztes Frame sind
+           das Standbild, deshalb sind Ein- und Ausblende unsichtbar. */
+        druck: {
+          video: "../assets/play/druck.mp4",
+          label: "Dennis als 3D-Figur mit Kamera — drücken, dann fotografiert er dich",
+        },
       },
       hintPointer: "Beweg den Zeiger. Dann drück mich.",
       hintTouch: "Tipp mich an.",

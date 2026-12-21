@@ -236,11 +236,11 @@ Touch bekommt in Durchgang 4 den Druck. Die Drehung bleibt dort bewusst aus.
 
 ---
 
-## Durchgang 4 — Druck
+## Durchgang 4 — Druck ✅
 
 Statt Vivians Tanz: **du hebst die Kamera, löst aus, der Blitz geht los, du senkst sie wieder.** Eine Handlung, die loopt und bei einem Fotografen etwas bedeutet.
 
-- [ ] 5-Sekunden-Loop, erstes und letztes Frame = `still.webp`
+- [x] Clip mit Start- und Endframe = `figur-master.webp`, **3,2 s statt 5 s** (siehe unten)
 
 ```text
 Locked-off camera, no zoom, no cut. The character raises the camera to their
@@ -250,11 +250,34 @@ seamlessly. Same character, same look, same #FCEBED backdrop and soft light
 throughout.
 ```
 
-- [ ] Unter 2 MB, 720p, erst nach dem ersten Bildschirm nachladen
-- [ ] Video liegt **auf** dem Standbild und blendet in 0,2 s ein, während das Standbild voll sichtbar darunter bleibt — nie beides gleichzeitig faden, das ist der Blitz-Fehler aus dem Guide
-- [ ] Stumm. Ton nur über einen Schalter, aus als Standard.
+- [x] **450 KB**, 830x1108, geladen wenn der Browser Luft hat (`requestIdleCallback`), nicht im ersten Abruf
+- [x] Video liegt **auf** dem Standbild und blendet in 0,2 s ein, während das Standbild voll sichtbar darunter bleibt — nie beides gleichzeitig faden, das ist der Blitz-Fehler aus dem Guide
+- [x] Stumm — der Clip hat gar keine Tonspur, also braucht es auch keinen Schalter
+- [x] Die Figur ist eine Schaltfläche: erster Tabstopp, Fokusring, Enter löst aus
+- [x] Zeigerverfolgung ist während des Drucks gesperrt, ein zweiter Druck wird ignoriert
+- [x] Reduzierte Bewegung: Schaltfläche abgeschaltet, Video per CSS aus, Hinweis weg
 
-**Geprüft wenn:** Kein Ruck beim Start, keine Naht im Loop, Seitenfarbe ändert sich nicht.
+**Geprüft:** Druck → 0,40 s Rückweg zur geraden Haltung (26 Frameschritte, **null Lücken**) → 3,2 s Aktion → Blende; Grund im dekodierten Video `#FCEBEE`, eine Stufe Blau neben dem Seitengrund; Naht zum Standbild liegt zu 12x überdurchschnittlich auf Kanten (Umskalieren, kein Versatz); Telefon: 0 Flipbook-Dateien, Druck läuft sofort; Tastatur: Tab → Fokusring → Enter startet; genau ein Netzabruf, 450 KB; keine Konsolenfehler.
+
+### Was anders kam als geplant
+
+**Ein Druck = ein Durchlauf, keine Endlosschleife.** Eine Handlung, die sich von selbst wiederholt, wäre Zappeln. Dass erstes und letztes Frame gleich sind, bleibt trotzdem die Bedingung: nur so sind Ein- und Ausblende unsichtbar und zwei Drücke hintereinander nahtlos.
+
+**3,2 s statt 5 s.** Gemessen am fertigen Clip: Bewegung von Frame 1 bis 88, danach 61 Frames (2,03 s) Stillstand. Zwei Sekunden Warten nach dem Blitz hätten sich wie ein Hänger angefühlt. Geschnitten bei Frame 95.
+
+**Das Telefon bekommt das Video, obwohl es das Flipbook nicht bekommt.** 450 KB gegen 1 MB, und anders als die Drehung ist der Druck dort die einzige Handlung — der Hinweis lädt ausdrücklich dazu ein.
+
+**„Erst nach dem ersten Bildschirm nachladen" ging nicht wörtlich:** der Druck *ist* der erste Bildschirm. Stattdessen: keine `src` im Markup, gesetzt wird sie in `requestIdleCallback` nach `load`. Damit ist im ersten Abruf nichts davon drin und trotzdem alles da, bevor jemand drückt.
+
+**Der Grund musste vorkompensiert werden.** `#FCEBED` kommt durch yuv420p als `#FAE9EB` zurück, drei Stufen daneben — auf einer glatten Fläche mit harter Rechteckkante sichtbar. Encodiert wird jetzt mit `#FDEBEF`, dekodiert kommt `#FCEBEE`: eine Stufe Blau, unsichtbar.
+
+### Zwei Takes, einer verworfen
+
+1.550 Credits auf Magnific (Higgsfield ist leer): wan 2.7 für 650, Seedance Flash 2.6 für 900. Beide schlossen die Schleife sauber. Seedance hielt die Kamera durchgehend mit dem Display nach vorn — er hält sich einen Schirm vors Gesicht, das bedeutet nichts. Bei wan dreht sich die Kamera beim Heben vom Display zum Objektiv: **er fotografiert dich.** Das ist die Handlung, um die es ging.
+
+### Fürs nächste Mal
+
+Start- UND Endframe auf dasselbe Bild zu setzen war in Durchgang 2 der Fehler (es erzwang den Rückweg zur Mitte). Hier ist es genau richtig: eine Handlung, die zu ihrem Ausgangspunkt zurückkehrt.
 
 ---
 

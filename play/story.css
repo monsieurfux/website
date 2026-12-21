@@ -221,14 +221,35 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 
 /* ---------- Die Figur (Teil 01) ---------- */
 
+/* Die Figur ist eine Schaltfläche: Drücken ist das Spielzeug dieses
+   Teils (Guide Kap. 05), und die Tastatur muss da hin kommen. Alles,
+   was der Browser an Knopf-Aussehen mitbringt, ist abgeräumt. */
 .figur {
   position: relative;
+  display: block;
   width: min(46vh, 70vw, 420px);
   margin-inline: auto;
   /* Die Leinwand ist 900x1201; der Torso läuft unten bündig aus dem
      Rahmen, deshalb sitzt die Figur ohne Abstand auf ihrer Grundlinie.
      900px deckt die größte Darstellung (420px) auf 2x-Schirmen ab. */
   aspect-ratio: 900 / 1201;
+  padding: 0;
+  border: 0;
+  background: none;
+  font: inherit;
+  color: inherit;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+/* Bei reduzierter Bewegung gibt es nichts zu drücken: dann ist sie
+   abgeschaltet und fällt aus der Tabfolge. */
+.figur:disabled { cursor: default; }
+
+.figur:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 6px;
+  border-radius: 4px;
 }
 
 .figur__bild {
@@ -255,8 +276,31 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 
 .figur__dreh.is-on { opacity: 1; }
 
+/* Der Druck liegt über beidem. Nur seine Deckkraft fährt hoch — das
+   Standbild darunter bleibt die ganze Zeit voll sichtbar. Beides
+   gleichzeitig zu faden wäre der Blitz-Fehler aus dem Guide.
+   Erstes und letztes Videoframe SIND das Standbild, deshalb ist auch
+   hier nichts zu sehen, wenn die Blende läuft. */
+.figur__druck {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  opacity: 0;
+  transition: opacity 200ms linear;
+  pointer-events: none;
+  /* Video 830x1108 in einer Box 900x1201: derselbe Zuschnitt auf
+     0,04 % genau, ein glattes Dehnen reicht. */
+  object-fit: fill;
+}
+
+.figur__druck.is-on { opacity: 1; }
+
 @media (prefers-reduced-motion: reduce) {
-  .figur__dreh { display: none; }
+  .figur__dreh,
+  .figur__druck { display: none; }
+  /* Weder Drehung noch Druck: dann lädt der Hinweis zu nichts ein. */
+  .part__hint { display: none; }
 }
 
 /* Platzhalter für das Rückdisplay, bis Teil 02 dort live läuft.
@@ -266,4 +310,10 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
   outline: 1px dashed var(--accent);
   outline-offset: 1px;
   pointer-events: none;
+  transition: opacity 200ms linear;
 }
+
+/* Waehrend des Drucks wandert die Kamera aus dem Rahmen — der
+   Platzhalter wuerde in der Luft haengen. (Geruest, faellt in
+   Durchgang 5 mit dem Platzhalter zusammen weg.) */
+.figur__druck.is-on ~ .figur__schirm { opacity: 0; }
