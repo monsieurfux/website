@@ -876,3 +876,10 @@ in Safari um 69 px. Jetzt steht die Höhe aus `mass` fest (`--hoch`).
 
 **Lücke auf dem Telefon:** Texte und Regler der drei Geräte liegen übereinander, der längste
 gab die Höhe vor. Unter 52rem zählt nur noch das Gerät, das vorn steht.
+
+---
+
+## Durchgang 22 — GitHub-Link beim Launch Panel
+
+Der Text des Launch Panels verlinkt jetzt auf `monsieurfux/launch-panel`. Offen ist noch
+MakerWorld. Ein Gerät kann bisher nur einen `link` haben, dafür braucht es dann eine Liste.
