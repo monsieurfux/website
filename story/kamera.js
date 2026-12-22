@@ -356,7 +356,7 @@ function kameraFahrt(sec, buehne, feld, figur, koerper, kopf, k, display, beiStr
   const [FW, FH] = k.mass;
   const { stand, schirm, film } = display;
   /* Von der Displaymitte bis zur äußersten Taste. */
-  const tastenWeite = Math.max(...[...k.serientasten, ...Object.values(k.tasten)].map(([x, , d = 66]) => Math.abs(x - D.x) + d / 2));
+  const tastenWeite = Math.max(...Object.values(k.tasten).map(([x, , d]) => Math.abs(x - D.x) + d / 2));
   let massstab = 1, w = 0, h = 0, eng = false, klein = 0;
   let fern, nah, voll, hoch;
   let g = 0, dreh = 0, drehZiel = 0, lief = 0, wendeUhr = 0, scrollBeiGanz = 0;
@@ -668,8 +668,8 @@ function kamera(sec, buehne, kopf, p) {
     traeger.appendChild(t);
     return t;
   };
-  k.serientasten.slice(0, serien.length).forEach(([x, y], n) => {
-    const t = taste(serien[n].titel, x, y, 66, 48, () => display.oeffne(n));
+  k.serientasten.mitten.slice(0, serien.length).forEach(([x, y], n) => {
+    const t = taste(serien[n].titel, x, y, ...k.serientasten.mass, () => display.oeffne(n));
     t.classList.add("taste--eckig");
     t.addEventListener("pointerenter", (e) => {
       if (e.pointerType === "mouse" && stand.lage === "menue") { display.markiere(n); display.hole(n); }
@@ -678,11 +678,17 @@ function kamera(sec, buehne, kopf, p) {
   });
   const T = k.tasten;
   const rund = (name, [x, y, d], tu) => taste(name, x, y, d, d, tu);
+  const viertel = (name, grad, dx, dy) => {
+    const t = rund(name, T.rad, () => display.kreuz(dx, dy));
+    t.classList.add("taste--viertel");
+    t.style.rotate = `${grad}deg`;
+    return t;
+  };
   const pfeile = {
-    ArrowUp: rund("Hoch", T.hoch, () => display.kreuz(0, -1)),
-    ArrowDown: rund("Runter", T.runter, () => display.kreuz(0, 1)),
-    ArrowLeft: rund("Links", T.links, () => display.kreuz(-1, 0)),
-    ArrowRight: rund("Rechts", T.rechts, () => display.kreuz(1, 0)),
+    ArrowUp: viertel("Hoch", 0, 0, -1),
+    ArrowRight: viertel("Rechts", 90, 1, 0),
+    ArrowDown: viertel("Runter", 180, 0, 1),
+    ArrowLeft: viertel("Links", 270, -1, 0),
   };
   rund("Auswählen", T.ok, () => display.ok());
   rund("Zurück", T.zurueck, () => display.zurueck());
