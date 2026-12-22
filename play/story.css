@@ -627,17 +627,9 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 .menue__zeile:last-of-type { border-bottom: 0; }
 .menue__zeile b { display: block; font-weight: 500; font-size: 1.12em; letter-spacing: -0.02em; white-space: nowrap; }
 .menue__zeile span { font-family: var(--font-mono); font-size: 0.7em; color: #a8a2a5; }
-.menue__zeile.an { background: rgba(255, 61, 142, 0.18); }
-.menue__zeile::before {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 4px;
-  background: var(--accent);
-  transform: scaleY(0);
-  transition: transform 300ms var(--ease-out);
-}
-.menue__zeile.an::before { transform: none; }
+/* Dieselbe Tönung wie `.taste.wahl`: Zeile und Taste gehören zusammen. */
+.menue__zeile.an { background: rgba(255, 61, 142, 0.26); }
+.menue__zeile.an span { color: var(--ink); }
 .menue__vorschau { grid-column: 2; grid-row: 1 / span 4; position: relative; overflow: hidden; }
 .menue__vorschau img {
   position: absolute;
@@ -756,7 +748,7 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
   .kambuehne__kopf { position: static; opacity: 1; padding: clamp(1.4rem, 5vh, 3.4rem) var(--gut) 2rem; }
   .kam { position: relative; height: 100svh; }
   .kam::after, .kam__hinweis,
-  .lage, .lage.an, .film, .taste, .menue__zeile, .menue__zeile::before,
+  .lage, .lage.an, .film, .taste, .menue__zeile,
   .menue__vorschau img, .raster__feld button::after { transition: none; }
 }
 
