@@ -346,8 +346,9 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
   width: auto;
   vertical-align: -0.45em;
   margin-inline: 0.18em -0.02em;
-  opacity: 0;
-  transform: scale(0.6) rotate(-12deg);
+  /* Blass wie die Wörter daneben, nie unsichtbar. */
+  opacity: 0.4;
+  transform: scale(0.82) rotate(-12deg);
   transition: opacity 320ms var(--ease-out), transform 420ms var(--spring, cubic-bezier(0.34, 1.4, 0.5, 1));
 }
 

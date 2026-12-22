@@ -75,9 +75,9 @@ const absatz = (text, objekte) => {
     if (o) {
       n.appendChild(ziel);
       const img = el("img", "obj");
-      /* loading VOR src: danach gesetzt ist der Abruf schon unterwegs
-         und das Attribut wirkungslos. */
-      img.loading = "lazy";
+      /* Nicht lazy: zusammen 25 KB, und fehlt eins beim Lesen, steht da
+         eine Lücke wie ein Tippfehler. */
+      img.fetchPriority = "low";
       img.decoding = "async";
       img.width = 192; img.height = 192;
       img.src = o.asset;
