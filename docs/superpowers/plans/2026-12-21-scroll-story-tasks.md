@@ -653,3 +653,29 @@ Screen nur zäh nach. Ein Wisch löst keinen Klick aus, ein abgebrochener
 echter Maus, synthetischem Touch und Tastatur, nicht an einem echten Telefon.
 Die Namen der hinteren Geräte stehen jetzt darüber: bei drei Geräten hat das
 vordere sie auf dem Telefon verdeckt.
+
+---
+
+## Durchgang 12 — Teil 03 neu: das Portfolio im Kameradisplay ✅
+
+Idee von Dennis: die Fotos dort ansehen, wo ein Fotograf sie ansieht. Ersetzt
+den Kontaktbogen; der lebt als Übersicht im Display weiter.
+
+- [x] Heranfahren an die Kamera, Menü mit vier Serien auf Höhe der vier echten Tasten
+- [x] Übersicht, Einzelbild, Wischen, Steuerkreuz, Tipp holt das Bild auf den ganzen Schirm
+- [x] Telefon: bei Hochformaten dreht sich die Kamera um 90°, das Bild bleibt aufrecht
+- [x] Das Display fällt auf den Lichtpunkt zusammen; Teil 04 übernimmt ihn ohne Sprung
+- [ ] **Menü gestalten:** gefällt noch nicht zu 100 % (Dennis, 22.12.2026). Es steckt
+      allein in `menue()` in `play/kamera.js` und im Block „Das Menü" in `story.css`
+
+**Aufbau:** eigene Datei `play/kamera.js` (Display, Fahrt, Verdrahtung). Alle
+Maße der Kamera stehen in `content.js`, in Pixeln der Figur.
+
+**Bilder:** Figur aus `b8`, Kamera als zweiter, doppelt so feiner Ausschnitt
+darüber (Magnific ultra-sublime 2x, 90 Credits), zusammen 153 KB.
+Kleine Fotos aus `bogen/`, das große Galeriebild lädt erst beim Öffnen.
+
+**Geprüft:** echte Klicks und nur Tastatur, 360 bis 2560 px Breite, Tablet und
+Telefon quer. Drei Läufe durch den Teil: Median 8,3 ms, max 10,4 ms. Beim Laden
+der Seite 0 Kamera-Dateien. Ruhige Fassung im Prüfstand. **Nicht geprüft:** ein
+echtes Telefon.

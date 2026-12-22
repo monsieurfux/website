@@ -11,6 +11,10 @@
 const mqRuhe = matchMedia("(prefers-reduced-motion: reduce)");
 const mqFein = matchMedia("(pointer: fine)");
 
+/* Der Lichtpunkt zwischen Teil 03 und 04. Die Kamera schreibt, wo er auf
+   dem Schirm steht, die Werkbank zeichnet ihn von dort in ihr Display. */
+const licht = { an: 0, y: 0 };
+
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -689,88 +693,6 @@ function druck(box, cfg, dreher) {
   if (!mqRuhe.matches) wennLuft(laden);
 }
 
-/* ---------- Teil 03: entwickeln ----------
-
-   Am Zeiger: jedes Blatt kommt hoch, sobald der Zeiger darueber faehrt,
-   und bleibt oben — wie im Entwicklerbad, nicht wie ein Hover-Effekt.
-   Ein Listener pro Blatt statt pointermove auf dem Bogen: genauer, und
-   es laeuft nichts, solange der Zeiger stillsteht.
-
-   Auf Touch gibt es kein Darueberfahren. Dort kommen die Blaetter hoch,
-   waehrend sie ins Bild scrollen, versetzt — sonst stuende man vor
-   einem dunklen Raster ohne Weg weiter. Ein Tipp nimmt es vorweg. */
-
-function entwickeln(blaetter) {
-  if (!blaetter.length) return;
-
-  /* Nachladen in eigener Hand statt per `loading="lazy"`. Gemessen: das
-     Attribut hielt die Blaetter bei 1972 px unter dem Schirm NICHT zurueck
-     (eine Probe bei 6572 px schon) — Chromes Schwelle haengt an der
-     geschaetzten Verbindung und ist nichts, worauf man bauen sollte.
-     Ein Beobachter mit einer Schirmhoehe Vorlauf ist nachpruefbar. */
-  const laden = (b) => {
-    const img = b.querySelector("img");
-    if (!img.dataset.src) return;
-    img.src = img.dataset.src;
-    delete img.dataset.src;
-    /* Jetzt dekodieren statt beim ersten Zeichnen. Gemessen: ohne das
-       kostet der erste Durchlauf durch den Bogen ein Bild von 166 ms,
-       wenn ein Dutzend AVIFs gleichzeitig sichtbar werden. */
-    if (img.decode) img.decode().catch(() => {});
-  };
-  const lader = new IntersectionObserver((es) => {
-    for (const e of es) if (e.isIntersecting) { lader.unobserve(e.target); laden(e.target); }
-  }, { rootMargin: "100% 0px" });
-  for (const b of blaetter) lader.observe(b);
-
-  if (mqRuhe.matches) { for (const b of blaetter) b.classList.add("da"); return; }
-
-  /* Entwickelt wird erst, wenn das Bild auch da ist — sonst entwickelt
-     sich ein leerer Kasten. */
-  const auf = (b) => { laden(b); b.classList.add("da"); };
-
-  if (mqFein.matches) {
-    for (const b of blaetter) b.addEventListener("pointerenter", () => auf(b), { once: true });
-  }
-
-  /* Auch am Zeiger: was durchgescrollt wurde, ohne dass der Zeiger je
-     dort war, kommt verzoegert von selbst hoch — sonst bleibt der untere
-     Teil des Bogens fuer jeden dunkel, der nur scrollt. */
-  const verzug = mqFein.matches ? 1400 : 0;
-  const beob = new IntersectionObserver((eintraege) => {
-    for (const e of eintraege) {
-      if (!e.isIntersecting) continue;
-      const b = e.target;
-      beob.unobserve(b);
-      const i = blaetter.indexOf(b);
-      setTimeout(auf, verzug + (i % 6) * 110, b);
-    }
-  }, { rootMargin: "-12% 0px -12% 0px" });
-
-  for (const b of blaetter) {
-    beob.observe(b);
-    b.addEventListener("click", () => auf(b));
-  }
-}
-
-/* Der Bogen zieht sich zusammen, waehrend Teil 03 hinauslaeuft. */
-function zusammenziehen(sec, bogen) {
-  if (mqRuhe.matches) return;
-  let geplant = false;
-  const zeichne = () => {
-    geplant = false;
-    const r = sec.getBoundingClientRect();
-    /* 0, solange die Unterkante noch unter dem Schirm steht; 1, wenn
-       sie eine halbe Schirmhoehe darueber hinaus ist. */
-    const w = (innerHeight - r.bottom) / (innerHeight * 0.5);
-    bogen.style.setProperty("--weg", Math.min(Math.max(w, 0), 1).toFixed(3));
-  };
-  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
-  addEventListener("scroll", plane, { passive: true });
-  addEventListener("resize", plane);
-  plane();
-}
-
 /* Die Linie zieht sich auf, waehrend Teil 03 hereinkommt. */
 function linieZiehen(sec, linie) {
   if (mqRuhe.matches) return;
@@ -1028,7 +950,7 @@ const geraete = {
    die Geste dem Band, und der Klick, der ihr folgt, zählt nicht. */
 function wischen(griff, istVorn, wisch) {
   let start = null;
-  griff.classList.add("ding__griff--wisch");
+  griff.classList.add("wischbar");
   griff.addEventListener("pointerdown", (e) => {
     if (!istVorn() || !e.isPrimary || e.button) return;
     start = { x: e.clientX, zieht: false, vx: 0, lx: e.clientX, lt: e.timeStamp };
@@ -1114,7 +1036,7 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
   });
 
   /* Die Bilder liegen vier Schirme tief: erst holen, wenn der Teil
-     näherkommt, und gleich dekodieren (siehe `entwickeln`). */
+     näherkommt, und gleich dekodieren (sonst kostet der erste Durchlauf ein Bild). */
   const naeher = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;
     naeher.disconnect();
@@ -1139,9 +1061,11 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
     const zx = ziel.left + ziel.width / 2 - rb.left, zy = ziel.top + ziel.height / 2 - rb.top;
     const q = Math.min(Math.max((innerHeight - rb.top - zy) / (innerHeight * 0.38), 0), 1);
     const e = q * q * (3 - 2 * q);
-    const sx = rb.width / 2, sy = 60 - rb.top;
+    /* Er kommt aus dem Kameradisplay in Teil 03, also aus der Mitte des
+       Schirms, und steht dort schon, bevor die Bank ins Bild kommt. */
+    const sx = innerWidth / 2 - rb.left, sy = licht.y - rb.top;
     punkt.style.transform = `translate(${(sx + (zx - sx) * e).toFixed(1)}px, ${(sy + (zy - sy) * e).toFixed(1)}px)`;
-    punkt.style.opacity = (q > 0 && q < 1 ? Math.min(q * 4, (1 - q) * 5, 1) : 0).toFixed(3);
+    punkt.style.opacity = (q < 1 ? Math.min(licht.an, (1 - q) * 5) : 0).toFixed(3);
     const an = Math.min(Math.max((q - 0.82) / 0.18, 0), 1);
     if (an > 0 && bank.style.getPropertyValue("--an") !== "1") regen();
     bank.style.setProperty("--an", an === 1 ? "1" : an.toFixed(3));
@@ -1215,53 +1139,19 @@ const builders = {
   },
 
   fotografie(sec, p) {
-    add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
-    /* Die Linie, die Teil 02 zurücklässt, ist die Oberkante des Bogens. */
+    sec.classList.add("part--kamera");
+    const buehne = el("div", "kambuehne");
+    const kopf = el("div", "kambuehne__kopf");
+    add(kopf, el("p", "part__num mono", `${p.num} — ${p.label}`));
+    add(kopf, el("h2", "part__heading", p.heading));
+    /* Die Linie, die Teil 02 zurücklässt, läuft hinter der Figur durch. */
     const linie = el("div", "linie");
     linie.setAttribute("aria-hidden", "true");
-    sec.appendChild(linie);
-    add(sec, el("h2", "part__heading", p.heading));
+    buehne.append(linie, kopf);
+    sec.appendChild(buehne);
 
-    /* Alles in einer Klammer, damit sich der Bogen beim Hinausscrollen
-       als Ganzes zusammenzieht — die Bilder sammeln sich, bevor der
-       Lichtpunkt in Teil 04 das Display einschaltet. */
-    const bogen = el("div", "bogen");
-    const blaetter = [];
-    for (const serie of p.sets) {
-      const box = el("div", "bogen__serie");
-      const kopf = el("div", "bogen__kopf");
-      kopf.appendChild(el("span", null, serie.titel));
-      const zahl = serie.bilder.length;
-      kopf.appendChild(el("span", null, zahl === 1 ? "1 Bild" : `${zahl} Bilder`));
-      box.appendChild(kopf);
-
-      const raster = el("div", "bogen__blaetter");
-      serie.bilder.forEach((src, i) => {
-        const blatt = el("figure", "blatt");
-        const img = el("img");
-        img.loading = "lazy";
-        img.decoding = "async";
-        /* Jedes Bild bekommt seine Nummer in den Alt-Text: 21-mal
-           derselbe Satz waere fuer einen Screenreader wertlos. */
-        img.alt = zahl === 1 ? serie.alt : `${serie.alt}, Bild ${i + 1} von ${zahl}`;
-        /* src kommt erst aus dem Beobachter — siehe `entwickeln`. */
-        img.dataset.src = src;
-        blatt.appendChild(img);
-        const nr = el("figcaption", "blatt__nr", String(i + 1).padStart(2, "0"));
-        blatt.appendChild(nr);
-        raster.appendChild(blatt);
-        blaetter.push(blatt);
-      });
-      if (serie.satz) raster.appendChild(el("p", "bogen__satz", serie.satz));
-      box.appendChild(raster);
-      bogen.appendChild(box);
-    }
-    sec.appendChild(bogen);
-
-    entwickeln(blaetter);
     linieZiehen(sec, linie);
-    zusammenziehen(sec, bogen);
-    add(sec, hint(p));
+    kamera(sec, buehne, p);
   },
 
   gebaut(sec, p) {

@@ -321,13 +321,10 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) {
   .figur__dreh,
   .figur__druck { display: none; }
-  /* Nur die Hinweise ausblenden, die ins Leere laufen: in Teil 01 gibt
-     es weder Drehung noch Druck, in Teil 03 sind die Blaetter schon
-     alle entwickelt. Teil 04 BLEIBT bedienbar — Regler und
-     Geraetewechsel funktionieren auch ruhig, und ohne den Hinweis
-     erfaehrt niemand, dass man die Geraete bedienen kann. */
-  #start .part__hint,
-  #fotografie .part__hint { display: none; }
+  /* Nur den Hinweis ausblenden, der ins Leere läuft: in Teil 01 gibt es
+     dann weder Drehung noch Druck. Teil 03 und 04 bleiben bedienbar, und
+     ohne den Hinweis erfährt das niemand. */
+  #start .part__hint { display: none; }
 }
 
 /* ---------- Die Bühne: hineinzoomen ins Rückdisplay (Guide Kap. 07) ----------
@@ -470,108 +467,276 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
   .obj { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---------- Teil 03: der Kontaktbogen (Dunkelkammer) ----------
+/* ---------- Teil 03: das Portfolio im Kameradisplay ----------
 
-   Der Guide deckt diesen Teil nicht ab, weil Vivian keine Fotos zeigt.
-   Der dunkle Grund ist hier kein Stilmittel, sondern eine Dunkelkammer:
-   die Blätter liegen unentwickelt da und kommen hoch, wo der Zeiger
-   hinkommt. Entwickelt bleibt entwickelt — wie im Bad.
+   Aufbau wie in Teil 01: eine hohe Sektion, darin eine klebende Bühne,
+   darauf EIN transformierter Knoten (`.kam__figur`). Alles in ihm misst
+   in Pixeln der Figur, siehe content.js. Die Fahrt rechnet kamera.js.
 
-   Die Zellen haben alle dasselbe Maß und das Bild liegt mit `contain`
-   darin: so sieht ein echter Kontaktbogen aus, und kein Motiv wird
-   beschnitten. Hoch- und Querformate stehen nebeneinander. */
+   Der dunkle Raum gehört zum Display: es leuchtet, der Rest tritt
+   zurück. Die Farben hier sind deshalb fest und hängen nicht am Grund. */
 
-.bogen__serie + .bogen__serie { margin-top: clamp(2.5rem, 6vh, 4.5rem); }
-
-.bogen__kopf {
-  display: flex;
-  justify-content: space-between;
-  gap: 1rem;
-  padding-bottom: 0.5rem;
-  margin-bottom: 0.9rem;
-  border-bottom: 1px solid var(--ink-faint);
-  color: var(--ink-muted);
-  font-family: var(--font-mono);
-  font-size: 0.72rem;
-  letter-spacing: 0.18em;
-  text-transform: uppercase;
-}
-/* Der Grund heisst `paper`, nicht `light`. Waehrend die Oberkante von
-   Teil 03 schon im Bild steht, der Wechsel aber noch laeuft, braucht der
-   Bogen lesbare Farben auf hellem Grund. */
-body[data-ground="paper"] .bogen__kopf {
-  border-bottom-color: var(--paper-ink-faint);
-  color: var(--paper-ink-muted);
+.part--kamera {
+  min-height: 0;
+  height: 400svh;
+  padding: 0;
+  display: block;
 }
 
-.bogen__blaetter {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(8.5rem, 40vw), 1fr));
-  gap: 2px;
+.kambuehne {
+  position: sticky;
+  top: 0;
+  height: 100svh;
+  overflow: hidden;
 }
 
-.blatt {
-  position: relative;
+.kambuehne > .linie {
+  position: absolute;
+  left: var(--gut);
+  right: var(--gut);
+  top: clamp(4rem, 11vh, 7rem);
   margin: 0;
-  aspect-ratio: 4 / 5;
-  /* Streifen unter dem Bild fuer die Nummer. Vorher lag sie auf dem Foto,
-     und was dort an Kontrast herauskam, hing am Motiv — gemessen 3,1 bis
-     4,0:1. Jetzt steht sie auf der Kachel, wie auf dem Filmrand. */
-  padding-bottom: 1.45rem;
-  /* Der Rand zwischen den Negativen: ein Hauch neben dem Grund. */
-  background: rgba(244, 241, 242, 0.04);
+  opacity: calc(0.4 * var(--fern, 1));
 }
-body[data-ground="paper"] .blatt { background: rgba(22, 21, 26, 0.04); }
 
-.blatt img {
+.kambuehne__kopf {
+  position: absolute;
+  z-index: 3;
+  left: var(--gut);
+  top: clamp(1.4rem, 5vh, 3.4rem);
+  display: grid;
+  gap: clamp(1.6rem, 5vh, 3rem);
+  pointer-events: none;
+  opacity: var(--fern, 1);
+}
+
+.kam { position: absolute; inset: 0; overflow: hidden; }
+
+/* Unten läuft die Figur in den Raum aus, dort steht der Hinweis. Nur auf
+   Dunkel: während Teil 03 auf Papier hereinkommt, wäre das ein Fleck. */
+.kam::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: 24%;
+  z-index: 2;
+  background: linear-gradient(transparent, var(--bg) 82%);
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 500ms var(--ease-out);
+}
+body[data-ground="dark"] .kam::after { opacity: 1; }
+body[data-ground="dark"] .kam.ganz::after { opacity: 0; }
+
+.kam__figur {
+  position: absolute;
+  left: 0;
+  top: 0;
+  transform-origin: 0 0;
+  /* Kein will-change, aus demselben Grund wie bei .zoomer: Chrome friert
+     sonst die Rasterung ein und die Schrift im Display wird unscharf. */
+}
+.kam__figur > img { position: absolute; max-width: none; user-select: none; }
+
+.kam__hinweis {
+  position: absolute;
+  z-index: 3;
+  left: var(--gut);
+  right: var(--gut);
+  bottom: 1.3rem;
+  margin: 0;
+  text-align: center;
+  text-wrap: balance;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  pointer-events: none;
+}
+/* In dieser Breite stünde er in der festen Rechtsleiste. */
+@media (min-width: 640px) and (max-width: 1080px) {
+  .kam__hinweis { bottom: 3.1rem; }
+}
+body[data-ground] .kam__hinweis { color: var(--ink); }
+.kam.steht .kam__hinweis { opacity: 1; }
+.kam.ganz .kam__hinweis { opacity: 0; }
+
+.nur-schmal { display: none; }
+@media (max-width: 719px) {
+  .nur-breit { display: none; }
+  .nur-schmal { display: inline; }
+}
+
+/* ---------- Das Display ---------- */
+
+.kam__schirm {
+  position: absolute;
+  overflow: hidden;
+  background: #000;
+  color: var(--ink);
+  font-size: calc(1px * var(--schrift, 16));
+  line-height: 1.2;
+}
+.kam__schirm::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 8;
+  background: linear-gradient(125deg, rgba(255, 255, 255, 0.07), transparent 38%);
+  pointer-events: none;
+}
+.kam button { padding: 0; -webkit-tap-highlight-color: transparent; }
+
+.lage {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  visibility: hidden;
+  transform: scale(0.96);
+  transition: opacity 280ms, transform 450ms var(--ease-out), visibility 0s 300ms;
+}
+.lage.an {
+  opacity: 1;
+  visibility: visible;
+  transform: none;
+  transition: opacity 280ms, transform 450ms var(--ease-out);
+}
+
+.leiste {
+  position: absolute;
+  z-index: 5;
+  inset: 0 0 auto;
+  height: 2.6em;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  /* Bis über die Schrift hinaus dunkel genug für ein weißes Foto. */
+  background: linear-gradient(rgba(0, 0, 0, 0.8), rgba(0, 0, 0, 0.62) 68%, transparent);
+}
+.leiste button { height: 100%; padding: 0 1em; font-size: 0.86em; }
+.leiste__info { font-family: var(--font-mono); font-size: 0.72em; padding-inline: 1em; }
+
+/* Das Menü. Vier gleich hohe Zeilen: jede liegt auf Höhe ihrer Taste. */
+.menue { display: grid; grid-template-columns: 47% 1fr; grid-auto-rows: 1fr; }
+.menue__zeile {
+  grid-column: 1;
+  position: relative;
+  text-align: left;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+  transition: background-color 200ms;
+}
+.kam .menue__zeile { padding: 0 0.4em 0 0.95em; }
+.menue__zeile:last-of-type { border-bottom: 0; }
+.menue__zeile b { display: block; font-weight: 500; font-size: 1.12em; letter-spacing: -0.02em; white-space: nowrap; }
+.menue__zeile span { font-family: var(--font-mono); font-size: 0.7em; color: #a8a2a5; }
+.menue__zeile.an { background: rgba(255, 61, 142, 0.18); }
+.menue__zeile::before {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 4px;
+  background: var(--accent);
+  transform: scaleY(0);
+  transition: transform 300ms var(--ease-out);
+}
+.menue__zeile.an::before { transform: none; }
+.menue__vorschau { grid-column: 2; grid-row: 1 / span 4; position: relative; overflow: hidden; }
+.menue__vorschau img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1.08);
+  transition: opacity 450ms, transform 1600ms var(--ease-out);
+}
+.menue__vorschau img.an { opacity: 1; transform: none; }
+
+/* Die Übersicht: der Kontaktbogen von früher, jetzt im Display. */
+.raster__feld { position: absolute; inset: 2.6em 0.5em 0.5em; display: grid; gap: 0.3em; }
+.raster__feld button { position: relative; overflow: hidden; min-width: 0; min-height: 0; }
+.raster__feld img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+}
+.raster__feld button::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 2px solid transparent;
+  transition: border-color 150ms;
+}
+.raster__feld button.an::after { border-color: var(--accent); }
+
+/* Das Einzelbild. `--dreh` läuft 0 → 1, wenn sich die Kamera auf dem
+   Telefon hochkant stellt; das Bild dreht gegen und wächst dabei auf die
+   Fläche, die es dann hat (459 / 316 = 1,4525 und der Kehrwert). */
+.film {
+  position: absolute;
+  inset: 0;
+  display: flex;
+  cursor: zoom-in;
+  touch-action: pan-y;
+  transform: translateX(calc(var(--i, 0) * -100% + var(--zug, 0px)));
+  transition: transform 380ms var(--ease-out);
+}
+.gedreht .film { flex-direction: column; transform: translateY(calc(var(--i, 0) * -100% + var(--zug, 0px))); }
+.film.zieht { transition: none; cursor: grabbing; }
+.ganz .film:not(.zieht) { cursor: zoom-out; }
+.film__bild { flex: 0 0 100%; min-width: 0; min-height: 0; position: relative; overflow: hidden; }
+.film__bild img {
   width: 100%;
   height: 100%;
   object-fit: contain;
-  /* Unentwickelt: da, aber noch nicht gekommen. Kein leeres Kästchen —
-     man soll sehen, dass etwas drinliegt. */
-  opacity: 0.18;
-  filter: brightness(0.5) contrast(0.4) saturate(0.15);
-  transition:
-    opacity 1100ms var(--ease-out),
-    filter 1400ms var(--ease-out);
+  user-select: none;
+  transform: rotate(calc(var(--dreh, 0) * 90deg)) scale(calc(1 + var(--mehr, 0) * var(--dreh, 0)));
 }
-
-.blatt.da img { opacity: 1; filter: none; }
-
-/* Die Nummer steht am Rand des Negativs, wie auf dem Film. */
-.blatt__nr {
+.film__bild[data-hoch="1"] { --mehr: 0.4525; }
+.film__bild[data-hoch="0"] { --mehr: -0.3115; }
+.gedreht .film__bild { overflow: visible; }
+.film figcaption {
   position: absolute;
-  left: 0.3rem;
-  bottom: 0.15rem;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  letter-spacing: 0.1em;
-  color: var(--ink-muted);
-  pointer-events: none;
-  transition: color 600ms var(--ease-out);
-}
-.blatt.da .blatt__nr { color: var(--accent); }
-body[data-ground="paper"] .blatt__nr { color: var(--paper-ink-muted); }
-body[data-ground="paper"] .blatt.da .blatt__nr { color: var(--accent-ink); }
-
-/* Eine Serie mit nur einem Bild bekommt ihren Satz daneben. */
-.bogen__satz {
-  grid-column: span 2;
-  align-self: end;
-  max-width: var(--measure);
-  padding: 0 0 1.45rem 1rem;
+  inset: auto 0 0;
+  padding: 2em 1em 0.8em;
+  font-size: 0.8em;
   text-wrap: pretty;
-  color: var(--ink-muted);
+  background: linear-gradient(transparent, rgba(0, 0, 0, 0.7) 38%, rgba(0, 0, 0, 0.85));
 }
-body[data-ground="paper"] .bogen__satz { color: var(--paper-ink-muted); }
-/* Zwei Spalten: neben dem Bild ist kein Platz, der Satz rückt darunter. */
-@media (max-width: 30rem) {
-  .bogen__satz { grid-column: 1 / -1; padding: 0.9rem 0 0; }
-}
+.gedreht .film figcaption { display: none; }
 
-/* Die Linie, die Teil 02 zurücklässt (Guide: „leave a line behind").
-   Sie zieht sich auf, während Teil 03 hereinkommt, und ist dann die
-   Oberkante des Bogens. */
+/* In der gedrehten Kamera stünde die Leiste hochkant, also steht sie
+   dort am Fuß des Schirms. */
+.gedreht .einzel .leiste { visibility: hidden; }
+.kam__fuss {
+  position: absolute;
+  z-index: 6;
+  inset: auto 0 0;
+  height: 4.4rem;
+  display: none;
+  justify-content: space-between;
+  align-items: center;
+  padding-inline: var(--gut);
+  color: var(--ink);
+  background: linear-gradient(transparent, var(--bg) 45%);
+}
+.gedreht .kam__fuss { display: flex; }
+.kam .kam__fuss button { height: 100%; padding-right: 1.5rem; }
+
+/* ---------- Die Tasten der Kamera ---------- */
+
+.taste { position: absolute; border-radius: 50%; transition: background-color 120ms, box-shadow 200ms; }
+.taste--eckig { border-radius: 9px; }
+.taste:hover { box-shadow: 0 0 0 2px rgba(255, 61, 142, 0.55); }
+.taste:active, .taste.druck { background: rgba(255, 61, 142, 0.42); }
+.taste.wahl { background: rgba(255, 61, 142, 0.26); box-shadow: 0 0 0 2px var(--accent); }
+.gedreht .taste.wahl { background: none; box-shadow: none; }
+.kam__schirm :focus-visible { outline-offset: -3px; }
+
+/* Die Linie, die Teil 02 zurücklässt: aus den Wörtern wird die Oberkante
+   des Raums. */
 .linie {
   height: 1px;
   background: currentColor;
@@ -581,10 +746,18 @@ body[data-ground="paper"] .bogen__satz { color: var(--paper-ink-muted); }
   margin-bottom: clamp(1.5rem, 4vh, 3rem);
 }
 
+/* Ruhig: keine Fahrt. Die Überschrift steht darüber, die Kamera gleich
+   nah. Bedienbar bleibt alles. */
 @media (prefers-reduced-motion: reduce) {
-  .blatt img { opacity: 1; filter: none; transition: none; }
-  .blatt__nr { color: var(--accent); }
   .linie { transform: none; }
+  .part--kamera { height: auto; }
+  .kambuehne { position: relative; height: auto; }
+  .kambuehne > .linie { opacity: 0.4; }
+  .kambuehne__kopf { position: static; opacity: 1; padding: clamp(1.4rem, 5vh, 3.4rem) var(--gut) 2rem; }
+  .kam { position: relative; height: 100svh; }
+  .kam::after, .kam__hinweis,
+  .lage, .lage.an, .film, .taste, .menue__zeile, .menue__zeile::before,
+  .menue__vorschau img, .raster__feld button::after { transition: none; }
 }
 
 /* ---------- Teil 04: die Werkbank ----------
@@ -768,9 +941,9 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
 @keyframes zupfen { 40% { translate: -14% 0; } }
 
 /* `pan-y`: senkrecht scrollt die Seite, waagerecht gehört dem Band. */
-.ding__griff--wisch { touch-action: pan-y; }
-.ding[data-vorn] .ding__griff--wisch { cursor: grab; }
-.ding[data-vorn] .ding__griff--wisch:active { cursor: grabbing; }
+.wischbar { touch-action: pan-y; }
+.ding[data-vorn] .wischbar { cursor: grab; }
+.ding[data-vorn] .wischbar:active { cursor: grabbing; }
 
 /* Der Lichtpunkt aus Teil 03.
 
@@ -912,17 +1085,6 @@ body[data-ground="paper"] .werk__foto { color: var(--paper-ink-muted); }
   .ding, .ding__koerper, .ding__name, .fenster04, .band, .clawd__blick, .stapel > * { transition: none; }
   .ding[data-vorn] .band { animation: none; }
   .punkt { display: none; }
-}
-
-/* Teil 03 zieht sich beim Hinausscrollen zusammen — die Bilder sammeln
-   sich, bevor der Lichtpunkt das Display in Teil 04 einschaltet. */
-.bogen {
-  transform: scale(calc(1 - 0.12 * var(--weg, 0)));
-  opacity: calc(1 - 0.75 * var(--weg, 0));
-  transform-origin: center bottom;
-}
-@media (prefers-reduced-motion: reduce) {
-  .bogen { transform: none; opacity: 1; }
 }
 
 /* Ladebalken fuer die 45 Flipbook-Frames. Duenn und unter der Figur:

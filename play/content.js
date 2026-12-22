@@ -105,76 +105,112 @@ const CONTENT = {
       num: "03",
       label: "fotografie",
       ground: "dark",
-      handoff: "Die Bilder ziehen sich auf einen Lichtpunkt zusammen, der das Display in Teil 04 einschaltet.",
+      handoff: "Das Kameradisplay fällt auf einen Lichtpunkt zusammen, der das Display in Teil 04 einschaltet.",
       heading: "Fotografie",
-      /* Teil 03 ist ein Kontaktbogen: die Bilder liegen klein nebeneinander
-         und entwickeln sich, wo der Zeiger hinkommt (Dunkelkammer).
+      /* Teil 03 ist die Kamera aus Teil 01, von hinten: ihr Display zeigt
+         ein Menü mit den Serien, darunter Übersicht und Einzelbild.
 
-         Deshalb NICHT die Galeriebilder aus assets/<serie>/, sondern
-         Blätter in Bogengröße: lange Kante 700px, avifenc -q 52. 21 Stück,
-         377 KB statt 2328 KB — und bei ~350px Darstellung auf 2x-Schirmen
-         immer noch sauber. Erzeugt aus genau denselben Dateien:
-           assets/portraits/  assets/hochzeiten/  assets/business/
-         Die Originale bleiben unangetastet und liegen weiter im Repo. */
+         Je Bild zwei Dateien: `klein` (lange Kante 700px) für Menü und
+         Übersicht, `gross` (das Galeriebild der Startseite) erst, wenn
+         jemand das Bild wirklich öffnet.
+
+         Vier Serien, weil neben dem Display vier Tasten sitzen. Eine
+         fünfte bekäme eine Menüzeile, aber keine Taste.
+
+         Alle Maße unten in Pixeln der Figur (1752 x 2336). */
+      kamera: {
+        bild: "../assets/play/kamera/figur.avif",
+        alt: "Dennis als 3D-Figur hält eine schwarze Kamera mit dem Display nach vorn",
+        mass: [1752, 2336],
+        /* Derselbe Ausschnitt doppelt so fein, liegt genau darüber. */
+        nah: { bild: "../assets/play/kamera/nah.avif", x: 196, y: 1372, w: 1368, h: 912 },
+        display: { x: 618, y: 1676, w: 459, h: 316 },
+        /* Mitte und Größe der echten Tasten. */
+        serientasten: [[523, 1712], [523, 1794], [523, 1878], [523, 1961]],
+        tasten: {
+          zurueck: [1190, 1723, 54],
+          hoch: [1230, 1803, 46],
+          runter: [1230, 1893, 46],
+          links: [1184, 1848, 46],
+          rechts: [1276, 1848, 46],
+          ok: [1230, 1848, 54],
+          lupe: [1190, 1970, 54],
+        },
+      },
+      /* `schmal`: auf dem Telefon liegen die Kameratasten neben dem
+         Schirm, dort wird nur im Display bedient. */
+      hinweise: {
+        menue: {
+          breit: "Drück eine Taste an der Kamera oder wähl im Display",
+          schmal: "Wähl eine Serie im Display",
+        },
+        raster: {
+          breit: "Tipp ein Bild an, das Steuerkreuz wandert mit",
+          schmal: "Tipp ein Bild an",
+        },
+        bild: {
+          breit: "Wischen oder Steuerkreuz blättert, ein Tipp holt das Bild groß heran",
+          schmal: "Wischen blättert, ein Tipp holt das Bild groß heran",
+        },
+        einzelbild: {
+          breit: "Ein Tipp holt das Bild groß heran",
+          schmal: "Ein Tipp holt das Bild groß heran",
+        },
+      },
       sets: [
         {
           id: "portraits",
           titel: "Portraits",
-          tag: "Fotografie",
           bilder: [
-            "../assets/play/bogen/portrait-1.avif",
-            "../assets/play/bogen/portrait-2.avif",
-            "../assets/play/bogen/portrait-3.avif",
-            "../assets/play/bogen/portrait-4.avif",
-            "../assets/play/bogen/portrait-5.avif",
-            "../assets/play/bogen/portrait-6.avif",
-            "../assets/play/bogen/portrait-7.avif",
-            "../assets/play/bogen/portrait-8.avif",
-            "../assets/play/bogen/portrait-9.avif",
+            { klein: "../assets/play/bogen/portrait-1.avif", gross: "../assets/portraits/portrait-1.avif" },
+            { klein: "../assets/play/bogen/portrait-2.avif", gross: "../assets/portraits/portrait-2.avif" },
+            { klein: "../assets/play/bogen/portrait-3.avif", gross: "../assets/portraits/portrait-3.avif" },
+            { klein: "../assets/play/bogen/portrait-4.avif", gross: "../assets/portraits/portrait-4.avif" },
+            { klein: "../assets/play/bogen/portrait-5.avif", gross: "../assets/portraits/portrait-5.avif" },
+            { klein: "../assets/play/bogen/portrait-6.avif", gross: "../assets/portraits/portrait-6.avif" },
+            { klein: "../assets/play/bogen/portrait-7.avif", gross: "../assets/portraits/portrait-7.avif" },
+            { klein: "../assets/play/bogen/portrait-8.avif", gross: "../assets/portraits/portrait-8.avif" },
+            { klein: "../assets/play/bogen/portrait-9.avif", gross: "../assets/portraits/portrait-9.avif" },
           ],
           alt: "Portraitfotografie von Dennis Gall",
+          titelbild: 2, // das erste Querformat: füllt die Vorschau
         },
         {
           id: "hochzeiten",
           titel: "Hochzeiten",
-          tag: "Fotografie",
           bilder: [
-            "../assets/play/bogen/hochzeit-1.avif",
-            "../assets/play/bogen/hochzeit-2.avif",
-            "../assets/play/bogen/hochzeit-3.avif",
-            "../assets/play/bogen/hochzeit-4.avif",
-            "../assets/play/bogen/hochzeit-5.avif",
-            "../assets/play/bogen/hochzeit-6.avif",
-            "../assets/play/bogen/hochzeit-7.avif",
-            "../assets/play/bogen/hochzeit-8.avif",
+            { klein: "../assets/play/bogen/hochzeit-1.avif", gross: "../assets/hochzeiten/hochzeit-1.avif" },
+            { klein: "../assets/play/bogen/hochzeit-2.avif", gross: "../assets/hochzeiten/hochzeit-2.avif" },
+            { klein: "../assets/play/bogen/hochzeit-3.avif", gross: "../assets/hochzeiten/hochzeit-3.avif" },
+            { klein: "../assets/play/bogen/hochzeit-4.avif", gross: "../assets/hochzeiten/hochzeit-4.avif" },
+            { klein: "../assets/play/bogen/hochzeit-5.avif", gross: "../assets/hochzeiten/hochzeit-5.avif" },
+            { klein: "../assets/play/bogen/hochzeit-6.avif", gross: "../assets/hochzeiten/hochzeit-6.avif" },
+            { klein: "../assets/play/bogen/hochzeit-7.avif", gross: "../assets/hochzeiten/hochzeit-7.avif" },
+            { klein: "../assets/play/bogen/hochzeit-8.avif", gross: "../assets/hochzeiten/hochzeit-8.avif" },
           ],
           alt: "Hochzeitsfotografie von Dennis Gall",
         },
         {
           id: "business",
           titel: "Business",
-          tag: "Fotografie",
           bilder: [
-            "../assets/play/bogen/business-1.avif",
-            "../assets/play/bogen/business-2.avif",
-            "../assets/play/bogen/business-3.avif",
-            "../assets/play/bogen/business-4.avif",
+            { klein: "../assets/play/bogen/business-1.avif", gross: "../assets/business/business-1.avif" },
+            { klein: "../assets/play/bogen/business-2.avif", gross: "../assets/business/business-2.avif" },
+            { klein: "../assets/play/bogen/business-3.avif", gross: "../assets/business/business-3.avif" },
+            { klein: "../assets/play/bogen/business-4.avif", gross: "../assets/business/business-4.avif" },
           ],
           alt: "Businessfotografie von Dennis Gall",
         },
         /* Stand bis zur Werkbank in Teil 04. Es ist ein Bild und nichts
-           Gebautes, also gehört es auf den Bogen. */
+           Gebautes, also gehört es zu den Fotos. */
         {
           id: "digital",
           titel: "Foto trifft KI",
-          tag: "Digital Design",
           satz: "Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.",
-          bilder: ["../assets/play/bogen/foto-trifft-ki.avif"],
+          bilder: [{ klein: "../assets/play/bogen/foto-trifft-ki.avif", gross: "../assets/digitaldesign/digitaldesign.avif" }],
           alt: "Portrait mit KI-generierten Elementen von Dennis Gall",
         },
       ],
-      hintPointer: "Fahr über den Bogen. Die Bilder entwickeln sich.",
-      hintTouch: "Scroll weiter. Die Bilder entwickeln sich.",
     },
 
     {
