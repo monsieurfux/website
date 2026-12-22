@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   play/ausweis.js — der Ausweis am Band (Teil 03).
+   story/ausweis.js — der Ausweis am Band (Teil 03).
 
    Vorn die drei Bereiche, hinten die Stationen und der Weg zu
    LinkedIn. Er hängt an einem Stift, schwingt beim Scrollen und lässt
@@ -71,7 +71,7 @@ function ausweis(d) {
     vorn.inert = istHinten();
     hinten.inert = !istHinten();
     if (hatteFokus) (istHinten() ? hintenKnopf : vornKnopf).focus({ preventScroll: true });
-    stoss(richtung * 120);
+    stoss(richtung * 55);
   }
   hinten.inert = true;
 
@@ -89,12 +89,12 @@ function ausweis(d) {
       vx = (nx - x) / SCHRITT; vy = (ny - y) / SCHRITT;
       x = nx; y = ny;
     } else {
-      vx += (-30 * x - 1.7 * vx) * SCHRITT;
+      vx += (-30 * x - 3.4 * vx) * SCHRITT;
       vy += (-230 * y - 13 * vy) * SCHRITT;
       x += vx * SCHRITT; y += vy * SCHRITT;
     }
     const soll = schraege() + (istHinten() ? 1.5 : -2);
-    vw += (-95 * (w - soll) - 5 * vw) * SCHRITT;
+    vw += (-95 * (w - soll) - 10 * vw) * SCHRITT;
     w += vw * SCHRITT;
   }
   const schraege = () => -Math.atan2(x, laenge + y) * 180 / Math.PI;
@@ -124,7 +124,7 @@ function ausweis(d) {
   function stoss(v) {
     if (mqRuhe.matches) return;
     const mass = laenge / 200;
-    vx = Math.min(Math.max(vx + v * mass, -450 * mass), 450 * mass);
+    vx = Math.min(Math.max(vx + v * mass, -150 * mass), 150 * mass);
     los();
   }
 
@@ -142,7 +142,7 @@ function ausweis(d) {
   karte.addEventListener("pointerenter", (e) => { herein = e.timeStamp; });
   karte.addEventListener("pointermove", (e) => {
     if (!griff) {
-      if (e.pointerType === "mouse" && e.timeStamp - herein < 180) stoss(Math.min(Math.max(e.movementX, -24), 24) * 3);
+      if (e.pointerType === "mouse" && e.timeStamp - herein < 180) stoss(Math.min(Math.max(e.movementX, -24), 24) * 1.4);
       return;
     }
     if (e.pointerId !== griff.id) return;
@@ -162,8 +162,8 @@ function ausweis(d) {
     if (!griff) return;
     griff = null;
     wurzel.classList.remove("zieht");
-    vx = Math.min(Math.max(vx, -900), 900);
-    vy = Math.min(Math.max(vy, -600), 600);
+    vx = Math.min(Math.max(vx, -450), 450);
+    vy = Math.min(Math.max(vy, -400), 400);
     los();
   };
   for (const art of ["pointerup", "pointercancel"]) karte.addEventListener(art, lassLos);
@@ -179,7 +179,7 @@ function ausweis(d) {
   addEventListener("scroll", () => {
     const weg = scrollY - scrollStand;
     scrollStand = scrollY;
-    if (sichtbar) stoss(Math.min(Math.max(weg, -50), 50) * 1.3);
+    if (sichtbar) stoss(Math.min(Math.max(weg, -50), 50) * 0.4);
   }, { passive: true });
 
   /* ---------- Maß nehmen, laden, einschwingen ---------- */
@@ -206,7 +206,7 @@ function ausweis(d) {
   let begruesst = false;
   new IntersectionObserver(([e]) => {
     sichtbar = e.isIntersecting;
-    if (sichtbar && !begruesst) { begruesst = true; stoss(400); }
+    if (sichtbar && !begruesst) { begruesst = true; stoss(140); }
     los();
   }, { threshold: 0.15 }).observe(wurzel);
 
