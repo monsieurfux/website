@@ -306,8 +306,10 @@ function vorfuehrung(quellen) {
 
 /* ---------- Die Fahrt ----------
 
-   Eine einzige Transformation auf der Figur. Kamera, Display und Fotos
-   sind ihre Kinder und können deshalb nicht auseinanderlaufen.
+   Eine einzige Transformation für Figur, Kamera, Display und Fotos,
+   deshalb können sie nicht auseinanderlaufen. Sie liegt auf zwei Knoten:
+   `figur` trägt Display und Tasten in Pixeln der Figur, `koerper`
+   darunter die großen Bilder in einem Viertel davon (`KLEIN`).
    Der Scroll fährt von fern nach nah, `ganz` von nah auf den ganzen
    Schirm. Auf dem Telefon dreht sich die Kamera dabei um 90°, wenn das
    Bild hochkant ist: so füllt es den Schirm, statt klein in der Mitte
@@ -317,6 +319,13 @@ function vorfuehrung(quellen) {
    ihm an, solange er noch ganz im Bild steht. Dann gehen die Texte und
    die Fahrt beginnt. */
 const FAHRT = { dunkel: 0.03, ab: 0.07, textWeg: 0.13, nah: 0.34, ausAb: 0.86, ausBis: 0.98 };
+
+/* Safari legt eine eigene Ebene in Layoutgröße mal Pixeldichte an, auch
+   wenn sie per transform winzig erscheint. In Pixeln der Figur waren das
+   bis zu 450 MB je Ebene, und das iPhone hat die Seite beendet. Deshalb
+   stehen die großen Bilder klein im Layout und werden nie verkleinert. */
+const KLEIN = 4;
+
 /* Ab hier stehen Text und Figur nebeneinander, siehe story.css. */
 const mqQuer = matchMedia("(min-aspect-ratio: 23/20)");
 
@@ -338,7 +347,7 @@ function gleite(ziel) {
   })(t0);
 }
 
-function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
+function kameraFahrt(sec, buehne, feld, figur, koerper, kopf, k, display, beiStrecke) {
   const D = { x: k.display.x + k.display.w / 2, y: k.display.y + k.display.h / 2, w: k.display.w, h: k.display.h };
   const [FW, FH] = k.mass;
   const { stand, schirm, film } = display;
@@ -429,7 +438,9 @@ function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
     const y1 = Math.max(L(fern.y, nah.y, e), h - (FH - D.y) * s1);
     const x = L(L(fern.x, nah.x, e), voll.x, m), y = L(y1, voll.y, m);
     massstab = s;
-    figur.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${(-90 * r).toFixed(3)}deg) scale(${s.toFixed(5)}) translate(${-D.x}px, ${-D.y}px)`;
+    const lage = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${(-90 * r).toFixed(3)}deg)`;
+    figur.style.transform = `${lage} scale(${s.toFixed(5)}) translate(${-D.x}px, ${-D.y}px)`;
+    koerper.style.transform = `${lage} scale(${(s * KLEIN).toFixed(5)}) translate(${-D.x / KLEIN}px, ${-D.y / KLEIN}px)`;
     film.style.setProperty("--dreh", r.toFixed(4));
     buehne.style.setProperty("--text", mqRuhe.matches ? 1 - e : (1 - klemme((q - FAHRT.ab) / (FAHRT.textWeg - FAHRT.ab), 0, 1)).toFixed(3));
     beiStrecke(q, e);
@@ -438,7 +449,7 @@ function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
        zeichnet die Werkbank: hier steht nur, wo er gerade ist. */
     const aus = mqRuhe.matches ? 0 : klemme((q - FAHRT.ausAb) / (FAHRT.ausBis - FAHRT.ausAb), 0, 1);
     schirm.style.clipPath = aus ? `inset(${(aus * 50).toFixed(2)}% ${(Math.max(aus - 0.5, 0) * 100).toFixed(2)}%)` : "";
-    figur.style.opacity = aus ? (1 - sanft(aus) * 0.85).toFixed(3) : "";
+    figur.style.opacity = koerper.style.opacity = aus ? (1 - sanft(aus) * 0.85).toFixed(3) : "";
     feld.classList.toggle("steht", e > 0.9 && !aus);
     const hinaus = klemme((h - sec.getBoundingClientRect().bottom) / (h * 0.5), 0, 1);
     licht.an = aus > 0.5 ? (aus - 0.5) * 2 : 0;
@@ -523,8 +534,9 @@ function kamera(sec, buehne, kopf, p) {
   const k = p.kamera, serien = p.sets;
   const feld = el("div", "kam lebt");
   const traeger = el("div", "kam__figur");
-  traeger.style.width = `${k.mass[0]}px`;
-  traeger.style.height = `${k.mass[1]}px`;
+  const koerper = el("div", "kam__koerper");
+  koerper.style.width = `${k.mass[0] / KLEIN}px`;
+  koerper.style.height = `${k.mass[1] / KLEIN}px`;
 
   const bild = el("img", "kam__bild");
   bild.dataset.src = k.bild;
@@ -535,14 +547,15 @@ function kamera(sec, buehne, kopf, p) {
   nah.alt = "";
   nah.draggable = false;
   const lege = (n, x, y, w, h) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
-  lege(bild, 0, 0, ...k.mass);
-  lege(nah, k.nah.x, k.nah.y, k.nah.w, k.nah.h);
+  const legeKlein = (n, ...lage) => lege(n, ...lage.map((v) => v / KLEIN));
+  legeKlein(bild, 0, 0, ...k.mass);
+  legeKlein(nah, k.nah.x, k.nah.y, k.nah.w, k.nah.h);
   const lichtbild = (name, x, y, w, h) => {
     const n = el("img", `kam__${name}`);
     n.dataset.src = k.licht[name];
     n.alt = "";
     n.draggable = false;
-    lege(n, x, y, w, h);
+    legeKlein(n, x, y, w, h);
     return n;
   };
   const { x: lx, y: ly, w: lw, h: lh } = k.licht.lage;
@@ -598,7 +611,7 @@ function kamera(sec, buehne, kopf, p) {
     if (!an && schirm.contains(fokus)) griff.focus({ preventScroll: true });
   }
 
-  traeger.append(schatten, schein, bild, nah, kante, lebendig.box);
+  koerper.append(schatten, schein, bild, nah, kante, lebendig.box);
 
   const ansage = el("p", "sr");
   ansage.setAttribute("aria-live", "polite");
@@ -715,14 +728,14 @@ function kamera(sec, buehne, kopf, p) {
   film.addEventListener("click", () => display.ganz(!stand.ganz));
 
   traeger.appendChild(griff);
-  traeger.addEventListener("click", (e) => { if (!lebendig.box.contains(e.target)) fahrt.komm(); });
+  for (const n of [traeger, koerper]) n.addEventListener("click", (e) => { if (!lebendig.box.contains(e.target)) fahrt.komm(); });
   schirm.addEventListener("focusin", (e) => { if (e.target.matches(":focus-visible")) fahrt.komm(); });
 
-  feld.append(traeger, fuss, hinweis);
+  feld.append(koerper, traeger, fuss, hinweis);
   buehne.appendChild(feld);
   sec.appendChild(ansage);
 
-  fahrt = kameraFahrt(sec, buehne, feld, traeger, kopf, k, display, (q, e) => { zwei.strecke(q); oeffne(e > 0.5); });
+  fahrt = kameraFahrt(sec, buehne, feld, traeger, koerper, kopf, k, display, (q, e) => { zwei.strecke(q); oeffne(e > 0.5); });
   display.start();
   fahrt.zeichne();
   const blitz = blitzlicht(buehne, p.figur.druck.funke);

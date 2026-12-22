@@ -273,10 +273,9 @@ body[data-ground="dark"] .legal { background: var(--bg); color: var(--ink-muted)
 .figur:disabled { cursor: default; }
 
 .figur:focus-visible {
-  /* In Pixeln der Figur, auf dem Schirm rund ein Drittel davon. */
-  outline: 7px solid var(--accent);
-  outline-offset: -14px;
-  border-radius: 14px;
+  outline: 2px solid var(--accent);
+  outline-offset: -4px;
+  border-radius: 4px;
 }
 
 .figur.weg {
@@ -372,9 +371,11 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 
 /* ---------- Teil 01: die Figur und das Portfolio in ihrer Kamera ----------
 
-   Eine hohe Sektion, darin eine klebende Bühne, darauf EIN transformierter
-   Knoten (`.kam__figur`). Alles in ihm misst in Pixeln der Figur, siehe
-   content.js. Die Fahrt rechnet kamera.js.
+   Eine hohe Sektion, darin eine klebende Bühne, darauf zwei Knoten, die
+   sich gemeinsam bewegen: `.kam__koerper` mit den großen Bildern, darüber
+   `.kam__figur` mit Display und Tasten. In ihr misst alles in Pixeln der
+   Figur, siehe content.js, im Körper in einem Viertel davon (`KLEIN` in
+   kamera.js, dort steht auch warum). Die Fahrt rechnet kamera.js.
 
    Der dunkle Raum gehört zum Display: es leuchtet, der Rest tritt
    zurück. Die Farben darin sind deshalb fest und hängen nicht am Grund. */
@@ -459,17 +460,17 @@ body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 12
   30% { --glut: 0.4; }
 }
 
-.kam__figur { translate: calc(var(--lx, 0) * var(--text, 1) * 9px) 0; }
+.kam__figur, .kam__koerper { translate: calc(var(--lx, 0) * var(--text, 1) * 9px) 0; }
 .kam__schatten, .kam__schein, .kam__kante { pointer-events: none; }
 .kam__schatten {
   opacity: calc(var(--tag) * 0.38);
-  translate: calc(70px - var(--lx, 0) * 130px) calc(50px - var(--ly, 0) * 60px);
+  translate: calc(17.5px - var(--lx, 0) * 32.5px) calc(12.5px - var(--ly, 0) * 15px);
 }
 /* Nicht ganz 0: so hat der Browser die großen Bilder schon gezeichnet,
    wenn sie dran sind, und die Fahrt beginnt ohne Ruck. */
 .kam__schein {
   opacity: max(0.001, var(--glut) * 0.8);
-  translate: calc(var(--lx, 0) * var(--text, 1) * -40px) 0;
+  translate: calc(var(--lx, 0) * var(--text, 1) * -10px) 0;
 }
 .kam__kante { opacity: max(0.001, var(--glut)); }
 /* Das Korn löst die Farbstufen auf, die ein so weicher Verlauf sonst als
@@ -477,10 +478,10 @@ body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 12
    ein Korn soll etwa ein Bildpunkt sein (die Figur steht bei 0,35).
    Telefone sind fein genug und sparen sich die Arbeit. */
 @media (hover: hover) {
-  .kam__schatten { background: url("../assets/play/kamera/korn.webp") 0 0 / 180px; }
+  .kam__schatten { background: url("../assets/play/kamera/korn.webp") 0 0 / 45px; }
 }
 @media (hover: hover) and (max-resolution: 1.5dppx) {
-  .kam__schatten { background-size: 360px; }
+  .kam__schatten { background-size: 90px; }
 }
 .kam.lebt :is(.kam__bild, .kam__nah) { opacity: 0.001; }
 
@@ -519,14 +520,14 @@ body[data-ground="dark"] .schild { opacity: 0; }
 /* ---------- Auftritt ---------- */
 .wartet .kam { translate: 0 101%; }
 .wartet .kambuehne__kopf, .wartet .schild { opacity: 0; }
-.auftritt .kam { animation: kommt 1000ms var(--ease-out) backwards; }
-.auftritt .kam__schatten { animation: blende 900ms 350ms var(--ease-out) backwards; }
+.auftritt .kam { animation: kommt 1000ms var(--ease-out) backwards, tagt 900ms 350ms var(--ease-out) backwards; }
 .auftritt .kam__schirm { animation: schaltet 480ms 820ms var(--ease-out) backwards; }
 .auftritt :is(.rolle__gruss, .rolle__titel, .rolle__text) { animation: rueckt 800ms 420ms var(--ease-out) backwards; }
 .auftritt .rolle__titel { animation-delay: 480ms; }
 .auftritt .rolle__text { animation-delay: 560ms; }
 .auftritt .schild { animation: blende 300ms 1500ms backwards; }
 @keyframes kommt { from { translate: 0 70%; } }
+@keyframes tagt { from { --tag: 0; } }
 @keyframes rueckt { from { opacity: 0; translate: 0 1.6rem; } }
 @keyframes blende { from { opacity: 0; } }
 /* Dieselbe Bewegung, mit der das Display am Ende ausgeht, rückwärts. */
@@ -557,7 +558,7 @@ body[data-ground="dark"] .schild { opacity: 0; }
 body[data-ground="dark"] .kam::after { opacity: 1; }
 body[data-ground="dark"] .kam.ganz::after { opacity: 0; }
 
-.kam__figur {
+.kam__figur, .kam__koerper {
   position: absolute;
   left: 0;
   top: 0;
@@ -565,7 +566,10 @@ body[data-ground="dark"] .kam.ganz::after { opacity: 0; }
   /* Kein will-change: Chrome friert sonst die Rasterung ein und die
      Schrift im Display wird unscharf. */
 }
-.kam__figur > img { position: absolute; max-width: none; user-select: none; }
+.kam__koerper > img { position: absolute; max-width: none; user-select: none; }
+/* Sie liegt über den Bildern: Klicks daneben gehören denen. */
+.kam__figur { pointer-events: none; }
+.kam__figur > * { pointer-events: auto; }
 
 .kam__hinweis {
   position: absolute;
@@ -1126,13 +1130,13 @@ body[data-ground="paper"] .werk__foto { color: var(--paper-ink-muted); }
 }
 
 /* Ladebalken fuer die 45 Flipbook-Frames, unten auf dem Pullover: er
-   soll sagen "gleich", nicht die Buehne uebernehmen. In Pixeln der Figur. */
+   soll sagen "gleich", nicht die Buehne uebernehmen. */
 .figur__laden {
   position: absolute;
   left: 32%;
   right: 32%;
   bottom: 3%;
-  height: 7px;
+  height: 2px;
   background: var(--ink-faint);
   overflow: hidden;
 }
