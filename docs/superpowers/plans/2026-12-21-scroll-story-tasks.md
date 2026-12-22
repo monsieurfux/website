@@ -803,3 +803,26 @@ dauert unter einer Sekunde, also dicht messen.
 
 **Safari:** Kinder mit eigener Ebene scheinen trotz `backface-visibility` gespiegelt durch.
 Deshalb wird die abgewandte Seite nach 112 ms ausgeblendet, dann steht die Karte auf der Kante.
+
+---
+
+## Durchgang 18 — Das Finale, und die Story wird Startseite
+
+**Finale** (`story/finale.js`, Inhalt unter `hallo`): Es wird noch einmal dunkel, er taucht
+vor „Sag hallo.“ auf und schaut dem Zeiger nach.
+
+- **Augen:** Der Kopf ist aus `kamera/figur.avif` geschnitten und in drei Ebenen zerlegt:
+  `finale-augen` (Augapfel), `finale-iris`, davor `finale-kopf` mit zwei Öffnungen. Der
+  Lidschatten liegt in der Kopfebene und bleibt deshalb stehen, wenn die Iris wandert.
+  Die Lage der Ebenen steht in Prozent des Kopfs in `story.css`.
+- **Auswahl:** setzt nur Betreff und erste Zeile der Mail. Gesendet wird nichts.
+- **Telefon:** Er schaut auf das, was man antippt. Der Kopf bewegt sich nur mit einer Maus.
+
+**Umzug:** Der Code liegt jetzt in `story/`, `index.html` ist die Story. `/play/` leitet um,
+alte Sprungmarken (`#werdegang`, `#kontakt` …) stehen als `alias` in `content.js`. Die alte
+Startseite samt `style.css` und `script.js` gibt es nur noch im Git-Verlauf.
+
+**Impressum, Datenschutz, 404** teilen sich `seiten.css`. Die Rechtstexte sind unverändert.
+„Zurück“ führt an dieselbe Stelle der Startseite, wenn man von dort kam.
+
+**Gemessen:** Chrome und Safari im Simulator ohne Aussetzer, Grafikspeicher höchstens 306 MB.

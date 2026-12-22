@@ -3,34 +3,36 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dennis Gall — Design &amp; Fotografie, Köln</title>
+
+  <title>Dennis Gall — Fotografie, Design &amp; AI, Köln</title>
   <meta name="description" content="Dennis Gall — Fotografie, Design und AI aus Köln. Portraits, Business- und Hochzeitsfotografie sowie Social Media, Motion und KI-gestützte Bildwelten.">
+  <link rel="canonical" href="https://dennisgall.de/">
+
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0a0c">
-  <!-- Schriften liegen auf dieser Domain, nicht bei Google. -->
-  <link rel="preload" href="assets/fonts/space-grotesk-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
-  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <meta name="theme-color" content="#fcebed">
 
-  <link rel="canonical" href="https://dennisgall.de/">
-
-  <!-- Open Graph: ohne diese Tags zeigt jeder geteilte Link nackten Text -->
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Dennis Gall">
   <meta property="og:locale" content="de_DE">
   <meta property="og:url" content="https://dennisgall.de/">
-  <meta property="og:title" content="Dennis Gall — Design &amp; Fotografie, Köln">
+  <meta property="og:title" content="Dennis Gall — Fotografie, Design &amp; AI, Köln">
   <meta property="og:description" content="Portraits, Business- und Hochzeitsfotografie aus Köln. Und Creatives für Marken wie TEDi, Huawei und E.ON — Social Media, Motion und KI-gestützte Bildwelten.">
-  <meta property="og:image" content="https://dennisgall.de/assets/og-image.jpg">
+  <meta property="og:image" content="https://dennisgall.de/assets/play/og-play.jpg">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Dennis Gall — Fotografie, Design &amp; AI. Köln.">
+  <meta property="og:image:alt" content="Dennis Gall als 3D-Figur, die eine Kamera entgegenhält. Fotografie, Design &amp; AI zum Anfassen.">
 
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Dennis Gall — Design &amp; Fotografie, Köln">
+  <meta name="twitter:title" content="Dennis Gall — Fotografie, Design &amp; AI, Köln">
   <meta name="twitter:description" content="Portraits, Business- und Hochzeitsfotografie aus Köln. Und Creatives für Marken wie TEDi, Huawei und E.ON — Social Media, Motion und KI-gestützte Bildwelten.">
-  <meta name="twitter:image" content="https://dennisgall.de/assets/og-image.jpg">
+  <meta name="twitter:image" content="https://dennisgall.de/assets/play/og-play.jpg">
+
+  <!-- Schriften liegen auf dieser Domain, nicht bei Google. -->
+  <link rel="preload" href="assets/fonts/space-grotesk-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
+  <link rel="stylesheet" href="assets/fonts/fonts.css">
+  <link rel="stylesheet" href="story/story.css">
 
   <script type="application/ld+json">
   {
@@ -45,7 +47,7 @@
         "telephone": "+4917661618676",
         "jobTitle": "AI Application Engineer",
         "knowsAbout": ["Portraitfotografie", "Hochzeitsfotografie", "Businessfotografie", "Art Direction", "Motion Design", "Generative Bildwelten", "KI-Anwendungen", "Software Engineering"],
-        "sameAs": ["https://www.instagram.com/monsieurfux"],
+        "sameAs": ["https://www.instagram.com/monsieurfux", "https://www.linkedin.com/in/dennis-gall/"],
         "worksFor": { "@type": "Organization", "name": "Mawave" }
       },
       {
@@ -70,364 +72,40 @@
     ]
   }
   </script>
-  <link rel="stylesheet" href="style.css">
 </head>
 <body>
 
-  <header class="nav">
-    <a class="nav__logo" href="#top">Dennis Gall <span class="dot">✦</span> Köln</a>
-    <button class="nav__burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="primary-nav">
-      <span class="nav__burger-line"></span>
-      <span class="nav__burger-line"></span>
-    </button>
-    <nav class="nav__menu" id="primary-nav">
-      <ul class="nav__links">
-        <li><a href="#arbeiten">Arbeiten</a></li>
-        <li><a href="#ueber-mich">Über mich</a></li>
-        <li><a href="#leistungen">Leistungen</a></li>
-        <li><a href="#werdegang">Werdegang</a></li>
-        <li><a href="#kontakt">Kontakt</a></li>
+  <h1 class="sr">Dennis Gall — Fotografie, Design und AI aus Köln</h1>
+
+  <!-- story.js baut die vier Teile aus content.js hier hinein.
+       Kein Text im Markup: er stünde sonst an zwei Stellen. -->
+  <main id="story"></main>
+
+  <!-- Ohne JavaScript bleibt die Kurzfassung: wer, was, wie erreichbar. -->
+  <noscript>
+    <div class="ohne">
+      <p class="ohne__name">Dennis Gall</p>
+      <p>AI Application Engineer bei Mawave und Fotograf seit 2010, Köln.</p>
+      <ul>
+        <li><b>Fotografie:</b> Portraits, Hochzeiten, Business</li>
+        <li><b>Design:</b> Art Direction, Social Media Design, Digital Design</li>
+        <li><b>AI &amp; Technologie:</b> KI-Anwendungen, generative Bildwelten, 3D-Druck</li>
       </ul>
-    </nav>
-  </header>
-
-  <main id="top">
-
-    <!-- Hero: Cinematic Hybrid -->
-    <section class="hero">
-      <div class="hero__photo" aria-hidden="true"></div>
-      <div class="hero__scrim" aria-hidden="true"></div>
-      <div class="hero__glow" aria-hidden="true"></div>
-
-      <div class="hero__stage">
-        <p class="hero__eyebrow" data-entry="1">AI Application Engineer — Fotograf seit 2010 — <em>100% Liebe, 10% Einhornglitzer</em></p>
-
-        <h1 class="hero__title" data-entry="2">
-          <span class="word">Fotografie,</span>
-          <span class="word word--serif">Design</span>
-          <span class="word word--accent">&amp; AI.<span class="spark">✦</span></span>
-        </h1>
-
-        <div class="hero__bottom">
-          <p class="hero__claim" data-entry="3">
-            Portraits, Hochzeiten und Kampagnen — und Creatives für Marken wie TEDi, Huawei und E.ON. Analog im Blick, digital im Werkzeug.
-          </p>
-          <div class="hero__meta" data-entry="3">
-            <span>50.8622° N, 6.9877° O</span>
-            <span>Verfügbar für Projekte</span>
-          </div>
-          <a class="btn btn--accent" href="#arbeiten" data-entry="4">Arbeiten ansehen</a>
-        </div>
-      </div>
-
-      <div class="hero__strip" data-entry="4">
-        <div><b>01 — Fotografie</b>Portrait / Business / Hochzeit</div>
-        <div><b>02 — Design</b>Art Direction / Social / Motion</div>
-        <div><b>03 — AI</b>Generative Bildwelten / Workflows</div>
-      </div>
-    </section>
-
-    <!-- Marquee -->
-    <div class="marquee" aria-hidden="true">
-      <div class="marquee__track">
-        <span>Portrait <em>✦</em> Business <em>✦</em> Hochzeit <em>✦</em> Social Media <em>✦</em> Motion <em>✦</em> AI <em>✦</em> 3D-Druck <em>✦</em></span>
-        <span>Portrait <em>✦</em> Business <em>✦</em> Hochzeit <em>✦</em> Social Media <em>✦</em> Motion <em>✦</em> AI <em>✦</em> 3D-Druck <em>✦</em></span>
-      </div>
+      <p>
+        <a href="mailto:mail@dennisgall.de">mail@dennisgall.de</a><br>
+        <a href="tel:+4917661618676">+49 176 61 61 86 76</a><br>
+        <a href="https://www.instagram.com/monsieurfux">Instagram</a> · <a href="https://www.linkedin.com/in/dennis-gall/">LinkedIn</a>
+      </p>
+      <p>Diese Seite lebt von Bewegung. Die Fotos und Projekte erscheinen, sobald JavaScript an ist.</p>
+      <p><a href="impressum.html">Impressum</a> · <a href="datenschutz.html">Datenschutz</a></p>
     </div>
+  </noscript>
 
-    <!-- Portfolio -->
-    <section class="section" id="arbeiten">
-      <div class="section__head reveal">
-        <h2 class="section__title">Ausgewählte <em>Arbeiten</em></h2>
-        <span class="section__index">01 / Portfolio</span>
-      </div>
-
-      <div class="worklist reveal">
-        <article class="workrow">
-          <button class="workrow__head" aria-expanded="false" aria-controls="workpanel-1">
-            <span class="workrow__num">(01)</span>
-            <h3 class="workrow__title">Por<em>traits</em></h3>
-            <span class="workrow__count">9 Motive</span>
-            <span class="workrow__tag">Fotografie</span>
-            <span class="workrow__icon" aria-hidden="true">+</span>
-          </button>
-          <div class="workrow__panel" id="workpanel-1" role="region">
-            <div class="workrow__track">
-              <figure><img width="960" height="1440" src="assets/portraits/portrait-1.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="886" height="1329" src="assets/portraits/portrait-2.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="1440" height="961" src="assets/portraits/portrait-3.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="887" height="1332" src="assets/portraits/portrait-4.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="887" height="592" src="assets/portraits/portrait-5.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="2046" height="1364" src="assets/portraits/portrait-6.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="886" height="1329" src="assets/portraits/portrait-7.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="887" height="592" src="assets/portraits/portrait-8.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="887" height="1330" src="assets/portraits/portrait-9.avif" alt="Portraitfotografie von Dennis Gall" loading="lazy"></figure>
-            </div>
-          </div>
-        </article>
-
-        <article class="workrow">
-          <button class="workrow__head" aria-expanded="false" aria-controls="workpanel-2">
-            <span class="workrow__num">(02)</span>
-            <h3 class="workrow__title">Hoch<em>zeiten</em></h3>
-            <span class="workrow__count">8 Motive</span>
-            <span class="workrow__tag">Fotografie</span>
-            <span class="workrow__icon" aria-hidden="true">+</span>
-          </button>
-          <div class="workrow__panel" id="workpanel-2" role="region">
-            <div class="workrow__track">
-              <figure><img width="1790" height="1194" src="assets/hochzeiten/hochzeit-1.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="2046" height="1364" src="assets/hochzeiten/hochzeit-2.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="2046" height="1364" src="assets/hochzeiten/hochzeit-3.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="2046" height="1364" src="assets/hochzeiten/hochzeit-4.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="2000" height="1334" src="assets/hochzeiten/hochzeit-5.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="1334" height="2000" src="assets/hochzeiten/hochzeit-6.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="1335" height="2000" src="assets/hochzeiten/hochzeit-7.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="1334" height="2000" src="assets/hochzeiten/hochzeit-8.avif" alt="Hochzeitsfotografie von Dennis Gall" loading="lazy"></figure>
-            </div>
-          </div>
-        </article>
-
-        <article class="workrow">
-          <button class="workrow__head" aria-expanded="false" aria-controls="workpanel-3">
-            <span class="workrow__num">(03)</span>
-            <h3 class="workrow__title">Busi<em>ness</em></h3>
-            <span class="workrow__count">4 Motive</span>
-            <span class="workrow__tag">Fotografie</span>
-            <span class="workrow__icon" aria-hidden="true">+</span>
-          </button>
-          <div class="workrow__panel" id="workpanel-3" role="region">
-            <div class="workrow__track">
-              <figure><img width="1333" height="2000" src="assets/business/business-1.avif" alt="Businessfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="1333" height="2000" src="assets/business/business-2.avif" alt="Businessfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="1332" height="2000" src="assets/business/business-3.avif" alt="Businessfotografie von Dennis Gall" loading="lazy"></figure>
-              <figure><img width="2000" height="1333" src="assets/business/business-4.avif" alt="Businessfotografie von Dennis Gall" loading="lazy"></figure>
-            </div>
-          </div>
-        </article>
-
-        <article class="workrow">
-          <button class="workrow__head" aria-expanded="false" aria-controls="workpanel-4">
-            <span class="workrow__num">(04)</span>
-            <h3 class="workrow__title">Social <em>Media</em></h3>
-            <span class="workrow__count">Bald</span>
-            <span class="workrow__tag">Design</span>
-            <span class="workrow__icon" aria-hidden="true">+</span>
-          </button>
-          <div class="workrow__panel" id="workpanel-4" role="region">
-            <div class="workrow__empty">
-              <span class="workrow__empty-spark">✦</span>
-              Galerie in Arbeit — neue Motive folgen.
-            </div>
-          </div>
-        </article>
-
-        <article class="workrow">
-          <button class="workrow__head" aria-expanded="false" aria-controls="workpanel-5">
-            <span class="workrow__num">(05)</span>
-            <h3 class="workrow__title">Digital <em>Design</em></h3>
-            <span class="workrow__count">1 Motiv</span>
-            <span class="workrow__tag">Design</span>
-            <span class="workrow__icon" aria-hidden="true">+</span>
-          </button>
-          <div class="workrow__panel" id="workpanel-5" role="region">
-            <div class="workrow__track">
-              <figure>
-                <img width="1119" height="1399" src="assets/digitaldesign/digitaldesign.avif" alt="Digital-Design-Arbeit: Fotografie kombiniert mit KI-generierten Elementen" loading="lazy">
-                <figcaption><b>Foto trifft KI</b><span>Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.</span></figcaption>
-              </figure>
-            </div>
-          </div>
-        </article>
-
-        <article class="workrow workrow--projekte">
-          <button class="workrow__head" aria-expanded="false" aria-controls="workpanel-6">
-            <span class="workrow__num">(06)</span>
-            <h3 class="workrow__title">Freie <em>Arbeiten</em></h3>
-            <span class="workrow__count">3 Motive</span>
-            <span class="workrow__tag">Tools &amp; 3D</span>
-            <span class="workrow__icon" aria-hidden="true">+</span>
-          </button>
-          <div class="workrow__panel" id="workpanel-6" role="region">
-            <div class="workrow__track">
-              <figure>
-                <img width="2000" height="1125" src="assets/freie-arbeiten/clawd-meter-1.avif" alt="Clawd Meter: 3D-gedrucktes Pixel-Gehäuse mit Display, das ein Maskottchen zeigt" loading="lazy">
-                <figcaption><b>Clawd Meter</b><span>Ein Schreibtisch-Begleiter aus selbst modelliertem 3D-Druck-Gehäuse und eigenem Tool: Das Mini-Display zeigt die aktuelle Claude-Nutzung — und das Maskottchen Clawd verzieht je nach verbleibendem Kontingent das Gesicht.</span><a href="https://github.com/monsieurfux/clawd-meter" target="_blank" rel="noopener">Projekt auf GitHub ↗</a></figcaption>
-              </figure>
-              <figure>
-                <img width="2000" height="1332" src="assets/freie-arbeiten/clawd-meter-2.avif" alt="Clawd Meter: Weboberfläche auf dem Smartphone neben dem gedruckten Gehäuse" loading="lazy">
-                <figcaption><b>Konfiguration im Browser</b><span>Anzeigen, Maskottchen und Wetterdaten lassen sich direkt über eine kleine Weboberfläche auf dem Gerät einstellen.</span></figcaption>
-              </figure>
-              <figure>
-                <img width="1920" height="1080" src="assets/freie-arbeiten/psd-plugin.avif" alt="PSD Exporter &amp; Importer: Export- und Import-Oberfläche des Figma-Plugins" loading="lazy">
-                <figcaption><b>PSD Exporter &amp; Importer</b><span>Ein Figma-Plugin, das den Bruch zwischen Figma und Photoshop schließt: Es überträgt Layouts in beide Richtungen — samt Textstilen, Vektoren, Verläufen, Masken, Effekten und Ebenenstruktur.</span><a href="https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" target="_blank" rel="noopener">Plugin bei Figma ↗</a></figcaption>
-              </figure>
-            </div>
-          </div>
-        </article>
-      </div>
-    </section>
-
-    <!-- Über mich -->
-    <section class="section" id="ueber-mich">
-      <div class="section__head reveal">
-        <h2 class="section__title">Über <em>mich</em></h2>
-        <span class="section__index">02 / Profil</span>
-      </div>
-
-      <div class="about">
-        <div class="about__text reveal">
-          <p class="about__greeting">Hi, ich bin Dennis!</p>
-          <p class="about__lead">AI Application Engineer bei <em>Mawave</em> — und seit 2010 <em>Fotograf</em> mit Sitz in Köln.</p>
-          <p>Hinter der Kamera gilt meine Leidenschaft den Menschen: Portraits, Hochzeiten und Business-Fotografie, die echte Momente festhält statt gestellter Bilder.</p>
-          <p>Zehn Jahre Art Direction und Teamleitung, dann Creatives für Marken wie TEDi, Huawei und E.ON — heute baue ich nutzerzentrierte KI-Anwendungen an der Schnittstelle von Design und Software Engineering.</p>
-          <p>Was mich antreibt: verschiedene Kunstformen zu verschmelzen — analog und digital, Handwerk und KI — und daraus Dinge zu bauen, die es so noch nicht gab.</p>
-
-          <div class="about__facts">
-            <div><b>15+</b><span>Jahre Fotografie</span></div>
-            <div><b>10+</b><span>Jahre Design &amp; Leadership</span></div>
-            <div><b>∞</b><span>Einhornglitzer</span></div>
-          </div>
-        </div>
-
-        <figure class="about__polaroid reveal">
-          <span class="about__tape" aria-hidden="true"></span>
-          <img width="1333" height="2000" src="assets/portrait.avif" alt="Portrait von Dennis Gall">
-        </figure>
-      </div>
-    </section>
-
-    <!-- Leistungen -->
-    <section class="section" id="leistungen">
-      <div class="section__head reveal">
-        <h2 class="section__title">Leist<em>ungen</em></h2>
-        <span class="section__index">03 / Angebot</span>
-      </div>
-
-      <div class="services reveal">
-        <div class="service">
-          <span class="service__num">(01)</span>
-          <h3 class="service__title">Fotografie</h3>
-          <ul class="service__list">
-            <li>Portraitfotografie</li>
-            <li>Businessfotografie</li>
-            <li>Hochzeitsfotografie</li>
-            <li>Bildbearbeitung &amp; Retusche</li>
-          </ul>
-        </div>
-        <div class="service">
-          <span class="service__num">(02)</span>
-          <h3 class="service__title">Design</h3>
-          <ul class="service__list">
-            <li>Art Direction</li>
-            <li>Social Media Design</li>
-            <li>Digital Design</li>
-            <li>Kreative Konzeption</li>
-          </ul>
-        </div>
-        <div class="service">
-          <span class="service__num">(03)</span>
-          <h3 class="service__title">AI &amp; Technologie</h3>
-          <ul class="service__list">
-            <li>KI im Kreativprozess</li>
-            <li>Generative Bildwelten</li>
-            <li>AI-Workflows für Content-Produktion</li>
-            <li>3D-Druck &amp; Prototyping</li>
-          </ul>
-        </div>
-      </div>
-    </section>
-
-    <!-- Werdegang / CV -->
-    <section class="section" id="werdegang">
-      <div class="section__head reveal">
-        <h2 class="section__title">Werde<em>gang</em></h2>
-        <span class="section__index">04 / CV</span>
-      </div>
-
-      <div class="cv reveal">
-        <div class="cv__row">
-          <span class="cv__period">Seit 08/2026</span>
-          <div class="cv__role">AI Application Engineer<small>Mawave, München (Remote)</small></div>
-          <p class="cv__desc">Schnittstelle aus Design und Tech: Verbindung von Creative Design und Software Engineering für die Entwicklung nutzerzentrierter KI-Anwendungen.</p>
-        </div>
-
-        <div class="cv__row">
-          <span class="cv__period">05/2025 – 07/2026</span>
-          <div class="cv__role">Senior Creative Designer<small>Mawave, München (Remote)</small></div>
-          <p class="cv__desc">Kreative Leitung von Key Accounts, Entwicklung und Umsetzung kreativer Konzepte und Creatives mit und ohne KI, Mentoring von Designer:innen. Projekte u.a. für TEDi, Huawei und E.ON.</p>
-        </div>
-
-        <div class="cv__row">
-          <span class="cv__period">Seit 04/2010</span>
-          <div class="cv__role">Fotograf<small>Dennis Gall Photography, Köln — selbstständig</small></div>
-          <p class="cv__desc">Portraits, Business- und Hochzeitsfotografie. Über 15 Jahre hinter der Kamera, durchgehend parallel zur Arbeit im Design.</p>
-        </div>
-
-        <div class="cv__row">
-          <span class="cv__period">03/2024 – 05/2025</span>
-          <div class="cv__role">Head of Content &amp; Creation<small>Nerds, Köln</small></div>
-          <p class="cv__desc">Teamleitung Creative und Paid Social: fachliche und disziplinarische Führung, Strategiesessions und Kundenworkshops, kreative Leitung mit Fokus auf Konzeptentwicklung, Storyboarding und Art Direction für B2B- und B2C-Kampagnen.</p>
-        </div>
-
-        <div class="cv__row">
-          <span class="cv__period">07/2016 – 03/2024</span>
-          <div class="cv__role">Artdirektor &amp; Team Manager<small>antwerpes ag, Köln</small></div>
-          <p class="cv__desc">Vom Junior Art Director zum Team Manager: Führung der Teams Video Content Creation und Social Media Design, von Konzept und Storyboard bis zur plattformübergreifenden Umsetzung in Animation, Film und Social.</p>
-        </div>
-
-        <div class="cv__row">
-          <span class="cv__period">01/2016 – 06/2016</span>
-          <div class="cv__role">Screendesigner<small>Dr. Babor GmbH &amp; Co. KG, Aachen</small></div>
-          <p class="cv__desc">Digital Design für die Kosmetikmarke Babor.</p>
-        </div>
-
-        <div class="cv__row">
-          <span class="cv__period">08/2010 – 12/2015</span>
-          <div class="cv__role">Designer &amp; Ausbildung<small>antwerpes ag, Köln · Berufskolleg Kartäuserwall</small></div>
-          <p class="cv__desc">Ausbildung zum Screendesigner bei der antwerpes ag, anschließend Designer und Junior Art Director im selben Haus.</p>
-        </div>
-      </div>
-    </section>
-
-    <!-- Kontakt -->
-    <section class="section" id="kontakt">
-      <div class="section__head reveal">
-        <span class="section__index">05 / Kontakt</span>
-      </div>
-
-      <div class="contact reveal">
-        <h2 class="contact__title">Lass uns etwas<br><em>Großes</em> schaffen.</h2>
-        <a class="contact__mail" href="mailto:mail@dennisgall.de">mail@dennisgall.de</a>
-
-        <div class="contact__grid">
-          <div>
-            <span class="contact__label">Anschrift</span>
-            <p>Dennis Gall<br>Am Godorfer Kirchweg 20<br>50997 Köln, Deutschland</p>
-          </div>
-          <div>
-            <span class="contact__label">Telefon</span>
-            <p><a href="tel:+4917661618676">+49 176 61 61 86 76</a><br><small style="color: var(--ink-faint);">Auftragsanfragen bitte per E-Mail</small></p>
-          </div>
-          <div>
-            <span class="contact__label">Social</span>
-            <p><a href="https://www.instagram.com/monsieurfux" target="_blank" rel="noopener">Instagram — @monsieurfux</a></p>
-          </div>
-        </div>
-      </div>
-    </section>
-
-  </main>
-
-  <footer class="footer">
-    <span>© 2026 Dennis Gall</span>
-    <div class="footer__links">
-      <a href="/play/">Zum Spielen ✦</a>
-      <a href="impressum.html">Impressum</a>
-      <a href="datenschutz.html">Datenschutz</a>
-    </div>
-  </footer>
-
-  <script src="script.js"></script>
+  <script src="story/content.js"></script>
+  <script src="story/buehne.js"></script>
+  <script src="story/kamera.js"></script>
+  <script src="story/ausweis.js"></script>
+  <script src="story/finale.js"></script>
+  <script src="story/story.js"></script>
 </body>
 </html>

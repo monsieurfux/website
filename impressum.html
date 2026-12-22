@@ -5,34 +5,24 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Impressum — Dennis Gall</title>
   <meta name="robots" content="noindex">
+  <link rel="canonical" href="https://dennisgall.de/impressum.html">
   <link rel="icon" href="favicon.ico" sizes="32x32">
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
-  <meta name="theme-color" content="#0a0a0c">
+  <meta name="theme-color" content="#fcebed">
   <!-- Schriften liegen auf dieser Domain, nicht bei Google. -->
   <link rel="preload" href="assets/fonts/space-grotesk-normal-400-latin.woff2" as="font" type="font/woff2" crossorigin>
   <link rel="stylesheet" href="assets/fonts/fonts.css">
-  <link rel="canonical" href="https://dennisgall.de/impressum.html">
-  <link rel="stylesheet" href="style.css">
+  <link rel="stylesheet" href="seiten.css">
 </head>
 <body>
 
-  <header class="nav">
-    <a class="nav__logo" href="index.html">Dennis Gall <span class="dot">✦</span> Köln</a>
-    <button class="nav__burger" aria-label="Menü öffnen" aria-expanded="false" aria-controls="primary-nav">
-      <span class="nav__burger-line"></span>
-      <span class="nav__burger-line"></span>
-    </button>
-    <nav class="nav__menu" id="primary-nav">
-      <ul class="nav__links">
-        <li><a href="index.html#arbeiten">Arbeiten</a></li>
-        <li><a href="index.html#ueber-mich">Über mich</a></li>
-        <li><a href="index.html#kontakt">Kontakt</a></li>
-      </ul>
-    </nav>
+  <header class="kopf">
+    <a class="zurueck" href="/"><span><img src="assets/play/gesicht-klein.webp" alt="" width="128" height="128"></span>‹ Zurück</a>
+    <a class="andere" href="datenschutz.html">Datenschutz</a>
   </header>
 
-  <main class="legal">
+  <main class="text">
     <h1>Impressum</h1>
 
     <h2>Angaben gemäß § 5 TMG</h2>
@@ -68,14 +58,15 @@
     <p>Der Nutzung von im Rahmen der Impressumspflicht veröffentlichten Kontaktdaten durch Dritte zur Übersendung von nicht ausdrücklich angeforderter Werbung und Informationsmaterialien wird hiermit ausdrücklich widersprochen. Die Betreiber der Seiten behalten sich ausdrücklich rechtliche Schritte im Falle der unverlangten Zusendung von Werbeinformationen, etwa durch Spam-Mails, vor.</p>
   </main>
 
-  <footer class="footer">
-    <span>© 2026 Dennis Gall</span>
-    <div class="footer__links">
-      <a href="impressum.html">Impressum</a>
-      <a href="datenschutz.html">Datenschutz</a>
-    </div>
-  </footer>
+  <footer class="fuss">© 2026 Dennis Gall</footer>
 
-  <script src="script.js"></script>
+  <script>
+    /* Wer von der Startseite kommt, landet wieder an derselben Stelle. */
+    document.querySelector(".zurueck").addEventListener("click", (e) => {
+      if (document.referrer.split(/[?#]/)[0] !== location.origin + "/" || history.length < 2) return;
+      e.preventDefault();
+      history.back();
+    });
+  </script>
 </body>
 </html>
