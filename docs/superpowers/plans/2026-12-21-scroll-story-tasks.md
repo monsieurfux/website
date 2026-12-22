@@ -862,3 +862,17 @@ ein MacBook auf der Werkbank, im Display Figma schematisch, davor das Plugin ver
 
 **Werkbank:** Breite Geräte rücken hinten nach innen (`--x`), sonst ragen sie auf dem Telefon
 aus dem Bild. Die Namen stehen dort zweizeilig.
+
+---
+
+## Durchgang 21 — Sprungmarken und Lücke unter dem Plugin
+
+**Sprungmarken** (`/#kontakt`, alte Links) landeten bis zu 220 px daneben. Der Browser fuhr
+sanft zur Marke, während `story.js` nach dem Laden der Schriften sprang, und schob die Seite
+weiter. Sanftes Scrollen gibt es jetzt erst nach dem Sprung (`html.sanft`).
+
+**Fotos an der Werkbank** hatten keine feste Höhe. Beim Laden verschob sich alles darunter,
+in Safari um 69 px. Jetzt steht die Höhe aus `mass` fest (`--hoch`).
+
+**Lücke auf dem Telefon:** Texte und Regler der drei Geräte liegen übereinander, der längste
+gab die Höhe vor. Unter 52rem zählt nur noch das Gerät, das vorn steht.
