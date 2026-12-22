@@ -220,25 +220,26 @@ function figur(f, { beiBild, beiDruck, beiBlitz }) {
   const ausloeser = druck(box, f.druck, dreher, { beiDruck, beiBlitz });
   return {
     box,
-    halt(fertig) { ausloeser.ab(); dreher.zurMitte(fertig); },
+    halt(fertig) { ausloeser.ab(); dreher.zurMitte(fertig, FB.gerade); },
     frei: dreher.frei,
   };
 }
 
 /* Die Drehung selbst. Alles, was Zustand hat, bleibt in dieser Funktion. */
 function dreh(box, canvas, balken, beiBild) {
-  const NEUTRAL = FB.neutral;
+  const NEUTRAL = FB.neutral, GERADE = FB.gerade;
   const LETZTE = FB.count - 1;
   const ctx = canvas.getContext("2d");
 
   const bilder = new Array(FB.count).fill(null);
-  let bereit = false, sichtbar = false, geladen = false;
+  const lager = new Map();
+  let bereit = false, sichtbar = false, geladen = false, alleDa = false;
   let gezeigt = NEUTRAL, weich = NEUTRAL, ziel = NEUTRAL;
   let raf = 0, tween = null, idleTimer = 0, ruheTimer = 0, idleAn = false;
   let letzterTick = 0, guthaben = 0;
   /* Waehrend des Drucks und in der Kamera folgt sie nicht dem Zeiger. `beiMitte` meldet
      dem Druck, dass die gerade Haltung gezeichnet ist. */
-  let gesperrt = false, beiMitte = null;
+  let gesperrt = false, beiMitte = null, mitte = NEUTRAL;
   /* Nach einem Zieh-Gesten-Ende feuert der Browser trotzdem ein click.
      Das meldet `druck()` ab, damit Ziehen nicht ausloest. */
   let zogGerade = false;
@@ -267,7 +268,7 @@ function dreh(box, canvas, balken, beiBild) {
        und im Test ablesbar, welches Frame liegt, ohne ins Canvas zu greifen. */
     canvas.dataset.frame = i;
     beiBild(i);
-    if (beiMitte && i === NEUTRAL) {
+    if (beiMitte && i === mitte) {
       const fertig = beiMitte;
       beiMitte = null;
       fertig();
@@ -342,7 +343,7 @@ function dreh(box, canvas, balken, beiBild) {
   /* ----- Leerlauf: ab und zu ein Blick zur Seite ----- */
 
   function idleStart() {
-    if (idleAn || gesperrt || !sichtbar || mqRuhe.matches) return;
+    if (idleAn || gesperrt || !alleDa || !sichtbar || mqRuhe.matches) return;
     idleAn = true;
     idleTimer = setTimeout(idleBlick, zufall(IDLE_PAUSE) / 2);
   }
@@ -379,30 +380,47 @@ function dreh(box, canvas, balken, beiBild) {
      Telefon lädt so kein Megabyte für eine Drehung, die niemand auslösen
      kann; den Druck in Durchgang 4 bekommt Touch separat. */
 
+  /* Jedes Bild nur einmal, egal wer es zuerst braucht. */
+  function hole(i) {
+    if (!lager.has(i)) {
+      const im = new Image();
+      im.decoding = "async";
+      im.src = frameUrl(i);
+      /* decode() statt onload: erst danach ist das Bild wirklich
+         zeichenbereit, sonst stockt der erste Durchlauf. */
+      lager.set(i, im.decode().then(() => { bilder[i] = im; }, () => { lager.delete(i); }));
+    }
+    return lager.get(i);
+  }
+
+  function anfangen() {
+    if (bereit || !bilder[NEUTRAL]) return;   // nichts da: Standbild bleibt
+    bereit = true;
+    groesse();
+    male(NEUTRAL);
+    box.classList.add("dreht");
+  }
+
+  /* Vorab nur das kurze Stück von der Starthaltung zur geraden, damit der
+     Kopf beim Losscrollen dreht und nicht springt. */
+  if (!mqRuhe.matches) {
+    wennLuft(() => Promise.all(Array.from({ length: GERADE - NEUTRAL + 1 }, (_, i) => hole(NEUTRAL + i))).then(anfangen));
+  }
+
   async function laden() {
     if (geladen || mqRuhe.matches) return;
     geladen = true;
     let fertig = 0;
     balken.hidden = false;
     balken.style.setProperty("--f", "0");
-    await Promise.all(Array.from({ length: FB.count }, (_, i) => {
-      const im = new Image();
-      im.decoding = "async";
-      im.src = frameUrl(i);
-      /* decode() statt onload: erst danach ist das Bild wirklich
-         zeichenbereit, sonst stockt der erste Durchlauf. */
-      return im.decode().then(() => { bilder[i] = im; }, () => {})
-        .then(() => {
-          fertig++;
-          balken.style.setProperty("--f", (fertig / FB.count).toFixed(3));
-        });
-    }));
+    await Promise.all(Array.from({ length: FB.count }, (_, i) => hole(i).then(() => {
+      fertig++;
+      balken.style.setProperty("--f", (fertig / FB.count).toFixed(3));
+    })));
     balken.hidden = true;
-    if (!bilder[NEUTRAL]) { geladen = false; return; }   // nichts da: Standbild bleibt
-    bereit = true;
-    groesse();
-    male(NEUTRAL);
-    box.classList.add("dreht");
+    anfangen();
+    if (!bereit) { geladen = false; return; }
+    alleDa = true;
     addEventListener("pointermove", amZeiger, { passive: true });
     if (!mqFein.matches) return;   // auf Touch keine Leerlauf-Blicke
     ruheTimer = setTimeout(idleStart, IDLE_AFTER);
@@ -410,8 +428,8 @@ function dreh(box, canvas, balken, beiBild) {
 
   /* ----- Finger statt Zeiger -----
      Auf dem Telefon gibt es kein Darueberfahren, also zieht man die
-     Figur. Geladen wird erst bei der ersten Beruehrung: wer nur
-     vorbeiscrollt, zahlt das Megabyte nicht. Unter 10 px Weg bleibt es
+     Figur. Geladen wird erst, wenn sie wirklich gezogen wird: beim
+     Losscrollen liegt der Finger auch auf ihr. Unter 10 px Weg bleibt es
      ein Tipp und der Druck aus Durchgang 4 laeuft. */
   let finger = null;
 
@@ -421,6 +439,7 @@ function dreh(box, canvas, balken, beiBild) {
       if (Math.abs(e.clientX - finger.x) <= 10) return;
       finger.zieht = true;
       idleStop();
+      laden();
     }
     e.preventDefault();
     const r = box.getBoundingClientRect();
@@ -435,7 +454,6 @@ function dreh(box, canvas, balken, beiBild) {
   box.addEventListener("pointerdown", (e) => {
     if (e.pointerType !== "touch" || mqRuhe.matches) return;
     finger = { x: e.clientX, zieht: false };
-    laden();
   });
   box.addEventListener("pointermove", amFinger, { passive: false });
   for (const ev of ["pointerup", "pointercancel"]) {
@@ -450,8 +468,8 @@ function dreh(box, canvas, balken, beiBild) {
   new IntersectionObserver((eintraege) => {
     sichtbar = eintraege[0].isIntersecting;
     if (sichtbar) {
-      /* Nicht hier laden. Touch wartet auf die erste Beruehrung (siehe
-         `pointerdown`), der Zeiger auf die erste Mausbewegung (siehe
+      /* Nicht hier laden. Touch wartet, bis jemand zieht (siehe
+         `amFinger`), der Zeiger auf die erste Mausbewegung (siehe
          `vielleichtLaden`). Beim Sichtbarwerden zu laden hiess: ein
          Megabyte im kritischen Pfad des ersten Schirms, gemessen
          1145 statt 113 KB — fuer eine Drehung, die ohne Bewegung
@@ -495,19 +513,20 @@ function dreh(box, canvas, balken, beiBild) {
 
   /* Der Griff, mit dem der Druck die Drehung anhaelt und wieder loslaesst. */
   return {
-    zurMitte(fertig) {
+    zurMitte(fertig, haltung = NEUTRAL) {
       gesperrt = true;
+      mitte = haltung;
       idleStop();
       clearTimeout(ruheTimer);
       /* Ohne geladene Frames (Touch, reduzierte Bewegung) gibt es
          nichts zu drehen — dann sofort weiter. */
-      if (!bereit || gezeigt === NEUTRAL) { fertig(); return; }
+      if (!bereit || gezeigt === mitte) { fertig(); return; }
       let offen = true;
       const einmal = () => { if (offen) { offen = false; fertig(); } };
       beiMitte = einmal;
       /* Sicherung: haengt die Feder, laeuft es trotzdem an. */
       setTimeout(einmal, 1000);
-      ziel = NEUTRAL;
+      ziel = mitte;
       plane();
     },
     /* Hat die letzte Geste gezogen statt getippt? Einmal abfragbar. */
@@ -519,6 +538,8 @@ function dreh(box, canvas, balken, beiBild) {
     frei() {
       gesperrt = false;
       beiMitte = null;
+      ziel = NEUTRAL;
+      plane();
       clearTimeout(ruheTimer);
       ruheTimer = setTimeout(idleStart, IDLE_AFTER);
     },

@@ -382,15 +382,21 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 
 .part--kamera {
   min-height: 0;
-  height: 430svh;
+  height: 350svh;
   padding: 0;
   display: block;
 }
 
+/* So hoch wie der Schirm ohne Browserleiste: sonst endet die Figur zu früh,
+   sobald das Telefon die Leiste ausblendet. `--klein` ist die Höhe mit
+   Leiste, `--leiste` das Stück, das sie gerade verdeckt. */
+@property --klein { syntax: "<length>"; inherits: false; initial-value: 0px; }
 .kambuehne {
+  --klein: 100svh;
+  --leiste: calc(100lvh - 100dvh);
   position: sticky;
   top: 0;
-  height: 100svh;
+  height: 100lvh;
   overflow: hidden;
 }
 
@@ -426,7 +432,7 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
   .kambuehne__kopf {
     --rand: max(var(--gut), calc(50vw - 46rem));
     inset: 0 var(--rand);
-    padding: 0 0 max(6.5svh, 3.4rem);
+    padding: 0 0 calc(max(6.5svh, 3.4rem) + 100lvh - 100svh);
     display: flex;
     justify-content: space-between;
     align-items: flex-end;
@@ -576,7 +582,7 @@ body[data-ground="dark"] .kam.ganz::after { opacity: 0; }
   z-index: 3;
   left: var(--gut);
   right: var(--gut);
-  bottom: 1.3rem;
+  bottom: calc(1.3rem + var(--leiste));
   margin: 0;
   text-align: center;
   text-wrap: balance;
@@ -586,7 +592,7 @@ body[data-ground="dark"] .kam.ganz::after { opacity: 0; }
 }
 /* In dieser Breite stünde er in der festen Rechtsleiste. */
 @media (min-width: 640px) and (max-width: 1080px) {
-  .kam__hinweis { bottom: 3.1rem; }
+  .kam__hinweis { bottom: calc(3.1rem + var(--leiste)); }
 }
 body[data-ground] .kam__hinweis { color: var(--ink); }
 .kam.steht .kam__hinweis { opacity: 1; }
@@ -771,7 +777,8 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
   position: absolute;
   z-index: 6;
   inset: auto 0 0;
-  height: 4.4rem;
+  height: calc(4.4rem + var(--leiste));
+  padding-bottom: var(--leiste);
   display: none;
   justify-content: space-between;
   align-items: center;
@@ -796,7 +803,7 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 /* Ruhig: keine Fahrt, sondern ein Schnitt von der Figur zur Kamera.
    Dafür braucht es weniger Strecke. Bedienbar bleibt alles. */
 @media (prefers-reduced-motion: reduce) {
-  .part--kamera { height: 280svh; }
+  .part--kamera { height: 200svh; }
   .kam::after, .kam__hinweis, .kam__schirm, .kam__schau, .kam__schau.weg, .kam__schau img, .figur.weg,
   .lage, .lage.an, .film, .taste, .menue__zeile,
   .menue__vorschau img, .raster__feld button::after { transition: none; }
