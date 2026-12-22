@@ -683,3 +683,28 @@ Kleine Fotos aus `bogen/`, das große Galeriebild lädt erst beim Öffnen.
 Telefon quer. Drei Läufe durch den Teil: Median 8,3 ms, max 10,4 ms. Beim Laden
 der Seite 0 Kamera-Dateien. Ruhige Fassung im Prüfstand. **Nicht geprüft:** ein
 echtes Telefon.
+
+## Durchgang 13 — Eine Figur, eine Kamera ✅
+
+Dennis, 22.12.2026: „Mich stört, dass ich mit der Kamera jetzt doppelt drin bin.“
+Start und Fotografie sind jetzt ein Teil, aus fünf Teilen werden vier:
+01 Fotografie · 02 Gebaut · 03 Über mich · 04 Sag hallo.
+
+- [x] Von fern laufen Fotos im Display, ein Klick auf die Kamera oder Scrollen fährt heran
+- [x] Ein Druck auf die Figur fotografiert, danach zeigt das Display das nächste Foto
+- [x] „Hi, ich bin Dennis …“ steht neben der Figur statt im zweiten Zoom
+- [x] „Über mich“ steht hinter „Gebaut“, in großer Schrift
+- [x] Der zweite Zoom ins Rückdisplay und die Linie sind ausgebaut
+
+**Zwei Figuren, die wie eine aussehen** (`doppel()` in `kamera.js`): die lebendige
+hat einen festen hellen Grund, die scharfe ist freigestellt. Gewechselt wird, bevor
+der Raum dunkel wird, und zurück erst, wenn der Grund wieder hell ist.
+
+**Bilder:** Display in den 45 Drehbildern und im Video von Rosa auf Schwarz
+gefärbt. Beim Drehen wandert das Display um bis zu 10 px mit, die Tabelle dazu ist
+`flipbook.versatz`. Das Video trägt jetzt Farbangaben (bt709, sRGB): vorher riet der
+Browser und der Kasten schimmerte.
+
+**Geprüft:** 785 Bilder wildes Scrollen ohne hellen Kasten auf Dunkel; zwei Läufe
+durch die ganze Seite, 1680 Bilder, max 10,4 ms; 360 bis 2560 px, Telefon quer,
+Tastatur, ruhige Fassung. **Nicht geprüft:** ein echtes Telefon.

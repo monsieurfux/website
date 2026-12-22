@@ -1,6 +1,6 @@
 /* ═══════════════════════════════════════════════════════════════
    story.css — Durchgang 0: Tokens und Gerüst.
-   Noch keine Übergänge, keine Effekte. Nur: die fünf Teile stehen
+   Noch keine Übergänge, keine Effekte. Nur: die vier Teile stehen
    untereinander, der Hell-Dunkel-Hell-Bogen ist sichtbar angelegt.
    ═══════════════════════════════════════════════════════════════ */
 
@@ -18,7 +18,7 @@
        --accent-paper  3,00:1 — reicht fuer grosse Schrift, optisch
                        kaum vom Marken-Pink zu unterscheiden
        --accent-ink    4,8:1 — fuer kleine Schrift, mit etwas Reserve,
-                       weil Teil 04 dort noch sein Licht wirft */
+                       weil die Werkbank dort noch ihr Licht wirft */
   --accent-paper: #ff3388;
   --accent-ink: #d00057;
 
@@ -177,7 +177,7 @@ body[data-ground="dark"] .stub {
 }
 .stub b { display: block; margin-bottom: 0.3rem; color: var(--accent); }
 
-/* ---------- Mail und Links in Teil 05 ---------- */
+/* ---------- Mail und Links in Teil 04 ---------- */
 
 .hallo__mail {
   display: inline-block;
@@ -210,25 +210,30 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 .foot a:hover { color: var(--accent); }
 .foot__links { display: flex; gap: 1.4rem; }
 
+/* Der Untergrund ist der Ton der Seite: auf freier Fläche unsichtbar,
+   über der Figur hält er die Schrift lesbar. */
 .legal {
   position: fixed;
-  right: var(--gut);
-  bottom: 0.9rem;
+  right: calc(var(--gut) - 0.6rem);
+  bottom: 0.55rem;
   z-index: 60;
   display: flex;
   gap: 1rem;
-  mix-blend-mode: difference;
-  color: #fff;
+  padding: 0.35rem 0.6rem;
+  border-radius: 4px;
+  background: var(--paper);
+  color: var(--paper-ink-muted);
 }
-.legal a { text-decoration: none; opacity: 0.55; }
-.legal a:hover { opacity: 1; }
-@media (max-width: 640px) { .legal { display: none; } } /* mobil nur im Footer */
+body[data-ground="dark"] .legal { background: var(--bg); color: var(--ink-muted); }
+.legal a { text-decoration: none; }
+.legal a:hover { color: var(--accent); }
+@media (max-width: 640px), (max-height: 500px) { .legal { display: none; } } /* Telefon nur im Footer */
 
 /* Die feste Leiste hilft nur unterwegs. Sobald der Footer im Bild ist,
    stehen Impressum und Datenschutz dort — beides zugleich, und noch
    dazu in derselben Ecke, sah nach Fehler aus (bei 1280 px standen sie
    untereinander). story.js schaltet die Klasse. */
-.legal { transition: opacity 300ms var(--ease-out); }
+.legal { transition: opacity 300ms var(--ease-out), background-color 900ms var(--ease-out), color 900ms var(--ease-out); }
 .legal.legal--weg { opacity: 0; pointer-events: none; }
 @media (prefers-reduced-motion: reduce) { .legal { transition: none; } }
 
@@ -247,14 +252,16 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
    Teils (Guide Kap. 05), und die Tastatur muss da hin kommen. Alles,
    was der Browser an Knopf-Aussehen mitbringt, ist abgeräumt. */
 .figur {
-  position: relative;
+  /* Liegt deckungsgleich über der scharfen Figur, siehe `doppel` in
+     kamera.js. Ihr heller Grund ist der Ton der Seite, bis auf eine
+     Farbstufe aus der Kompression: die laufen die Ränder weich aus. */
+  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%);
+  mask-composite: intersect;
+  position: absolute;
+  inset: 0;
   display: block;
-  width: min(46vh, 70vw, 420px);
-  margin-inline: auto;
-  /* Die Leinwand ist 900x1201; der Torso läuft unten bündig aus dem
-     Rahmen, deshalb sitzt die Figur ohne Abstand auf ihrer Grundlinie.
-     900px deckt die größte Darstellung (420px) auf 2x-Schirmen ab. */
-  aspect-ratio: 900 / 1201;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   background: none;
@@ -269,16 +276,25 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 .figur:disabled { cursor: default; }
 
 .figur:focus-visible {
-  outline: 2px solid var(--accent);
-  outline-offset: 6px;
-  border-radius: 4px;
+  /* In Pixeln der Figur, auf dem Schirm rund ein Drittel davon. */
+  mask: none; /* sonst schneidet sie den Rahmen ab */
+  outline: 7px solid var(--accent);
+  outline-offset: -14px;
+  border-radius: 14px;
 }
+
+.figur.weg {
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 180ms linear, visibility 0s 180ms;
+}
+/* Auf Dunkel wäre ihr Grund ein heller Kasten: dann ohne Blende. */
+body[data-ground="dark"] .figur { opacity: 0; visibility: hidden; transition: none; }
 
 .figur__bild {
   display: block;
   width: 100%;
-  height: auto;
-  /* Freigestellt: kein Hintergrund, kein Kasten (Guide Kap. 04). */
+  height: 100%;
   user-select: none;
   -webkit-user-drag: none;
 }
@@ -321,112 +337,12 @@ body[data-ground="dark"] .foot { border-top-color: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) {
   .figur__dreh,
   .figur__druck { display: none; }
-  /* Nur den Hinweis ausblenden, der ins Leere läuft: in Teil 01 gibt es
-     dann weder Drehung noch Druck. Teil 03 und 04 bleiben bedienbar, und
-     ohne den Hinweis erfährt das niemand. */
+  /* Nur den Hinweis ausblenden, der ins Leere läuft: es gibt dann weder
+     Drehung noch Druck. Kamera und Werkbank bleiben bedienbar. */
   #start .part__hint { display: none; }
 }
 
-/* ---------- Die Bühne: hineinzoomen ins Rückdisplay (Guide Kap. 07) ----------
-
-   Aufbau: eine 200svh hohe Sektion mit einer 100svh hohen klebenden
-   Bühne. Über die erste Hälfte läuft der Zoom, danach löst sich die
-   Bühne und scrollt mit Teil 02 weiter nach oben.
-
-   Nur EINE Transformation, auf `.zoomer`. Weil `.fenster` ein Kind
-   davon ist, wächst das Display genau so schnell wie die Kamera
-   drumherum — es gibt nichts, was auseinanderlaufen könnte. `.innen`
-   ist in voller Schirmgröße gesetzt und um 1/Send heruntergerechnet;
-   am Ende der Transformation steht es wieder bei 1:1. Deshalb bricht
-   der Text beim Zoomen nicht um und bleibt scharf. */
-
-.part--buehne {
-  min-height: 200svh;
-  padding: 0;
-  display: block;
-}
-
-.buehne {
-  position: sticky;
-  top: 0;
-  height: 100svh;
-  overflow: hidden;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  gap: 1.4rem;
-  padding: clamp(2rem, 6vh, 5rem) var(--gut);
-}
-
-/* Alles außer der Figur tritt ab, sobald der Zoom anfängt. */
-.buehne__text {
-  display: flex;
-  flex-direction: column;
-  gap: 1.4rem;
-  opacity: calc(1 - var(--p, 0) / 0.22);
-}
-
-.zoomer {
-  position: relative;
-  width: min(46vh, 70vw, 420px);
-  aspect-ratio: 900 / 1201;
-  margin-inline: auto;
-  flex: none;
-  /* Der Drehpunkt ist die Mitte des Displays: beim Skalieren bleibt sie
-     stehen, die Verschiebung bringt sie dann auf die Schirmmitte. */
-  transform-origin: var(--ox) var(--oy);
-  /* KEIN will-change: transform. Gemessen: damit friert Chrome die
-     Rasterung auf dem Massstab beim Befoerdern der Ebene ein, und der
-     Vorspann im Display — der 14x mitwaechst — kommt am Ende unscharf
-     an. Lesbarkeit am Ziel ist der ganze Zweck des Zooms. */
-}
-
-.zoomer > .figur { position: absolute; inset: 0; width: 100%; }
-
-.fenster {
-  position: absolute;
-  overflow: hidden;
-  /* Das Display ist breit (1,47:1), der Schirm hochkant. Was `.innen`
-     nicht abdeckt, ist Papier — wie ein Hochformat auf einem Querformat-
-     Display. */
-  background: var(--paper);
-}
-
-/* NICHT per Grid zentrieren: ein Item, das groesser als seine Zelle ist,
-   wird von Chrome an den Zellanfang geklemmt statt zentriert (gemessen:
-   `.innen` landete 3210 px rechts ausserhalb). Absolut plus translate
-   haelt die Mitte verlaesslich. */
-.innen {
-  position: absolute;
-  left: 50%;
-  top: 50%;
-  width: 100svw;
-  height: 100svh;
-  display: flex;
-  flex-direction: column;
-  justify-content: center;
-  padding: var(--gut);
-  transform: translate(-50%, -50%) scale(var(--k, 0.07));
-}
-
-.innen .part__text {
-  font-size: clamp(1.75rem, 6.5vw, 4rem);
-  line-height: 1.15;
-  letter-spacing: -0.02em;
-  max-width: 16ch;
-}
-
-/* Bei reduzierter Bewegung gibt es keinen Zoom: die Buehne ist eine
-   gewoehnliche Sektion, und der Vorspann wandert per JS nach Teil 02. */
-@media (prefers-reduced-motion: reduce) {
-  .part--buehne { min-height: 100svh; }
-  .buehne { position: static; height: auto; min-height: 100svh; overflow: visible; }
-  .buehne__text { opacity: 1; }
-  .zoomer { transform: none; }
-  .fenster { display: none; }
-}
-
-/* ---------- Teil 02: der Absatz füllt sich Wort für Wort ---------- */
+/* ---------- Absätze, die sich Wort für Wort füllen ---------- */
 
 .w {
   /* Ungefuellt war 1,93:1 — Text, den man noch nicht lesen kann, ist
@@ -462,19 +378,30 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 
 .obj.an { opacity: 1; transform: none; }
 
+/* Über mich trägt sich allein durch die Schrift, also darf sie groß sein. */
+#ueber { gap: clamp(1.8rem, 4.5vh, 3rem); }
+#ueber .part__text {
+  max-width: 41ch;
+  font-size: clamp(1.25rem, 2.7vw, 2.3rem);
+  line-height: 1.3;
+  letter-spacing: -0.02em;
+  text-wrap: pretty;
+}
+#ueber .obj { height: 1.4em; vertical-align: -0.36em; }
+
 @media (prefers-reduced-motion: reduce) {
   .w { color: var(--paper-ink); transition: none; }
   .obj { opacity: 1; transform: none; transition: none; }
 }
 
-/* ---------- Teil 03: das Portfolio im Kameradisplay ----------
+/* ---------- Teil 01: die Figur und das Portfolio in ihrer Kamera ----------
 
-   Aufbau wie in Teil 01: eine hohe Sektion, darin eine klebende Bühne,
-   darauf EIN transformierter Knoten (`.kam__figur`). Alles in ihm misst
-   in Pixeln der Figur, siehe content.js. Die Fahrt rechnet kamera.js.
+   Eine hohe Sektion, darin eine klebende Bühne, darauf EIN transformierter
+   Knoten (`.kam__figur`). Alles in ihm misst in Pixeln der Figur, siehe
+   content.js. Die Fahrt rechnet kamera.js.
 
    Der dunkle Raum gehört zum Display: es leuchtet, der Rest tritt
-   zurück. Die Farben hier sind deshalb fest und hängen nicht am Grund. */
+   zurück. Die Farben darin sind deshalb fest und hängen nicht am Grund. */
 
 .part--kamera {
   min-height: 0;
@@ -490,30 +417,44 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
   overflow: hidden;
 }
 
-.kambuehne > .linie {
-  position: absolute;
-  left: var(--gut);
-  right: var(--gut);
-  top: clamp(4rem, 11vh, 7rem);
-  margin: 0;
-  opacity: calc(0.4 * var(--fern, 1));
-}
-
+/* Der Text zur Figur. `--text` läuft beim Losscrollen von 1 auf 0. */
 .kambuehne__kopf {
   position: absolute;
   z-index: 3;
-  left: var(--gut);
-  top: clamp(1.4rem, 5vh, 3.4rem);
+  inset: 0 0 auto;
+  padding: clamp(1.1rem, 4.5vh, 3.4rem) var(--gut) 0;
   display: grid;
-  gap: clamp(1.6rem, 5vh, 3rem);
+  gap: clamp(0.6rem, 1.6vh, 1rem);
   pointer-events: none;
-  opacity: var(--fern, 1);
+  opacity: var(--text, 1);
+}
+.kambuehne__kopf .part__hint { margin-top: 0; text-wrap: balance; }
+.kambuehne__kopf .part__text { max-width: 44ch; font-size: clamp(0.95rem, 1.3vw, 1.1rem); }
+.kambuehne__kopf .gruss {
+  max-width: none;
+  font-weight: 500;
+  font-size: clamp(1.45rem, 6.2vw, 2.4rem);
+  line-height: 1.14;
+  letter-spacing: -0.03em;
+  text-wrap: pretty;
+}
+.gruss .obj { height: 1.24em; vertical-align: -0.26em; margin-inline: 0.1em 0; }
+/* Breiter als hoch: der Text steht links, die Figur rechts daneben. */
+@media (min-aspect-ratio: 23/20) {
+  .kambuehne__kopf {
+    inset: 0 auto 0 max(var(--gut), calc(50% - 40rem));
+    width: min(45vw - var(--gut), 36rem);
+    padding: 0;
+    align-content: center;
+    gap: clamp(0.6rem, 2.4vh, 1.5rem);
+  }
+  .kambuehne__kopf .gruss { font-size: clamp(1.2rem, 3.3vw, 3.1rem); }
 }
 
 .kam { position: absolute; inset: 0; overflow: hidden; }
 
 /* Unten läuft die Figur in den Raum aus, dort steht der Hinweis. Nur auf
-   Dunkel: während Teil 03 auf Papier hereinkommt, wäre das ein Fleck. */
+   Dunkel: auf Papier wäre das ein Fleck. */
 .kam::after {
   content: "";
   position: absolute;
@@ -533,8 +474,8 @@ body[data-ground="dark"] .kam.ganz::after { opacity: 0; }
   left: 0;
   top: 0;
   transform-origin: 0 0;
-  /* Kein will-change, aus demselben Grund wie bei .zoomer: Chrome friert
-     sonst die Rasterung ein und die Schrift im Display wird unscharf. */
+  /* Kein will-change: Chrome friert sonst die Rasterung ein und die
+     Schrift im Display wird unscharf. */
 }
 .kam__figur > img { position: absolute; max-width: none; user-select: none; }
 
@@ -565,9 +506,38 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
   .nur-schmal { display: inline; }
 }
 
+/* ---------- Von fern: laufende Fotos, die Kamera als Schaltfläche ---------- */
+
+.kam__schau {
+  position: absolute;
+  inset: 0;
+  z-index: 7;
+  background: #000;
+  transition: opacity 350ms, visibility 0s;
+}
+.kam__schau.weg { opacity: 0; visibility: hidden; transition: opacity 350ms, visibility 0s 350ms; }
+.kam__schau img {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: 50% 30%;
+  opacity: 0;
+  transition: opacity 500ms;
+}
+.kam__schau img.an { opacity: 1; }
+
+.kam__griff { position: absolute; border-radius: 60px; }
+.kam__griff[hidden] { display: none; }
+.kam__griff:focus-visible { outline: 7px solid var(--accent); outline-offset: 10px; border-radius: 60px; }
+/* Der Ring sitzt ums Display: dort geht es hin. */
+.kam:has(.kam__griff:hover) .kam__schirm { box-shadow: 0 0 0 7px var(--accent); }
+
 /* ---------- Das Display ---------- */
 
 .kam__schirm {
+  transition: opacity 160ms, box-shadow 200ms;
   position: absolute;
   overflow: hidden;
   background: #000;
@@ -575,6 +545,8 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
   font-size: calc(1px * var(--schrift, 16));
   line-height: 1.2;
 }
+/* Aus, solange er fotografiert. */
+.kam__schirm.zu { opacity: 0; }
 .kam__schirm::after {
   content: "";
   position: absolute;
@@ -728,32 +700,16 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 .kam.steht:has(.menue.an) .taste.wahl { background: rgba(255, 61, 142, 0.26); box-shadow: 0 0 0 2px var(--accent); }
 .kam__schirm :focus-visible { outline-offset: -3px; }
 
-/* Die Linie, die Teil 02 zurücklässt: aus den Wörtern wird die Oberkante
-   des Raums. */
-.linie {
-  height: 1px;
-  background: currentColor;
-  opacity: 0.4;
-  transform: scaleX(var(--z, 0));
-  transform-origin: left center;
-  margin-bottom: clamp(1.5rem, 4vh, 3rem);
-}
-
-/* Ruhig: keine Fahrt. Die Überschrift steht darüber, die Kamera gleich
-   nah. Bedienbar bleibt alles. */
+/* Ruhig: keine Fahrt, sondern ein Schnitt von der Figur zur Kamera.
+   Dafür braucht es weniger Strecke. Bedienbar bleibt alles. */
 @media (prefers-reduced-motion: reduce) {
-  .linie { transform: none; }
-  .part--kamera { height: auto; }
-  .kambuehne { position: relative; height: auto; }
-  .kambuehne > .linie { opacity: 0.4; }
-  .kambuehne__kopf { position: static; opacity: 1; padding: clamp(1.4rem, 5vh, 3.4rem) var(--gut) 2rem; }
-  .kam { position: relative; height: 100svh; }
-  .kam::after, .kam__hinweis,
+  .part--kamera { height: 260svh; }
+  .kam::after, .kam__hinweis, .kam__schirm, .kam__schau, .kam__schau.weg, .kam__schau img, .figur.weg,
   .lage, .lage.an, .film, .taste, .menue__zeile,
   .menue__vorschau img, .raster__feld button::after { transition: none; }
 }
 
-/* ---------- Teil 04: die Werkbank ----------
+/* ---------- Teil 02: die Werkbank ----------
 
    Die Projekte stehen als Geräte auf einer Bank. Gemessen wird in cqw,
    also in Prozent der Bankbreite: so bleibt das Bild auf jedem Schirm
@@ -938,7 +894,7 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
 .ding[data-vorn] .wischbar { cursor: grab; }
 .ding[data-vorn] .wischbar:active { cursor: grabbing; }
 
-/* Der Lichtpunkt aus Teil 03.
+/* Der Lichtpunkt aus Teil 01.
 
    Als Radialverlauf gezeichnet, nicht als Scheibe mit box-shadow-Halo:
    eine Lichtquelle hat einen weichen Abfall und keine harte Kante mit
@@ -1080,15 +1036,15 @@ body[data-ground="paper"] .werk__foto { color: var(--paper-ink-muted); }
   .punkt { display: none; }
 }
 
-/* Ladebalken fuer die 45 Flipbook-Frames. Duenn und unter der Figur:
-   er soll sagen "gleich", nicht die Buehne uebernehmen. */
+/* Ladebalken fuer die 45 Flipbook-Frames, unten auf dem Pullover: er
+   soll sagen "gleich", nicht die Buehne uebernehmen. In Pixeln der Figur. */
 .figur__laden {
   position: absolute;
-  left: 12%;
-  right: 12%;
-  bottom: 4%;
-  height: 2px;
-  background: var(--paper-ink-faint);
+  left: 32%;
+  right: 32%;
+  bottom: 3%;
+  height: 7px;
+  background: var(--ink-faint);
   overflow: hidden;
 }
 .figur__laden::after {
@@ -1099,15 +1055,7 @@ body[data-ground="paper"] .werk__foto { color: var(--paper-ink-muted); }
   background: var(--accent);
   transition: width 160ms linear;
 }
-body[data-ground="dark"] .figur__laden { background: var(--ink-faint); }
 @media (prefers-reduced-motion: reduce) {
   .figur__laden { display: none; }
   .figur__laden::after { transition: none; }
-}
-
-/* Während des Drucks wandert die Kamera aus dem Rahmen — das Fenster
-   mit dem Vorspann bliebe sonst in der Luft hängen. */
-.zoomer:has(.figur__druck.is-on) .fenster {
-  opacity: 0;
-  transition: opacity 200ms linear;
 }
