@@ -23,39 +23,33 @@ const zahlBilder = (n) => (n === 1 ? "1 Bild" : `${n} Bilder`);
 
 /* ---------- Das Menü ----------
 
-   Eine Zeile je Serie, auf Höhe der Taste daneben, rechts die Vorschau.
-   Gibt zurück: `wurzel`, `markiere(k)` und `zeile(k)`. */
+   Eine Kachel je Serie, zwei nebeneinander: so sieht man sofort Fotos.
+   Gibt zurück: `wurzel`, `markiere(k)` und `kachel(k)`. */
+const MENUE_SPALTEN = 2;
 function menue(serien, { waehle, zeige }) {
   const wurzel = el("div", "lage menue");
-  const vorschau = el("div", "menue__vorschau");
-  vorschau.setAttribute("aria-hidden", "true");
+  wurzel.style.gridTemplateColumns = `repeat(${MENUE_SPALTEN}, 1fr)`;
 
-  const zeilen = serien.map((s, k) => {
-    const b = el("button", "menue__zeile");
+  const kacheln = serien.map((s, k) => {
+    const b = el("button", "menue__kachel");
     b.type = "button";
-    b.appendChild(el("b", null, s.titel));
-    b.appendChild(el("span", null, zahlBilder(s.bilder.length)));
+    const i = el("img");
+    i.alt = "";
+    i.decoding = "async";
+    i.draggable = false;
+    i.dataset.src = s.bilder[s.titelbild || 0].klein;
+    b.append(i, el("b", null, s.titel), " ", el("span", null, zahlBilder(s.bilder.length)));
     b.addEventListener("click", () => waehle(k));
     b.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") zeige(k); });
     b.addEventListener("focus", () => zeige(k));
     wurzel.appendChild(b);
-
-    const i = el("img");
-    i.alt = "";
-    i.decoding = "async";
-    i.dataset.src = s.bilder[s.titelbild || 0].klein;
-    vorschau.appendChild(i);
     return b;
   });
-  wurzel.appendChild(vorschau);
 
   return {
     wurzel,
-    markiere(k) {
-      zeilen.forEach((z, n) => z.classList.toggle("an", n === k));
-      [...vorschau.children].forEach((i, n) => i.classList.toggle("an", n === k));
-    },
-    zeile: (k) => zeilen[k],
+    markiere(k) { kacheln.forEach((b, n) => b.classList.toggle("an", n === k)); },
+    kachel: (k) => kacheln[k],
   };
 }
 
@@ -69,7 +63,7 @@ function kameraDisplay(serien, ansage, beiWechsel) {
   const schirm = el("div", "kam__schirm");
   let spalten = 1;
 
-  const menueTeil = menue(serien, { waehle: oeffne, zeige: (k) => markiere(k) });
+  const menueTeil = menue(serien, { waehle: oeffne, zeige: (k) => { markiere(k); hole(k); } });
 
   const raster = el("div", "lage raster");
   const rasterKopf = el("div", "leiste");
@@ -98,8 +92,7 @@ function kameraDisplay(serien, ansage, beiWechsel) {
   const aktuell = () => film.children[stand.bild];
   const zaehler = () => (serie().bilder.length === 1 ? "" : `${stand.bild + 1}/${serie().bilder.length}`);
 
-  /* Kleine Bilder einer Serie holen, sobald sie im Menü markiert ist:
-     bis jemand öffnet, sind sie da. */
+  /* Kleine Bilder einer Serie holen, bevor jemand sie öffnet. */
   const geholt = new Set();
   function hole(k) {
     if (geholt.has(k)) return;
@@ -140,7 +133,7 @@ function kameraDisplay(serien, ansage, beiWechsel) {
       img.alt = "";
       img.src = b.klein;
       knopf.appendChild(img);
-      knopf.addEventListener("click", () => { stand.bild = i; zeige("bild"); });
+      knopf.addEventListener("click", () => { stand.bild = i; oeffneBild(); });
       knopf.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") { stand.bild = i; rahmen(); } });
       knopf.addEventListener("focus", () => { stand.bild = i; rahmen(); });
       return knopf;
@@ -158,8 +151,19 @@ function kameraDisplay(serien, ansage, beiWechsel) {
       if (s.satz) f.appendChild(el("figcaption", null, s.satz));
       return f;
     }));
+    wachseAus(n === 1 ? einzel : raster, menueTeil.kachel(k));
     zeige(n === 1 ? "bild" : "raster");
   }
+
+  /* Eine Lage wächst aus dem Bild, das man angetippt hat, und schrumpft
+     dorthin zurück. `offset…` statt Rechteck: das misst ohne die gerade
+     laufende Skalierung. */
+  function wachseAus(lage, n) {
+    let x = n.offsetWidth / 2, y = n.offsetHeight / 2;
+    for (let e = n; e && e !== schirm; e = e.offsetParent) { x += e.offsetLeft; y += e.offsetTop; }
+    lage.style.transformOrigin = `${x.toFixed(1)}px ${y.toFixed(1)}px`;
+  }
+  function oeffneBild() { wachseAus(einzel, rasterFeld.children[stand.bild]); zeige("bild"); }
 
   function rahmen() {
     [...rasterFeld.children].forEach((b, i) => b.classList.toggle("an", i === stand.bild));
@@ -189,7 +193,7 @@ function kameraDisplay(serien, ansage, beiWechsel) {
     if (l !== "bild") stand.ganz = false;
     stelleFilm();
     if (hatteFokus) {
-      const ziel = l === "menue" ? menueTeil.zeile(stand.serie)
+      const ziel = l === "menue" ? menueTeil.kachel(stand.serie)
         : l === "raster" ? rasterFeld.children[stand.bild] : lupe;
       ziel.focus({ preventScroll: true });
     }
@@ -215,21 +219,21 @@ function kameraDisplay(serien, ansage, beiWechsel) {
   const tun = {
     zurueck() {
       if (stand.ganz) ganz(false);
-      else if (stand.lage === "bild" && serie().bilder.length > 1) zeige("raster");
+      else if (stand.lage === "bild" && serie().bilder.length > 1) { wachseAus(einzel, rasterFeld.children[stand.bild]); zeige("raster"); }
       else if (stand.lage !== "menue") zeige("menue");
     },
     ok() {
       if (stand.lage === "menue") oeffne(stand.serie);
-      else if (stand.lage === "raster") zeige("bild");
+      else if (stand.lage === "raster") oeffneBild();
       else ganz(!stand.ganz);
     },
     kreuz(dx, dy) {
       if (stand.lage === "menue") {
-        if (dx > 0) { oeffne(stand.serie); return; }
-        if (!dy) return;
-        const k = (stand.serie + dy + serien.length) % serien.length;
+        const spalte = stand.serie % MENUE_SPALTEN + dx, k = stand.serie + dx + dy * MENUE_SPALTEN;
+        if (spalte < 0 || spalte >= MENUE_SPALTEN || k < 0 || k >= serien.length) return;
         markiere(k);
-        if (schirm.contains(document.activeElement)) menueTeil.zeile(k).focus({ preventScroll: true });
+        hole(k);
+        if (schirm.contains(document.activeElement)) menueTeil.kachel(k).focus({ preventScroll: true });
       } else if (stand.lage === "bild") {
         if (dx) blaettere(dx);
       } else {
@@ -247,8 +251,8 @@ function kameraDisplay(serien, ansage, beiWechsel) {
     schirm, film, lupe, stand, ...tun, markiere, oeffne, blaettere, ganz, hole, aktuell, zaehler,
     start() { markiere(0); zeige("menue"); },
     /* Der Fokus kommt von außen ins Display, dorthin, wo man gerade war. */
-    fokus() { (stand.lage === "menue" ? menueTeil.zeile(stand.serie) : lagen[stand.lage].querySelector("button")).focus({ preventScroll: true }); },
-    /* Die Titelbilder; alles Weitere holt erst das Markieren. */
+    fokus() { (stand.lage === "menue" ? menueTeil.kachel(stand.serie) : lagen[stand.lage].querySelector("button")).focus({ preventScroll: true }); },
+    /* Die Titelbilder. */
     lade() {
       for (const i of schirm.querySelectorAll("img[data-src]")) {
         i.src = i.dataset.src;
@@ -649,19 +653,6 @@ function kamera(sec, buehne, kopf, p) {
   schirm.appendChild(schau.wurzel);
   traeger.appendChild(schirm);
 
-  /* ---------- Wer nur schaut, sieht jede Serie einmal ---------- */
-  let runde = 0, uhr = 0;
-  const wach = () => { clearTimeout(uhr); runde = serien.length; };
-  const weiter = () => {
-    if (stand.lage !== "menue" || runde >= serien.length) return;
-    runde++;
-    display.markiere(runde % serien.length);
-    display.hole(runde % serien.length);
-    uhr = setTimeout(weiter, 1150);
-  };
-  for (const art of ["pointerdown", "keydown", "focusin"]) feld.addEventListener(art, wach);
-  schirm.addEventListener("pointerenter", (e) => { if (e.pointerType === "mouse") wach(); });
-
   /* ---------- Die echten Tasten ----------
      Sie doppeln, was im Display steht, und sind deshalb reine Zugabe
      für den Zeiger: für Tastatur und Screenreader gibt es sie nicht,
@@ -681,7 +672,7 @@ function kamera(sec, buehne, kopf, p) {
     const t = taste(serien[n].titel, x, y, 66, 48, () => display.oeffne(n));
     t.classList.add("taste--eckig");
     t.addEventListener("pointerenter", (e) => {
-      if (e.pointerType === "mouse" && stand.lage === "menue") { wach(); display.markiere(n); }
+      if (e.pointerType === "mouse" && stand.lage === "menue") { display.markiere(n); display.hole(n); }
     });
     serientasten.push(t);
   });
@@ -757,15 +748,15 @@ function kamera(sec, buehne, kopf, p) {
     Promise.all([bild.decode(), ...[schein, kante].map((i) => i.decode().catch(() => {}))]).then(zwei.scharf, () => {});
     nah.decode().catch(() => {});
     display.lade();
-    display.hole(0);
   };
   wennLuft(hole);
   addEventListener("scroll", hole, { once: true, passive: true });
 
+  /* Wer an der Kamera ankommt, öffnet wohl gleich eine Serie. */
   const angekommen = () => {
     if (!fahrt.istNah() || sec.getBoundingClientRect().bottom < innerHeight) return;
     removeEventListener("scroll", angekommen);
-    if (!mqRuhe.matches && runde < serien.length) uhr = setTimeout(weiter, 900);
+    serien.forEach((_, k) => display.hole(k));
   };
   addEventListener("scroll", angekommen, { passive: true });
 }
