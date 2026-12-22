@@ -236,6 +236,7 @@ const CONTENT = {
           titel: "Launch Panel",
           tag: "ESP32-Touchpanel",
           text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten. Das passende Gehäuse dazu ist selbst in 3D modelliert.",
+          link: { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/launch-panel" },
           bild: "assets/play/werkbank/panel.avif",
           mass: [1242, 1232],
           breit: 64,
