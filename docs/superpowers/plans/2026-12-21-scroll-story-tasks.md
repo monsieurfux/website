@@ -708,3 +708,40 @@ Browser und der Kasten schimmerte.
 **Geprüft:** 785 Bilder wildes Scrollen ohne hellen Kasten auf Dunkel; zwei Läufe
 durch die ganze Seite, 1680 Bilder, max 10,4 ms; 360 bis 2560 px, Telefon quer,
 Tastatur, ruhige Fassung. **Nicht geprüft:** ein echtes Telefon.
+
+## Durchgang 14 — Der Start als Bühne
+
+Dennis, 22.12.2026: „wie mir das Ganze noch fancier bekommt“. Vorschlag war ein
+Magazincover mit riesigem Namen. Antwort: Aufbau und Glow ja, **großer Name nein**.
+
+- [x] Figur freigestellt in der Mitte, die zwei Rollen links und rechts unten, „Hi, ich bin Dennis.“ klein darüber
+- [x] Der Zeiger ist die Lampe: Schatten, Figur und Texte rücken verschieden stark
+- [x] Beim Losscrollen geht das Licht aus und eine pinke Lampe hinter ihm an
+- [x] Ein Druck auf die Figur blitzt über die ganze Bühne, Funken fliegen
+- [x] Schild am Zeiger („Drück mich“, „Fotos ansehen“), auf dem Telefon fest am Kopf
+- [x] Auftritt beim Laden: Figur fährt hoch, Display schaltet sich ein
+
+**Film mit Transparenz** (`maskenfilm()` in `buehne.js`): `druck.mp4` trägt oben die
+Farbe, unten die Maske, WebGL setzt beides zusammen. So läuft eine Datei überall.
+
+**Safari ruckelte** bei der Fahrt, bis zu 13 Bilder über 34 ms: läuft hinter der Figur
+eine `opacity`-Blende, bekommt jedes Bild darüber eine eigene Ebene. Jetzt laufen zwei
+Zahlen (`--tag`, `--glut`), danach 2 Bilder wie in der alten Fassung.
+
+**Schatten im Hellen** (Dennis: „der Glow in dem Magenta … unsauber“): jetzt weich und
+fast neutral statt magenta. `korn.webp` löst die Farbstufen im Verlauf auf. Es liegt
+im Schatten selbst (hinter ihm wirkt es nicht) und nur auf Geräten mit Maus.
+
+**Texte auf dem Handy:** hochkant untereinander statt nebeneinander (Dennis: „fehlt mir
+… die Zuordnung“). Quer und am Desktop unverändert links und rechts der Figur.
+
+**Schriftzug auf der Kamera:** im Film Bild für Bild ersetzt (17 bis 70), nicht neu
+generiert. Vorbild ist die digitale M: roter Punkt mit Schreibschrift, LEICA auf dem
+Objektivring, links auf der Deckplatte nichts.
+
+**Bekannt:** Scrollt man auf dem iPhone aus dem Dunkeln zurück nach oben, bleibt die
+Leiste von Safari dunkel. War vor dem Umbau schon so.
+
+**Bekannt:** Auf dem iPhone endet die Figur gerade über der Leiste von Safari. Unter
+einer `sticky`-Fläche malt Safari dort nur den Grund der Seite. War vorher auch so.
+

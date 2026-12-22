@@ -253,10 +253,7 @@ body[data-ground="dark"] .legal { background: var(--bg); color: var(--ink-muted)
    was der Browser an Knopf-Aussehen mitbringt, ist abgeräumt. */
 .figur {
   /* Liegt deckungsgleich über der scharfen Figur, siehe `doppel` in
-     kamera.js. Ihr heller Grund ist der Ton der Seite, bis auf eine
-     Farbstufe aus der Kompression: die laufen die Ränder weich aus. */
-  mask-image: linear-gradient(90deg, transparent, #000 5%, #000 95%, transparent), linear-gradient(transparent, #000 5%);
-  mask-composite: intersect;
+     kamera.js. */
   position: absolute;
   inset: 0;
   display: block;
@@ -277,7 +274,6 @@ body[data-ground="dark"] .legal { background: var(--bg); color: var(--ink-muted)
 
 .figur:focus-visible {
   /* In Pixeln der Figur, auf dem Schirm rund ein Drittel davon. */
-  mask: none; /* sonst schneidet sie den Rahmen ab */
   outline: 7px solid var(--accent);
   outline-offset: -14px;
   border-radius: 14px;
@@ -288,9 +284,6 @@ body[data-ground="dark"] .legal { background: var(--bg); color: var(--ink-muted)
   visibility: hidden;
   transition: opacity 180ms linear, visibility 0s 180ms;
 }
-/* Auf Dunkel wäre ihr Grund ein heller Kasten: dann ohne Blende. */
-body[data-ground="dark"] .figur { opacity: 0; visibility: hidden; transition: none; }
-
 .figur__bild {
   display: block;
   width: 100%;
@@ -299,47 +292,30 @@ body[data-ground="dark"] .figur { opacity: 0; visibility: hidden; transition: no
   -webkit-user-drag: none;
 }
 
-/* Die Drehung liegt deckend über dem Standbild. Weil das Standbild
-   Frame 18 IST, ist der Moment, in dem sie übernimmt, nicht zu sehen —
-   die kurze Blende ist nur Versicherung gegen einen Blitzer. */
-.figur__dreh {
+/* Drei Lagen, alle freigestellt: Standbild, Drehung, Film. Es darf immer
+   nur eine zu sehen sein, sonst schaut die alte Haltung hinter der neuen
+   hervor. Das Standbild IST Frame 18 der Drehung, der Wechsel ist deshalb
+   ein harter Schnitt, den man nicht sieht. */
+.figur__dreh, .figur__druck {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
-  opacity: 0;
-  transition: opacity 160ms linear;
   pointer-events: none;
 }
+.figur__dreh { visibility: hidden; }
+.figur.dreht .figur__dreh { visibility: visible; }
+.figur.dreht .figur__bild, .figur.druckt .figur__bild, .figur.druckt .figur__dreh { visibility: hidden; }
 
-.figur__dreh.is-on { opacity: 1; }
-
-/* Der Druck liegt über beidem. Nur seine Deckkraft fährt hoch — das
-   Standbild darunter bleibt die ganze Zeit voll sichtbar. Beides
-   gleichzeitig zu faden wäre der Blitz-Fehler aus dem Guide.
-   Erstes und letztes Videoframe SIND das Standbild, deshalb ist auch
-   hier nichts zu sehen, wenn die Blende läuft. */
-.figur__druck {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  opacity: 0;
-  transition: opacity 200ms linear;
-  pointer-events: none;
-  /* Video 830x1108 in einer Box 900x1201: derselbe Zuschnitt auf
-     0,04 % genau, ein glattes Dehnen reicht. */
-  object-fit: fill;
-}
-
+/* Der Film ist ein komprimiertes Video und eine Spur anders in der Farbe:
+   er blendet ein, das Darunter geht erst weg, wenn er ganz da ist. */
+.figur__druck { opacity: 0; transition: opacity 200ms linear; }
 .figur__druck.is-on { opacity: 1; }
+.figur__quelle { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .figur__dreh,
   .figur__druck { display: none; }
-  /* Nur den Hinweis ausblenden, der ins Leere läuft: es gibt dann weder
-     Drehung noch Druck. Kamera und Werkbank bleiben bedienbar. */
-  #start .part__hint { display: none; }
 }
 
 /* ---------- Absätze, die sich Wort für Wort füllen ---------- */
@@ -405,7 +381,7 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 
 .part--kamera {
   min-height: 0;
-  height: 400svh;
+  height: 430svh;
   padding: 0;
   display: block;
 }
@@ -417,41 +393,153 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
   overflow: hidden;
 }
 
-/* Der Text zur Figur. `--text` läuft beim Losscrollen von 1 auf 0. */
+/* Wie auf einem Titelbild: die Figur in der Mitte, links und rechts unten
+   die zwei Rollen. `--text` läuft beim Losscrollen von 1 auf 0. Hochkant
+   stehen sie darüber und untereinander: nebeneinander sind die Titel
+   verschieden hoch, und man sieht nicht, welcher Text wozu gehört. */
 .kambuehne__kopf {
   position: absolute;
   z-index: 3;
   inset: 0 0 auto;
-  padding: clamp(1.1rem, 4.5vh, 3.4rem) var(--gut) 0;
-  display: grid;
-  gap: clamp(0.6rem, 1.6vh, 1rem);
+  padding: clamp(1.2rem, 4svh, 2.6rem) var(--gut) 0;
   pointer-events: none;
   opacity: var(--text, 1);
 }
-.kambuehne__kopf .part__hint { margin-top: 0; text-wrap: balance; }
-.kambuehne__kopf .part__text { max-width: 44ch; font-size: clamp(0.95rem, 1.3vw, 1.1rem); }
-.kambuehne__kopf .gruss {
-  max-width: none;
-  font-weight: 500;
-  font-size: clamp(1.45rem, 6.2vw, 2.4rem);
-  line-height: 1.14;
+.rolle--rechts { margin-top: 0.9rem; }
+.rolle__gruss { margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3; }
+.rolle__titel {
+  font-weight: 600;
+  font-size: clamp(1.15rem, 5vw, 2rem);
+  line-height: 1.08;
   letter-spacing: -0.03em;
+  text-wrap: balance;
+}
+.rolle__text {
+  margin-top: 0.6rem;
+  font-size: clamp(0.84rem, 2.1vw, 1rem);
+  line-height: 1.45;
   text-wrap: pretty;
 }
-.gruss .obj { height: 1.24em; vertical-align: -0.26em; margin-inline: 0.1em 0; }
-/* Breiter als hoch: der Text steht links, die Figur rechts daneben. */
+
 @media (min-aspect-ratio: 23/20) {
   .kambuehne__kopf {
-    inset: 0 auto 0 max(var(--gut), calc(50% - 40rem));
-    width: min(45vw - var(--gut), 36rem);
-    padding: 0;
-    align-content: center;
-    gap: clamp(0.6rem, 2.4vh, 1.5rem);
+    --rand: max(var(--gut), calc(50vw - 46rem));
+    inset: 0 var(--rand);
+    padding: 0 0 max(6.5svh, 3.4rem);
+    display: flex;
+    justify-content: space-between;
+    align-items: flex-end;
   }
-  .kambuehne__kopf .gruss { font-size: clamp(1.2rem, 3.3vw, 3.1rem); }
+  .rolle { width: min(var(--seite, 25vw) - var(--rand) - 1rem, 25rem); translate: calc(var(--lx, 0) * -7px) 0; }
+  .rolle--rechts { margin-top: 0; text-align: right; }
+  .rolle__titel { font-size: clamp(1.2rem, 2.35vw, 2.4rem); }
+  .rolle__text { font-size: clamp(0.84rem, 1.2vw, 1.05rem); }
 }
 
 .kam { position: absolute; inset: 0; overflow: hidden; }
+
+/* ---------- Licht ----------
+   Der Zeiger ist die Lampe (`--lx`, `--ly` aus buehne.js). Ohne Zeiger
+   steht sie links oben. Je weiter hinten etwas liegt, desto mehr rückt es.
+
+   Animiert werden zwei Zahlen, nicht `opacity`: läuft hinter der Figur
+   eine echte Blende, bekommt in Safari jedes Bild darüber eine eigene
+   riesige Ebene, und die Fahrt ruckelt. */
+@property --tag { syntax: "<number>"; inherits: true; initial-value: 1; }
+@property --glut { syntax: "<number>"; inherits: true; initial-value: 0; }
+
+.kam { transition: --tag 900ms var(--ease-out), --glut 300ms; }
+body[data-ground="dark"] .kam { --tag: 0; }
+/* Eine Studiolampe geht an: sie zuckt einmal, dann steht sie. */
+body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 120ms linear backwards; }
+@keyframes lampe {
+  0% { --glut: 0; }
+  9% { --glut: 0.75; }
+  17% { --glut: 0.12; }
+  30% { --glut: 0.4; }
+}
+
+.kam__figur { translate: calc(var(--lx, 0) * var(--text, 1) * 9px) 0; }
+.kam__schatten, .kam__schein, .kam__kante { pointer-events: none; }
+.kam__schatten {
+  opacity: calc(var(--tag) * 0.38);
+  translate: calc(70px - var(--lx, 0) * 130px) calc(50px - var(--ly, 0) * 60px);
+}
+/* Nicht ganz 0: so hat der Browser die großen Bilder schon gezeichnet,
+   wenn sie dran sind, und die Fahrt beginnt ohne Ruck. */
+.kam__schein {
+  opacity: max(0.001, var(--glut) * 0.8);
+  translate: calc(var(--lx, 0) * var(--text, 1) * -40px) 0;
+}
+.kam__kante { opacity: max(0.001, var(--glut)); }
+/* Das Korn löst die Farbstufen auf, die ein so weicher Verlauf sonst als
+   Streifen zeigt. Es muss im Schatten liegen, dahinter hilft es nicht, und
+   ein Korn soll etwa ein Bildpunkt sein (die Figur steht bei 0,35).
+   Telefone sind fein genug und sparen sich die Arbeit. */
+@media (hover: hover) {
+  .kam__schatten { background: url("../assets/play/kamera/korn.webp") 0 0 / 180px; }
+}
+@media (hover: hover) and (max-resolution: 1.5dppx) {
+  .kam__schatten { background-size: 360px; }
+}
+.kam.lebt :is(.kam__bild, .kam__nah) { opacity: 0.001; }
+
+.blitz {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  opacity: 0;
+  pointer-events: none;
+  background: radial-gradient(circle at var(--bx, 50%) var(--by, 40%), #fff 0 9rem, rgba(255, 255, 255, 0.9) 24rem, rgba(255, 246, 249, 0.72));
+}
+.funke { position: absolute; z-index: 6; max-width: none; height: auto; pointer-events: none; }
+
+.schild {
+  position: absolute;
+  left: 0;
+  top: 0;
+  z-index: 7;
+  padding: 0.45rem 0.85rem 0.5rem;
+  border-radius: 999px;
+  background: var(--accent);
+  color: var(--paper-ink);
+  font-size: 0.95rem;
+  font-weight: 600;
+  line-height: 1.2;
+  white-space: nowrap;
+  pointer-events: none;
+  visibility: hidden;
+  opacity: 0;
+  scale: 0.7;
+  transition: opacity 180ms, scale 320ms var(--ease-out), visibility 0s 320ms;
+}
+body[data-ground="dark"] .schild { opacity: 0; }
+.schild.da { visibility: visible; opacity: var(--text, 1); scale: 1; transition: opacity 180ms, scale 320ms var(--ease-out), visibility 0s; }
+
+/* ---------- Auftritt ---------- */
+.wartet .kam { translate: 0 101%; }
+.wartet .kambuehne__kopf, .wartet .schild { opacity: 0; }
+.auftritt .kam { animation: kommt 1000ms var(--ease-out) backwards; }
+.auftritt .kam__schatten { animation: blende 900ms 350ms var(--ease-out) backwards; }
+.auftritt .kam__schirm { animation: schaltet 480ms 820ms var(--ease-out) backwards; }
+.auftritt :is(.rolle__gruss, .rolle__titel, .rolle__text) { animation: rueckt 800ms 420ms var(--ease-out) backwards; }
+.auftritt .rolle__titel { animation-delay: 480ms; }
+.auftritt .rolle__text { animation-delay: 560ms; }
+.auftritt .schild { animation: blende 300ms 1500ms backwards; }
+@keyframes kommt { from { translate: 0 70%; } }
+@keyframes rueckt { from { opacity: 0; translate: 0 1.6rem; } }
+@keyframes blende { from { opacity: 0; } }
+/* Dieselbe Bewegung, mit der das Display am Ende ausgeht, rückwärts. */
+@keyframes schaltet {
+  from { clip-path: inset(50% 50%); }
+  45% { clip-path: inset(48.5% 0); }
+  to { clip-path: inset(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .kam, .schild { transition: none; }
+  body[data-ground="dark"] .kam:not(.lebt) { animation: none; }
+}
 
 /* Unten läuft die Figur in den Raum aus, dort steht der Hinweis. Nur auf
    Dunkel: auf Papier wäre das ein Fleck. */
@@ -532,7 +620,7 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 .kam__griff[hidden] { display: none; }
 .kam__griff:focus-visible { outline: 7px solid var(--accent); outline-offset: 10px; border-radius: 60px; }
 /* Der Ring sitzt ums Display: dort geht es hin. */
-.kam:has(.kam__griff:hover) .kam__schirm { box-shadow: 0 0 0 7px var(--accent); }
+@media (hover: hover) { .kam:has(.kam__griff:hover) .kam__schirm { box-shadow: 0 0 0 7px var(--accent); } }
 
 /* ---------- Das Display ---------- */
 
@@ -547,6 +635,7 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 }
 /* Aus, solange er fotografiert. */
 .kam__schirm.zu { opacity: 0; }
+.kam__schirm.zu .kam__schau img { transition: none; }
 .kam__schirm::after {
   content: "";
   position: absolute;
@@ -703,7 +792,7 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 /* Ruhig: keine Fahrt, sondern ein Schnitt von der Figur zur Kamera.
    Dafür braucht es weniger Strecke. Bedienbar bleibt alles. */
 @media (prefers-reduced-motion: reduce) {
-  .part--kamera { height: 260svh; }
+  .part--kamera { height: 280svh; }
   .kam::after, .kam__hinweis, .kam__schirm, .kam__schau, .kam__schau.weg, .kam__schau img, .figur.weg,
   .lage, .lage.an, .film, .taste, .menue__zeile,
   .menue__vorschau img, .raster__feld button::after { transition: none; }
