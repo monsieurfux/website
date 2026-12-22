@@ -253,20 +253,24 @@ const CONTENT = {
         },
         {
           id: "psd",
-          kurz: "PSD-Plugin",
+          kurz: "Figma-Plugin",
           titel: "PSD Exporter & Importer",
           tag: "Figma-Plugin",
           text: "Ein Figma-Plugin, das den Bruch zwischen Figma und Photoshop schließt: Es überträgt Layouts in beide Richtungen — samt Textstilen, Vektoren, Verläufen, Masken, Effekten und Ebenenstruktur.",
           link: { label: "Plugin bei Figma ↗", href: "https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" },
-          bild: "assets/play/werkbank/monitor.avif",
-          mass: [588, 974],
-          breit: 40,
-          anzeige: { x: 8.33, y: 4.41, w: 82.82, h: 72.79 },
+          /* Selbst gerendert, siehe docs/render/. Die Kamera steht senkrecht
+             zum Deckel, deshalb ist das Display ein genaues Rechteck. */
+          bild: "assets/play/werkbank/macbook.avif",
+          mass: [1240, 1086],
+          breit: 74,
+          anzeige: { x: 8.4, y: 3.93, w: 83.2, h: 61.64 },
           schein: "#b8e1e6",
-          geraet: "fenster",
+          geraet: "figma",
+          /* `hinten`: Figma schematisch im Display. `ziel`: wo der Zeiger im
+             Plugin steht, in Prozent des Fensters. */
           fenster: [
-            { label: "Export", bild: "assets/play/werkbank/psd-export.avif", grund: "#fffefb", alt: "Fenster des Plugins beim Export: Artboards auswählen, Umfang, Modus, Skalierung und DPI einstellen, als PSD exportieren" },
-            { label: "Import", bild: "assets/play/werkbank/psd-import.avif", grund: "#1f1f20", alt: "Fenster des Plugins beim Import: Vorschau der PSD-Datei mit Maßen und Ebenenzahl, fehlende Schrift ersetzen, nach Figma importieren" },
+            { label: "Export", hinten: "assets/play/werkbank/figma-export.avif", ziel: [82, 93], bild: "assets/play/werkbank/psd-export.avif", grund: "#fffefb", alt: "Fenster des Plugins beim Export: Artboards auswählen, Umfang, Modus, Skalierung und DPI einstellen, als PSD exportieren" },
+            { label: "Import", hinten: "assets/play/werkbank/figma-import.avif", ziel: [82, 66], bild: "assets/play/werkbank/psd-import.avif", grund: "#1f1f20", alt: "Fenster des Plugins beim Import: Vorschau der PSD-Datei mit Maßen und Ebenenzahl, fehlende Schrift ersetzen, nach Figma importieren" },
           ],
         },
       ],

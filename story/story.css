@@ -1289,6 +1289,11 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
   color: var(--ink-muted);
   transition: opacity 300ms var(--ease-out);
 }
+/* Auf dem Telefon zweizeilig und weiter außen, sonst verdeckt sie der
+   Deckel des MacBooks. */
+@media (max-width: 640px) {
+  .ding__name { white-space: normal; width: min-content; text-align: center; line-height: 1.35; transform: translateX(calc(-50% + var(--aus, 0) * 1.7cqw)); }
+}
 .ding[data-vorn] .ding__name { opacity: 0; }
 /* Voll statt gedämpft: hier liegt das Licht der Displays darunter. */
 body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
@@ -1320,8 +1325,11 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
   fill: #0a0a0c;
 }
 
-/* Die beiden Fenster des Plugins liegen übereinander im Monitor. */
-.fenster04 {
+/* Das MacBook: hinten Figma im Display, davor das Plugin. Es ist größer
+   als im echten Figma und ragt über das Display hinaus, damit man es lesen
+   kann. Export und Import wechseln vorn und hinten zugleich. */
+.ding__anzeige.figma { border-radius: 1.7cqw 1.7cqw 0.4cqw 0.4cqw; }
+.blende {
   position: absolute;
   inset: 0;
   width: 100%;
@@ -1331,7 +1339,60 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
   clip-path: inset(0 0 0 100%);
   transition: clip-path 520ms var(--ease-dramatic);
 }
-.fenster04.an { clip-path: inset(0); z-index: 1; }
+.blende.an { clip-path: inset(0); z-index: 1; }
+.plugin {
+  position: absolute;
+  left: 49%;
+  top: 9%;
+  width: 40%;
+  pointer-events: none;
+  border-radius: 1.1cqw;
+  background: #fffefb;
+  color: #2d2b2c;
+  box-shadow: 0 2.4cqw 5cqw -0.8cqw rgba(0, 0, 0, 0.6), 0 0 0 1px rgba(10, 10, 12, 0.14);
+  opacity: var(--an, 0);
+  transform: translateY(calc((1 - var(--an, 0)) * 3cqw)) scale(calc(0.94 + 0.06 * var(--an, 0)));
+  transition: background-color 520ms var(--ease-dramatic), color 520ms var(--ease-dramatic);
+}
+.plugin.dunkel { background: #2c2c2e; color: #f4f1f2; box-shadow: 0 2.4cqw 5cqw -0.8cqw #000, 0 0 0 1px rgba(255, 255, 255, 0.2); }
+.plugin__leiste {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 3.3cqw;
+  padding: 0 1.3cqw;
+  font-size: 1.42cqw;
+  font-weight: 600;
+  line-height: 1;
+  white-space: nowrap;
+}
+/* Das Kreuz zum Schließen, nur gezeichnet. */
+.plugin__leiste i {
+  width: 1.2cqw;
+  height: 1.2cqw;
+  background: linear-gradient(currentColor, currentColor) center / 100% 1px no-repeat, linear-gradient(currentColor, currentColor) center / 1px 100% no-repeat;
+  rotate: 45deg;
+  opacity: 0.6;
+}
+.plugin__schirm { position: relative; aspect-ratio: 630 / 920; overflow: hidden; border-radius: 0 0 1.1cqw 1.1cqw; }
+.plugin__zeiger {
+  position: absolute;
+  z-index: 2;
+  transition: left 700ms var(--ease-dramatic), top 700ms var(--ease-dramatic);
+}
+.plugin__zeiger svg { display: block; width: 2.5cqw; height: 2.5cqw; }
+.plugin__zeiger span {
+  position: absolute;
+  left: 2.1cqw;
+  top: 2.1cqw;
+  padding: 0.55cqw 0.9cqw;
+  border-radius: 0.35cqw 1cqw 1cqw;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1.5cqw;
+  font-weight: 600;
+  line-height: 1;
+}
 
 /* Die Screens des Panels als Band. Kommt das Gerät nach vorn, zupft das
    Band einmal kurz zur Seite: so sieht man, dass da noch etwas liegt. */
@@ -1490,7 +1551,7 @@ body[data-ground="paper"] .werk__foto { color: var(--paper-ink-muted); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ding, .ding__koerper, .ding__name, .fenster04, .band, .clawd__blick, .stapel > * { transition: none; }
+  .ding, .ding__koerper, .ding__name, .blende, .plugin, .plugin__zeiger, .band, .clawd__blick, .stapel > * { transition: none; }
   .ding[data-vorn] .band { animation: none; }
   .punkt { display: none; }
 }
