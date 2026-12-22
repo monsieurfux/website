@@ -455,7 +455,13 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 @property --tag { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --glut { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-.kam { transition: --tag 900ms var(--ease-out), --glut 300ms; }
+/* Das Korn ist nicht zu sehen. Es löst die Farbstufen auf, die der weiche
+   Schatten auf der hellen Wand sonst als Streifen zeigt. */
+.kam {
+  background: url("../assets/play/kamera/korn.webp") 0 0 / 64px;
+  transition: --tag 900ms var(--ease-out), --glut 300ms;
+}
+@media (max-resolution: 1.5dppx) { .kam { background-size: 128px; } }
 body[data-ground="dark"] .kam { --tag: 0; }
 /* Eine Studiolampe geht an: sie zuckt einmal, dann steht sie. */
 body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 120ms linear backwards; }
@@ -469,7 +475,7 @@ body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 12
 .kam__figur { translate: calc(var(--lx, 0) * var(--text, 1) * 9px) 0; }
 .kam__schatten, .kam__schein, .kam__kante { pointer-events: none; }
 .kam__schatten {
-  opacity: var(--tag);
+  opacity: calc(var(--tag) * 0.38);
   translate: calc(70px - var(--lx, 0) * 130px) calc(50px - var(--ly, 0) * 60px);
 }
 /* Nicht ganz 0: so hat der Browser die großen Bilder schon gezeichnet,
