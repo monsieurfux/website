@@ -822,7 +822,12 @@ vor „Sag hallo.“ auf und schaut dem Zeiger nach.
 alte Sprungmarken (`#werdegang`, `#kontakt` …) stehen als `alias` in `content.js`. Die alte
 Startseite samt `style.css` und `script.js` gibt es nur noch im Git-Verlauf.
 
-**Impressum, Datenschutz, 404** teilen sich `seiten.css`. Die Rechtstexte sind unverändert.
+**Impressum, Datenschutz, 404** teilen sich `seiten.css`. Im Impressum steht jetzt § 5 DDG,
+§ 18 Abs. 2 MStV und beim Haftungsabsatz § 7 Abs. 1 DDG mit Art. 8 DSA. Nicht einfach TMG durch
+DDG ersetzen: §§ 8 bis 10 DDG regeln etwas anderes als früher im TMG.
 „Zurück“ führt an dieselbe Stelle der Startseite, wenn man von dort kam.
 
 **Gemessen:** Chrome und Safari im Simulator ohne Aussetzer, Grafikspeicher höchstens 306 MB.
+
+**Ausweis:** Er schwang zu stark. Beim schnellen Scrollen jetzt höchstens 13° statt 42°, ruhig
+nach unter einer Sekunde statt nach gut drei (`stoss` und die Dämpfung in `ausweis.js`).
