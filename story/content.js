@@ -8,19 +8,11 @@
    REGEL: Kein Text im Markup. Nichts hier drin wird in index.html
    wiederholt — story.js baut die Teile aus diesem Objekt.
 
-   Alle Texte sind von der Startseite übernommen, nicht neu geschrieben.
+   `alias` sind die Sprungmarken der alten Startseite: Links auf
+   /#werdegang oder /#kontakt landen damit weiter am richtigen Teil.
    ═══════════════════════════════════════════════════════════════ */
 
 const CONTENT = {
-
-  meta: {
-    title: "Dennis Gall — Fotografie, Design & AI zum Anfassen",
-    description:
-      "Eine Seite zum Spielen: Dennis Gall, Fotograf aus Köln und AI Application Engineer. " +
-      "Portraits, Hochzeiten, Business — und was dabei entsteht, wenn Handwerk auf KI trifft.",
-    canonical: "https://dennisgall.de/play/",
-    ogImage: "https://dennisgall.de/assets/play/og-play.jpg", // Durchgang 10
-  },
 
   /* Die vier Teile. Reihenfolge = Scroll-Reihenfolge.
      `ground` steuert den Hell-Dunkel-Hell-Bogen, `handoff` beschreibt,
@@ -29,6 +21,7 @@ const CONTENT = {
 
     {
       id: "start",
+      alias: ["arbeiten"],
       num: "01",
       label: "fotografie",
       ground: "paper", // wird dunkel, sobald man an die Kamera heranfährt
@@ -54,16 +47,16 @@ const CONTENT = {
          über der scharfen Figur aus `kamera`, die beim Heranfahren
          übernimmt. */
       figur: {
-        still: "../assets/play/figur-master.webp",
+        still: "assets/play/figur-master.webp",
         alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
         /* Er hebt die Kamera, löst aus, der Blitz geht los, er senkt sie
            wieder. Erstes und letztes Frame sind das Standbild, deshalb
            sind Ein- und Ausblende unsichtbar. Das Video ist doppelt so
            hoch wie das Bild: oben die Farbe, unten die Maske. */
         druck: {
-          video: "../assets/play/druck.mp4",
+          video: "assets/play/druck.mp4",
           blitz: { s: 1.63, x: 0.657, y: 0.28 }, // wann, und wo in der Figur
-          funke: "../assets/play/obj-funke.webp",
+          funke: "assets/play/obj-funke.webp",
           label: "Dennis als 3D-Figur mit Kamera — drücken, dann fotografiert er dich",
         },
       },
@@ -73,7 +66,7 @@ const CONTENT = {
          Einzelbild.
 
          Je Bild zwei Dateien: `klein` (lange Kante 700px) für Menü und
-         Übersicht, `gross` (das Galeriebild der Startseite) erst, wenn
+         Übersicht, `gross` (das große Galeriebild) erst, wenn
          jemand das Bild wirklich öffnet.
 
          Vier Serien, weil neben dem Display vier Tasten sitzen. Eine
@@ -81,18 +74,18 @@ const CONTENT = {
 
          Alle Maße unten in Pixeln der Figur (1752 x 2336). */
       kamera: {
-        bild: "../assets/play/kamera/figur.avif",
+        bild: "assets/play/kamera/figur.avif",
         alt: "Dennis als 3D-Figur hält eine schwarze Kamera mit dem Display nach vorn",
         mass: [1752, 2336],
         /* Derselbe Ausschnitt doppelt so fein, liegt genau darüber. */
-        nah: { bild: "../assets/play/kamera/nah.avif", x: 196, y: 1372, w: 1368, h: 912 },
+        nah: { bild: "assets/play/kamera/nah.avif", x: 196, y: 1372, w: 1368, h: 912 },
         /* Licht aus seiner eigenen Silhouette: auf Papier ein Schatten an
            der Wand, im Dunkeln Gegenlicht und eine Kante auf Haar und
            Schultern. Schatten und Schein ragen über die Figur hinaus. */
         licht: {
-          schatten: "../assets/play/kamera/schatten.webp",
-          schein: "../assets/play/kamera/schein.webp",
-          kante: "../assets/play/kamera/kante.webp",
+          schatten: "assets/play/kamera/schatten.webp",
+          schein: "assets/play/kamera/schein.webp",
+          kante: "assets/play/kamera/kante.webp",
           lage: { x: -1000, y: -1000, w: 3752, h: 3336 },
         },
         display: { x: 618, y: 1676, w: 459, h: 316 },
@@ -101,14 +94,14 @@ const CONTENT = {
         /* Was von fern im Display läuft, einmal der Reihe nach. Jeder
            Druck auf die Figur bringt das nächste. */
         schau: [
-          "../assets/play/bogen/hochzeit-5.avif",
-          "../assets/play/bogen/portrait-5.avif",
-          "../assets/play/bogen/business-4.avif",
-          "../assets/play/bogen/foto-trifft-ki.avif",
-          "../assets/play/bogen/portrait-9.avif",
-          "../assets/play/bogen/hochzeit-2.avif",
-          "../assets/play/bogen/portrait-6.avif",
-          "../assets/play/bogen/hochzeit-4.avif",
+          "assets/play/bogen/hochzeit-5.avif",
+          "assets/play/bogen/portrait-5.avif",
+          "assets/play/bogen/business-4.avif",
+          "assets/play/bogen/foto-trifft-ki.avif",
+          "assets/play/bogen/portrait-9.avif",
+          "assets/play/bogen/hochzeit-2.avif",
+          "assets/play/bogen/portrait-6.avif",
+          "assets/play/bogen/hochzeit-4.avif",
         ],
         /* Mitte und Größe der echten Tasten. */
         serientasten: [[523, 1712], [523, 1794], [523, 1878], [523, 1961]],
@@ -147,15 +140,15 @@ const CONTENT = {
           id: "portraits",
           titel: "Portraits",
           bilder: [
-            { klein: "../assets/play/bogen/portrait-1.avif", gross: "../assets/portraits/portrait-1.avif" },
-            { klein: "../assets/play/bogen/portrait-2.avif", gross: "../assets/portraits/portrait-2.avif" },
-            { klein: "../assets/play/bogen/portrait-3.avif", gross: "../assets/portraits/portrait-3.avif" },
-            { klein: "../assets/play/bogen/portrait-4.avif", gross: "../assets/portraits/portrait-4.avif" },
-            { klein: "../assets/play/bogen/portrait-5.avif", gross: "../assets/portraits/portrait-5.avif" },
-            { klein: "../assets/play/bogen/portrait-6.avif", gross: "../assets/portraits/portrait-6.avif" },
-            { klein: "../assets/play/bogen/portrait-7.avif", gross: "../assets/portraits/portrait-7.avif" },
-            { klein: "../assets/play/bogen/portrait-8.avif", gross: "../assets/portraits/portrait-8.avif" },
-            { klein: "../assets/play/bogen/portrait-9.avif", gross: "../assets/portraits/portrait-9.avif" },
+            { klein: "assets/play/bogen/portrait-1.avif", gross: "assets/portraits/portrait-1.avif" },
+            { klein: "assets/play/bogen/portrait-2.avif", gross: "assets/portraits/portrait-2.avif" },
+            { klein: "assets/play/bogen/portrait-3.avif", gross: "assets/portraits/portrait-3.avif" },
+            { klein: "assets/play/bogen/portrait-4.avif", gross: "assets/portraits/portrait-4.avif" },
+            { klein: "assets/play/bogen/portrait-5.avif", gross: "assets/portraits/portrait-5.avif" },
+            { klein: "assets/play/bogen/portrait-6.avif", gross: "assets/portraits/portrait-6.avif" },
+            { klein: "assets/play/bogen/portrait-7.avif", gross: "assets/portraits/portrait-7.avif" },
+            { klein: "assets/play/bogen/portrait-8.avif", gross: "assets/portraits/portrait-8.avif" },
+            { klein: "assets/play/bogen/portrait-9.avif", gross: "assets/portraits/portrait-9.avif" },
           ],
           alt: "Portraitfotografie von Dennis Gall",
           titelbild: 2, // das erste Querformat: füllt die Kachel
@@ -164,14 +157,14 @@ const CONTENT = {
           id: "hochzeiten",
           titel: "Hochzeiten",
           bilder: [
-            { klein: "../assets/play/bogen/hochzeit-1.avif", gross: "../assets/hochzeiten/hochzeit-1.avif" },
-            { klein: "../assets/play/bogen/hochzeit-2.avif", gross: "../assets/hochzeiten/hochzeit-2.avif" },
-            { klein: "../assets/play/bogen/hochzeit-3.avif", gross: "../assets/hochzeiten/hochzeit-3.avif" },
-            { klein: "../assets/play/bogen/hochzeit-4.avif", gross: "../assets/hochzeiten/hochzeit-4.avif" },
-            { klein: "../assets/play/bogen/hochzeit-5.avif", gross: "../assets/hochzeiten/hochzeit-5.avif" },
-            { klein: "../assets/play/bogen/hochzeit-6.avif", gross: "../assets/hochzeiten/hochzeit-6.avif" },
-            { klein: "../assets/play/bogen/hochzeit-7.avif", gross: "../assets/hochzeiten/hochzeit-7.avif" },
-            { klein: "../assets/play/bogen/hochzeit-8.avif", gross: "../assets/hochzeiten/hochzeit-8.avif" },
+            { klein: "assets/play/bogen/hochzeit-1.avif", gross: "assets/hochzeiten/hochzeit-1.avif" },
+            { klein: "assets/play/bogen/hochzeit-2.avif", gross: "assets/hochzeiten/hochzeit-2.avif" },
+            { klein: "assets/play/bogen/hochzeit-3.avif", gross: "assets/hochzeiten/hochzeit-3.avif" },
+            { klein: "assets/play/bogen/hochzeit-4.avif", gross: "assets/hochzeiten/hochzeit-4.avif" },
+            { klein: "assets/play/bogen/hochzeit-5.avif", gross: "assets/hochzeiten/hochzeit-5.avif" },
+            { klein: "assets/play/bogen/hochzeit-6.avif", gross: "assets/hochzeiten/hochzeit-6.avif" },
+            { klein: "assets/play/bogen/hochzeit-7.avif", gross: "assets/hochzeiten/hochzeit-7.avif" },
+            { klein: "assets/play/bogen/hochzeit-8.avif", gross: "assets/hochzeiten/hochzeit-8.avif" },
           ],
           alt: "Hochzeitsfotografie von Dennis Gall",
         },
@@ -179,10 +172,10 @@ const CONTENT = {
           id: "business",
           titel: "Business",
           bilder: [
-            { klein: "../assets/play/bogen/business-1.avif", gross: "../assets/business/business-1.avif" },
-            { klein: "../assets/play/bogen/business-2.avif", gross: "../assets/business/business-2.avif" },
-            { klein: "../assets/play/bogen/business-3.avif", gross: "../assets/business/business-3.avif" },
-            { klein: "../assets/play/bogen/business-4.avif", gross: "../assets/business/business-4.avif" },
+            { klein: "assets/play/bogen/business-1.avif", gross: "assets/business/business-1.avif" },
+            { klein: "assets/play/bogen/business-2.avif", gross: "assets/business/business-2.avif" },
+            { klein: "assets/play/bogen/business-3.avif", gross: "assets/business/business-3.avif" },
+            { klein: "assets/play/bogen/business-4.avif", gross: "assets/business/business-4.avif" },
           ],
           alt: "Businessfotografie von Dennis Gall",
         },
@@ -192,7 +185,7 @@ const CONTENT = {
           id: "digital",
           titel: "Foto trifft KI",
           satz: "Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.",
-          bilder: [{ klein: "../assets/play/bogen/foto-trifft-ki.avif", gross: "../assets/digitaldesign/digitaldesign.avif" }],
+          bilder: [{ klein: "assets/play/bogen/foto-trifft-ki.avif", gross: "assets/digitaldesign/digitaldesign.avif" }],
           alt: "Portrait mit KI-generierten Elementen von Dennis Gall",
         },
       ],
@@ -221,7 +214,7 @@ const CONTENT = {
            schein   Farbe, die das Display auf die Bank wirft
 
          Texte von Clawd und PSD-Plugin wörtlich aus den Bildunterschriften
-         der Startseite, der vom Panel aus der README des Projekts, der
+         der alten Startseite, der vom Panel aus der README des Projekts, der
          Satz zum Gehäuse von Dennis. */
       objekte: [
         {
@@ -231,13 +224,13 @@ const CONTENT = {
           tag: "Tool & 3D-Druck",
           text: "Ein Schreibtisch-Begleiter aus selbst modelliertem 3D-Druck-Gehäuse und eigenem Tool: Das Mini-Display zeigt die aktuelle Claude-Nutzung — und das Maskottchen Clawd verzieht je nach verbleibendem Kontingent das Gesicht. Anzeigen, Maskottchen und Wetterdaten lassen sich direkt über eine kleine Weboberfläche auf dem Gerät einstellen.",
           link: { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/clawd-meter" },
-          bild: "../assets/play/werkbank/clawd.avif",
+          bild: "assets/play/werkbank/clawd.avif",
           mass: [825, 555],
           breit: 66,
           anzeige: { x: 21.45, y: 14.05, w: 53.33, h: 57.48 },
           schein: "#ff8a4c",
           geraet: "clawd",
-          foto: { bild: "../assets/play/werkbank/clawd-foto.avif", mass: [640, 360], label: "Das echte Gerät", alt: "Foto des Clawd Meter auf einem dunklen Holztisch: oranges Gehäuse aus dem 3D-Drucker, leuchtendes Display mit zwei Augen" },
+          foto: { bild: "assets/play/werkbank/clawd-foto.avif", mass: [640, 360], label: "Das echte Gerät", alt: "Foto des Clawd Meter auf einem dunklen Holztisch: oranges Gehäuse aus dem 3D-Drucker, leuchtendes Display mit zwei Augen" },
         },
         {
           id: "panel",
@@ -245,20 +238,20 @@ const CONTENT = {
           titel: "Launch Panel",
           tag: "ESP32-Touchpanel",
           text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten. Das passende Gehäuse dazu ist selbst in 3D modelliert.",
-          bild: "../assets/play/werkbank/panel.avif",
+          bild: "assets/play/werkbank/panel.avif",
           mass: [1242, 1232],
           breit: 64,
           anzeige: { x: 13.12, y: 5.68, w: 56.44, h: 55.84, form: "polygon(0.71% 0, 99.57% 0, 100% 100%, 0 100%)" },
           schein: "#7fe3a6",
           geraet: "seiten",
           seiten: [
-            { label: "Home", bild: "../assets/play/werkbank/panel-home.avif", alt: "Startseite des Panels: große Uhr, drei Termine auf einer Zeitleiste, Status „Claude bereit“, Mikrofon-Taste und Musiksteuerung" },
-            { label: "Sessions", bild: "../assets/play/werkbank/panel-sessions.avif", alt: "Liste von drei Claude-Sessions: eine arbeitet, eine wartet auf Freigabe, eine ist fertig" },
-            { label: "Shortcuts", bild: "../assets/play/werkbank/panel-shortcuts.avif", alt: "Neun Kacheln mit App-Symbolen zum Starten von Programmen" },
-            { label: "Timer", bild: "../assets/play/werkbank/panel-timer.avif", alt: "Fokus-Timer: ein Ring zeigt 17:31 von 25 Minuten, darunter Vorgaben von 5 bis 45 Minuten" },
-            { label: "Freigabe", bild: "../assets/play/werkbank/panel-freigabe.avif", alt: "Claude fragt „Plan freigeben?“ mit den Schritten des Plans und den Tasten Terminal, Ablehnen und Freigeben" },
+            { label: "Home", bild: "assets/play/werkbank/panel-home.avif", alt: "Startseite des Panels: große Uhr, drei Termine auf einer Zeitleiste, Status „Claude bereit“, Mikrofon-Taste und Musiksteuerung" },
+            { label: "Sessions", bild: "assets/play/werkbank/panel-sessions.avif", alt: "Liste von drei Claude-Sessions: eine arbeitet, eine wartet auf Freigabe, eine ist fertig" },
+            { label: "Shortcuts", bild: "assets/play/werkbank/panel-shortcuts.avif", alt: "Neun Kacheln mit App-Symbolen zum Starten von Programmen" },
+            { label: "Timer", bild: "assets/play/werkbank/panel-timer.avif", alt: "Fokus-Timer: ein Ring zeigt 17:31 von 25 Minuten, darunter Vorgaben von 5 bis 45 Minuten" },
+            { label: "Freigabe", bild: "assets/play/werkbank/panel-freigabe.avif", alt: "Claude fragt „Plan freigeben?“ mit den Schritten des Plans und den Tasten Terminal, Ablehnen und Freigeben" },
           ],
-          foto: { bild: "../assets/play/werkbank/panel-teile.avif", mass: [640, 360], label: "Gehäuse, gerendert", alt: "Rendering der Gehäuseteile nebeneinander: Rahmen für das Display, Sockel mit Ablagefach und oranger Drehknopf" },
+          foto: { bild: "assets/play/werkbank/panel-teile.avif", mass: [640, 360], label: "Gehäuse, gerendert", alt: "Rendering der Gehäuseteile nebeneinander: Rahmen für das Display, Sockel mit Ablagefach und oranger Drehknopf" },
         },
         {
           id: "psd",
@@ -267,15 +260,15 @@ const CONTENT = {
           tag: "Figma-Plugin",
           text: "Ein Figma-Plugin, das den Bruch zwischen Figma und Photoshop schließt: Es überträgt Layouts in beide Richtungen — samt Textstilen, Vektoren, Verläufen, Masken, Effekten und Ebenenstruktur.",
           link: { label: "Plugin bei Figma ↗", href: "https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" },
-          bild: "../assets/play/werkbank/monitor.avif",
+          bild: "assets/play/werkbank/monitor.avif",
           mass: [588, 974],
           breit: 40,
           anzeige: { x: 8.33, y: 4.41, w: 82.82, h: 72.79 },
           schein: "#b8e1e6",
           geraet: "fenster",
           fenster: [
-            { label: "Export", bild: "../assets/play/werkbank/psd-export.avif", grund: "#fffefb", alt: "Fenster des Plugins beim Export: Artboards auswählen, Umfang, Modus, Skalierung und DPI einstellen, als PSD exportieren" },
-            { label: "Import", bild: "../assets/play/werkbank/psd-import.avif", grund: "#1f1f20", alt: "Fenster des Plugins beim Import: Vorschau der PSD-Datei mit Maßen und Ebenenzahl, fehlende Schrift ersetzen, nach Figma importieren" },
+            { label: "Export", bild: "assets/play/werkbank/psd-export.avif", grund: "#fffefb", alt: "Fenster des Plugins beim Export: Artboards auswählen, Umfang, Modus, Skalierung und DPI einstellen, als PSD exportieren" },
+            { label: "Import", bild: "assets/play/werkbank/psd-import.avif", grund: "#1f1f20", alt: "Fenster des Plugins beim Import: Vorschau der PSD-Datei mit Maßen und Ebenenzahl, fehlende Schrift ersetzen, nach Figma importieren" },
           ],
         },
       ],
@@ -283,6 +276,7 @@ const CONTENT = {
 
     {
       id: "ueber",
+      alias: ["ueber-mich", "leistungen", "werdegang"],
       num: "03",
       label: "über mich",
       ground: "paper",
@@ -293,22 +287,21 @@ const CONTENT = {
       paragraphs: [
         {
           text: "Hinter der Kamera gilt meine Leidenschaft den Menschen: Portraits, Hochzeiten und Business-Fotografie, die echte Momente festhält statt gestellter Bilder.",
-          objects: [{ after: "Hochzeiten", asset: "../assets/play/obj-ring.webp", alt: "Ehering" }],
+          objects: [{ after: "Hochzeiten", asset: "assets/play/obj-ring.webp", alt: "Ehering" }],
         },
         {
           text: "Zehn Jahre Art Direction und Teamleitung, dann Creatives für Marken wie TEDi, Huawei und E.ON — heute baue ich nutzerzentrierte KI-Anwendungen an der Schnittstelle von Design und Software Engineering.",
-          objects: [{ after: "KI-Anwendungen", asset: "../assets/play/obj-funke.webp", alt: "Funke" }],
+          objects: [{ after: "KI-Anwendungen", asset: "assets/play/obj-funke.webp", alt: "Funke" }],
         },
         {
           text: "Was mich antreibt: verschiedene Kunstformen zu verschmelzen — analog und digital, Handwerk und KI — und daraus Dinge zu bauen, die es so noch nicht gab.",
-          objects: [{ after: "bauen", asset: "../assets/play/obj-drucker.webp", alt: "3D-Drucker" }],
+          objects: [{ after: "bauen", asset: "assets/play/obj-drucker.webp", alt: "3D-Drucker" }],
         },
       ],
-      /* Leistungen und Werdegang in Kurzform. Ausführlich stehen sie auf
-         der Startseite; ändert sich dort etwas, dann auch hier. */
+      /* Leistungen und Werdegang in Kurzform, ausführlich auf LinkedIn. */
       ausweis: {
         name: "Dennis Gall",
-        bild: "../assets/play/ausweis.webp",
+        bild: "assets/play/ausweis.webp",
         alt: "Dennis als 3D-Figur, Portrait",
         bereiche: [
           { titel: "Fotografie", text: "Portraits, Hochzeiten, Business" },
@@ -330,25 +323,41 @@ const CONTENT = {
 
     {
       id: "hallo",
+      alias: ["kontakt"],
       num: "04",
       label: "sag hallo",
-      ground: "paper",
+      ground: "dark", // schließt den Bogen zur Kamera
       handoff: null, // Ende
-      /* Gleiche Füll-Mechanik wie Teil 03. */
-      heading: "Lass uns etwas Großes schaffen.",
-      text: "Schreib mir, wenn du etwas vorhast — oder sag einfach hallo.",
+      wort: ["Sag", "hallo."],
+      kopf: {
+        gesicht: "assets/play/finale-kopf.webp",
+        augen: "assets/play/finale-augen.webp",
+        iris: "assets/play/finale-iris.webp",
+      },
+      frage: "Was hast du vor?",
+      /* Betreff und erste Zeile der Mail, die sich öffnet. */
+      anliegen: [
+        { label: "Portrait", betreff: "Anfrage: Portrait", text: "Hi Dennis,\n\nich habe etwas vor: ein Portrait.\n\n" },
+        { label: "Hochzeit", betreff: "Anfrage: Hochzeit", text: "Hi Dennis,\n\nich habe etwas vor: eine Hochzeit.\n\n" },
+        { label: "Business", betreff: "Anfrage: Business", text: "Hi Dennis,\n\nich habe etwas vor: Business-Fotos.\n\n" },
+        { label: "KI-Projekt", betreff: "Anfrage: KI-Projekt", text: "Hi Dennis,\n\nich habe etwas vor: ein KI-Projekt.\n\n" },
+        { label: "Einfach hallo", betreff: "Hallo!", text: "Hi Dennis,\n\n" },
+      ],
       mail: "mail@dennisgall.de",
-      instagram: { label: "@monsieurfux", href: "https://www.instagram.com/monsieurfux" },
-      telefon: { label: "+49 176 61 61 86 76", href: "tel:+4917661618676", note: "Auftragsanfragen bitte per E-Mail" },
-      /* Der Ausgang. */
-      backlink: { label: "Zur Startseite mit allen Arbeiten", href: "/" },
+      hinweis: "Auftragsanfragen bitte per E-Mail",
+      kopieren: { vorher: "Kopieren", nachher: "Kopiert ✓" },
+      links: [
+        { label: "Instagram", href: "https://www.instagram.com/monsieurfux" },
+        { label: "LinkedIn", href: "https://www.linkedin.com/in/dennis-gall/" },
+        { label: "+49 176 61 61 86 76", href: "tel:+4917661618676" },
+      ],
     },
   ],
 
   /* Flipbook — die 45 Frames der Kopfdrehung (Durchgang 2).
      turn00 schaut nach links, turn44 nach rechts. */
   flipbook: {
-    dir: "../assets/play/",
+    dir: "assets/play/",
     prefix: "turn",
     pad: 2,
     count: 45,                 // turn00 … turn44
@@ -373,8 +382,8 @@ const CONTENT = {
   },
 
   rechtliches: [
-    { label: "Impressum", href: "../impressum.html" },
-    { label: "Datenschutz", href: "../datenschutz.html" },
+    { label: "Impressum", href: "impressum.html" },
+    { label: "Datenschutz", href: "datenschutz.html" },
   ],
 
   copyright: "© 2026 Dennis Gall — gebaut in Köln",

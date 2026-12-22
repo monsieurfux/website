@@ -5,7 +5,7 @@
    ═══════════════════════════════════════════════════════════════ */
 
 :root {
-  /* Aus style.css übernommen — eine Marke, zwei Seiten */
+  /* Die Marke. seiten.css (Impressum, Datenschutz, 404) wiederholt sie. */
   --bg: #0a0a0c;
   --ink: #f4f1f2;
   --ink-muted: rgba(244, 241, 242, 0.62);
@@ -22,9 +22,8 @@
   --accent-paper: #ff3388;
   --accent-ink: #d00057;
 
-  /* NEU und der einzige neue Wert: Die Startseite hat keinen hellen
-     Grund. Die Story braucht ihn, weil der ganze Bogen hell → dunkel →
-     hell daran hängt (Guide Kap. 02).
+  /* Der helle Grund. Der ganze Bogen hell → dunkel → hell → dunkel
+     hängt daran (Guide Kap. 02).
 
      Abgeleitet aus dem Markenakzent: 6% #ff3d8e in warmem Weiss. Der
      erste Versuch (#f2ede6) war ein beliebiges Creme — heller UND
@@ -150,17 +149,6 @@ body[data-ground="dark"] .part__heading em { color: var(--accent); }
 }
 body[data-ground="dark"] .part__hint { color: var(--ink-muted); }
 
-.part__backlink {
-  margin-top: 1.4rem;
-  display: inline-block;
-  width: fit-content;
-  border-bottom: 1px solid currentColor;
-  padding-bottom: 2px;
-  text-decoration: none;
-  font-size: 0.9rem;
-}
-.part__backlink:hover { color: var(--accent); border-color: var(--accent); }
-
 /* Platzhalter, solange die Assets aus Durchgang 1–7 fehlen.
    Bewusst sichtbar: ein leeres Feld verschleiert, was noch fehlt. */
 .stub {
@@ -177,20 +165,182 @@ body[data-ground="dark"] .stub {
 }
 .stub b { display: block; margin-bottom: 0.3rem; color: var(--accent); }
 
-/* ---------- Mail und Links in Teil 04 ---------- */
+/* Kurzfassung ohne JavaScript, steht im noscript von index.html. */
+.ohne { padding: 3rem var(--gut); max-width: 44rem; display: grid; gap: 1.2rem; }
+.ohne__name { font-size: 2.6rem; font-weight: 700; letter-spacing: -0.04em; line-height: 1; }
+.ohne ul { padding-left: 1.2rem; }
 
-.hallo__mail {
-  display: inline-block;
-  font-size: clamp(1.1rem, 3vw, 2rem);
-  letter-spacing: -0.02em;
-  text-decoration: none;
-  border-bottom: 2px solid var(--accent);
-  padding-bottom: 3px;
-  width: fit-content;
+/* Sprungmarken der alten Startseite, siehe `alias` in content.js. */
+.marke { position: absolute; top: 0; }
+
+/* ---------- Das Finale (Teil 04) ----------
+   Bewegt wird in finale.js. Auf breiten Schirmen steht alles um den Kopf
+   herum, auf hohen untereinander: Wort, Kopf, Knöpfe. */
+.part--finale {
+  --hoehe: max(100svh, 560px);
+  --kopf: min(84svh, 57vw);
+  height: var(--hoehe);
+  min-height: 0;
+  padding: 0;
+  overflow: clip;
+  display: block;
 }
-.hallo__rows { display: grid; gap: 0.5rem; margin-top: 1.4rem; }
-.hallo__rows a { text-decoration: none; border-bottom: 1px solid currentColor; }
-.hallo__rows a:hover { color: var(--accent); border-color: var(--accent); }
+.part--finale .part__num { position: absolute; left: var(--gut); top: 2.2rem; }
+.finale__licht {
+  position: absolute;
+  left: 50%;
+  bottom: -14%;
+  width: calc(var(--kopf) * 1.5);
+  aspect-ratio: 1.25;
+  transform: translateX(-50%);
+  background: radial-gradient(closest-side, rgba(222, 38, 112, 0.95), rgba(140, 22, 74, 0.6) 48%, rgba(60, 10, 35, 0.25) 74%, transparent);
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+}
+body[data-ground="dark"] .finale__licht { opacity: 1; }
+.finale__wort {
+  position: absolute;
+  inset: 4.4rem 0 auto;
+  text-align: center;
+  white-space: nowrap;
+  font-weight: 700;
+  font-size: min(21.5vw, 38svh);
+  line-height: 0.8;
+  letter-spacing: -0.065em;
+}
+.finale__wort span { display: inline-block; }
+.finale__auftritt {
+  position: absolute;
+  left: 50%;
+  bottom: 0;
+  width: var(--kopf);
+  aspect-ratio: 1512 / 1270;
+  transform: translateX(-50%);
+}
+.finale__kopf { position: absolute; inset: 0; transform-origin: 50% 100%; }
+.finale__kopf img { position: absolute; max-width: none; user-select: none; -webkit-user-select: none; }
+.finale__gesicht { inset: 0; width: 100%; height: 100%; }
+.finale__augen { left: 31.217%; top: 47.087%; width: 37.5%; }
+.finale__iris { width: 6.24%; top: 52.165%; }
+.finale__iris--links { left: 38.018%; }
+.finale__iris--rechts { left: 55.831%; top: 52.454%; }
+.finale__glanz { position: absolute; width: 1.02%; aspect-ratio: 1; border-radius: 50%; background: rgba(252, 250, 250, 0.94); top: 53.78%; }
+.finale__glanz--links { left: 41.82%; }
+.finale__glanz--rechts { left: 59.63%; top: 54.07%; }
+/* Die Lider hängen hinter dem Gesicht über der Öffnung. */
+.finale__lid {
+  position: absolute;
+  top: 51.2%;
+  width: 11.4%;
+  height: 9.7%;
+  background: linear-gradient(#b97a58, #dda482 82%);
+  border-bottom: calc(var(--kopf) * 0.0052) solid #2a1710;
+  border-radius: 0 0 50% 50% / 0 0 34% 34%;
+  transform: translateY(-104%);
+  clip-path: inset(0 0 -20% 0);
+}
+.finale__lid--links { left: 34.7%; }
+.finale__lid--rechts { left: 54.2%; top: 51.5%; }
+/* Am unteren Rand läuft das Licht aus. */
+.part--finale::after {
+  content: "";
+  position: absolute;
+  inset: auto 0 0;
+  height: calc(var(--kopf) * 0.24);
+  background: linear-gradient(transparent, var(--bg) 92%);
+  opacity: 0;
+  transition: opacity 900ms var(--ease-out);
+  pointer-events: none;
+}
+body[data-ground="dark"] .part--finale::after { opacity: 1; }
+
+.finale__tun, .finale__wege { position: absolute; z-index: 1; bottom: 4rem; }
+.finale__tun { left: var(--gut); width: min(22rem, 27vw); }
+.finale__wege { right: var(--gut); display: grid; justify-items: end; gap: 0.75rem; }
+.finale__frage { font-size: 1.25rem; font-weight: 600; letter-spacing: -0.01em; margin-bottom: 0.8rem; }
+.finale__wahl { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+.finale__wahl button, .finale__kopie {
+  min-height: 44px;
+  padding: 0 1.05rem;
+  border-radius: 99px;
+  border: 1px solid var(--ink-muted);
+  font-size: 0.95rem;
+  font-weight: 500;
+  white-space: nowrap;
+  transition: background-color 180ms, border-color 180ms, color 180ms;
+}
+.finale__wahl button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.finale__post { display: flex; gap: 0.5rem; align-items: center; }
+.finale__mail {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 54px;
+  padding: 0 1.5rem;
+  border-radius: 99px;
+  background: var(--accent);
+  color: var(--bg);
+  font-size: 1.25rem;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  text-decoration: none;
+  transition: background-color 180ms;
+}
+.finale__kopie { min-height: 54px; min-width: 6.9em; }
+@media (hover: hover) {
+  .finale__wahl button:hover, .finale__kopie:hover { border-color: var(--accent); }
+  .finale__mail:hover { background: #ff6aa9; }
+}
+.finale__betreff { letter-spacing: 0; text-transform: none; font-size: 0.8125rem; color: var(--ink-muted); }
+.finale__links { display: flex; flex-wrap: wrap; gap: 0.3rem 1.3rem; justify-content: flex-end; font-size: 0.95rem; }
+.finale__links a { padding: 0.62rem 0; text-decoration: underline; text-decoration-color: var(--ink-muted); text-underline-offset: 0.3em; }
+.finale__links a:hover { text-decoration-color: var(--accent); }
+/* Während es noch hell ist, sind auch die Knöpfe dunkel auf hell. */
+body[data-ground="paper"] .finale__betreff { color: var(--paper-ink-muted); }
+body[data-ground="paper"] .finale__wahl button { border-color: var(--paper-ink-muted); }
+
+/* Ist neben dem Kopf wenig Platz, rückt der Kopierknopf unter die Mail. */
+@media (max-width: 1199px) and (min-aspect-ratio: 1/1) {
+  .finale__post { flex-direction: column; align-items: flex-end; }
+  .finale__kopie { min-height: 44px; }
+  .finale__links { max-width: 14rem; }
+  .finale__betreff { max-width: 16rem; text-align: right; }
+}
+@media (max-aspect-ratio: 1/1) {
+  .part--finale {
+    --kopf: min(112vw, 47svh);
+    --wort: min(35vw, 17.5svh);
+    height: auto;
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 4.8rem var(--gut) 2rem;
+    gap: 0;
+  }
+  .part--finale .part__num { top: 1.6rem; }
+  .finale__licht {
+    top: calc(4.8rem + var(--wort) * 1.6 + var(--kopf) * 0.36);
+    bottom: auto;
+    width: calc(var(--kopf) * 1.75);
+    transform: translate(-50%, -50%);
+  }
+  .finale__wort { position: static; font-size: var(--wort); }
+  .finale__wort span { display: block; }
+  .finale__auftritt { position: relative; left: auto; bottom: auto; flex: none; margin-top: calc(var(--kopf) * -0.11); transform: none; }
+  .part--finale::after { display: none; } /* das Licht endet hier von selbst */
+  .finale__tun, .finale__wege { position: relative; inset: auto; width: 100%; }
+  .finale__tun { margin-top: 0.4rem; }
+  .finale__frage { text-align: center; margin-bottom: 0.7rem; }
+  .finale__wahl { justify-content: center; gap: 0.45rem; }
+  .finale__wege { justify-items: center; margin-top: 1.1rem; gap: 0.6rem; }
+  .finale__post { width: 100%; max-width: 27rem; }
+  .finale__mail { flex: 1; min-width: 0; padding: 0 0.6rem; font-size: clamp(0.95rem, 4.5vw, 1.12rem); }
+  .finale__links { justify-content: center; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .finale__licht, .part--finale::after, .finale__wahl button, .finale__kopie, .finale__mail { transition: none; }
+}
 
 /* ---------- Footer: Impressum und Datenschutz ----------
    Der Guide sieht das nicht vor, weil Vivian es nicht braucht. In

@@ -42,13 +42,6 @@ const hint = (part) => {
   return wrap;
 };
 
-const backlink = (b) => {
-  if (!b) return null;
-  const a = el("a", "part__backlink", b.label);
-  a.href = b.href;
-  return a;
-};
-
 const add = (parent, node) => { if (node) parent.appendChild(node); };
 
 /* ---------- Absätze, die sich Wort für Wort füllen ----------
@@ -1140,29 +1133,7 @@ const builders = {
 
   hallo(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
-    add(sec, el("h2", "part__heading", p.heading));
-
-    /* Dieselbe Fuell-Mechanik wie Teil 03. Ohne Objekte — das Ende darf ruhig sein. */
-    const satz = absatz(p.text, null);
-    sec.appendChild(satz);
-    fuellenBeimScrollen([satz]);
-
-    const mail = el("a", "hallo__mail", p.mail);
-    mail.href = `mailto:${p.mail}`;
-    sec.appendChild(mail);
-
-    const rows = el("div", "hallo__rows");
-    const ig = el("a", null, p.instagram.label);
-    ig.href = p.instagram.href; ig.target = "_blank"; ig.rel = "noopener";
-    rows.appendChild(ig);
-
-    const tel = el("a", null, p.telefon.label);
-    tel.href = p.telefon.href;
-    rows.appendChild(tel);
-    rows.appendChild(el("span", "mono", p.telefon.note));
-    sec.appendChild(rows);
-
-    add(sec, backlink(p.backlink));
+    finale(sec, p);
   },
 };
 
@@ -1179,6 +1150,11 @@ for (const p of CONTENT.parts) {
   const label = el("h2", "sr", p.label);
   label.id = `${p.id}-label`;
   sec.appendChild(label);
+  for (const a of p.alias || []) {
+    const marke = el("i", "marke");
+    marke.id = a;
+    sec.appendChild(marke);
+  }
 
   /* Sektion ERST einhaengen, dann fuellen: `loading="lazy"` greift nur
      bei Bildern, die im Dokument haengen. An einem losgeloesten <img>
@@ -1198,9 +1174,6 @@ for (const r of CONTENT.rechtliches) {
   a.href = r.href;
   fl.appendChild(a);
 }
-/* Kein zweiter Startseiten-Link hier: den trug der Footer, solange
-   Teil 04 keinen eigenen Ausgang hatte. Seit Durchgang 8 steht der
-   benannte Weg zurueck sechs Zeilen darueber im Inhalt. */
 foot.appendChild(fl);
 main.appendChild(foot);
 
@@ -1226,7 +1199,7 @@ new IntersectionObserver(([e]) => {
    der ganzen Seite. Der Wechsel selbst liegt im CSS auf `body` (900 ms),
    hier faellt nur die Entscheidung, welcher Grund gilt. Teil 01 wird
    mittendrin dunkel, beim Heranfahren an die Kamera (`grundwechsel`),
-   vor Teil 03 wird es wieder hell: so schliesst sich der Bogen. */
+   Teil 03 ist hell, und am Schluss geht das Licht noch einmal aus. */
 
 const parts = [...document.querySelectorAll(".part")];
 let queued = false;
@@ -1249,3 +1222,9 @@ addEventListener("scroll", () => {
 addEventListener("resize", updateGround, { passive: true });
 addEventListener("grundwechsel", updateGround);
 updateGround();
+
+/* Links mit Sprungmarke: Der Browser springt, bevor die Schriften da sind,
+   danach stimmt die Stelle nicht mehr. Beim Zurückgehen gilt die alte. */
+if (location.hash.length > 1 && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+  document.fonts.ready.then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" }));
+}
