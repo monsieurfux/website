@@ -732,6 +732,9 @@ Zahlen (`--tag`, `--glut`), danach 2 Bilder wie in der alten Fassung.
 fast neutral statt magenta. `korn.webp` löst die Farbstufen im Verlauf auf. Es liegt
 im Schatten selbst (hinter ihm wirkt es nicht) und nur auf Geräten mit Maus.
 
+**Texte auf dem Handy:** hochkant untereinander statt nebeneinander (Dennis: „fehlt mir
+… die Zuordnung“). Quer und am Desktop unverändert links und rechts der Figur.
+
 **Schriftzug auf der Kamera:** im Film Bild für Bild ersetzt (17 bis 70), nicht neu
 generiert. Vorbild ist die digitale M: roter Punkt mit Schreibschrift, LEICA auf dem
 Objektivring, links auf der Deckplatte nichts.
