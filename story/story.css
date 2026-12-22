@@ -48,7 +48,7 @@
 
 * { margin: 0; padding: 0; box-sizing: border-box; }
 
-html { scroll-behavior: smooth; }
+html.sanft { scroll-behavior: smooth; }
 
 body {
   background: var(--paper);
@@ -392,7 +392,7 @@ body[data-ground="dark"] .legal { background: var(--bg); color: var(--ink-muted)
    kein weicher Grundwechsel, kein Smooth-Scroll. */
 
 @media (prefers-reduced-motion: reduce) {
-  html { scroll-behavior: auto; }
+  html.sanft { scroll-behavior: auto; }
   body { transition: none; }
 }
 
@@ -1439,6 +1439,12 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
 .stapel { display: grid; }
 .stapel > * { grid-area: 1 / 1; transition: opacity 350ms var(--ease-out); }
 .stapel > [data-weg] { visibility: hidden; opacity: 0; transition: none; }
+/* Untereinander bestimmt nur das sichtbare Gerät die Höhe. Sonst hält der
+   längste Text unter den kürzeren eine Lücke offen. */
+@media (max-width: 51.99rem) {
+  .stapel { position: relative; }
+  .stapel > [data-weg] { position: absolute; inset: 0 0 auto; }
+}
 
 .regler {
   display: grid;
@@ -1531,7 +1537,10 @@ body[data-ground="paper"] .werk__link { color: var(--accent-ink); }
   margin-top: 1.4rem;
   color: var(--ink-muted);
 }
-.werk__foto img { width: 9.5rem; border-radius: 2px; }
+/* Feste Höhe: Ohne `src` zeigt der Browser den Alternativtext, der ist
+   höher oder flacher als das Foto. Dann verschiebt sich beim Laden alles
+   darunter. */
+.werk__foto img { width: 9.5rem; height: calc(9.5rem * var(--hoch)); overflow: hidden; color: transparent; border-radius: 2px; }
 body[data-ground="paper"] .werk__foto { color: var(--paper-ink-muted); }
 
 @media (min-width: 52rem) {

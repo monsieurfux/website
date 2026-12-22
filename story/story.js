@@ -1129,6 +1129,7 @@ const builders = {
         fi.alt = o.foto.alt;
         fi.decoding = "async";
         [fi.width, fi.height] = o.foto.mass;
+        fi.style.setProperty("--hoch", o.foto.mass[1] / o.foto.mass[0]);
         f.append(fi, el("figcaption", "mono", o.foto.label));
         text.appendChild(f);
       }
@@ -1245,7 +1246,12 @@ addEventListener("grundwechsel", updateGround);
 updateGround();
 
 /* Links mit Sprungmarke: Der Browser springt, bevor die Schriften da sind,
-   danach stimmt die Stelle nicht mehr. Beim Zurückgehen gilt die alte. */
-if (location.hash.length > 1 && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
-  document.fonts.ready.then(() => document.getElementById(location.hash.slice(1))?.scrollIntoView({ behavior: "instant" }));
-}
+   danach stimmt die Stelle nicht mehr. Beim Zurückgehen gilt die alte.
+   Sanft scrollt die Seite erst danach: Sonst fährt der Browser noch zur
+   Marke, während hier gesprungen wird, und schiebt die Seite zu weit. */
+document.fonts.ready.then(() => {
+  if (location.hash.length > 1 && performance.getEntriesByType("navigation")[0]?.type === "navigate") {
+    document.getElementById(location.hash.slice(1))?.scrollIntoView();
+  }
+  requestAnimationFrame(() => document.documentElement.classList.add("sanft"));
+});
