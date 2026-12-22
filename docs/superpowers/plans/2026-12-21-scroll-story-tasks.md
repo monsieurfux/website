@@ -745,3 +745,27 @@ Leiste von Safari dunkel. War vor dem Umbau schon so.
 **Bekannt:** Auf dem iPhone endet die Figur gerade über der Leiste von Safari. Unter
 einer `sticky`-Fläche malt Safari dort nur den Grund der Seite. War vorher auch so.
 
+---
+
+## Durchgang 15 — Absturz auf dem iPhone
+
+Nach dem Merge von Durchgang 14 hat Chrome auf Dennis' iPhone die Seite zweimal neu
+geladen und dann aufgegeben.
+
+**Ursache (gemessen; mit der Korrektur läuft die Seite auf Dennis' iPhone):** Safari legt eine eigene Ebene
+in Layoutgröße mal Pixeldichte an. Ein `transform`, das verkleinert, zählt dabei nicht.
+Die Bilder standen in Pixeln der Figur im Layout (Schatten 3752 x 3336), und die
+Einblendung des Schattens machte daraus beim Laden eigene Ebenen.
+
+| Grafikspeicher (IOSurface) | Spitze beim Laden |
+|---|---|
+| Durchgang 14 | 1.890 MB |
+| davor | 848 MB |
+| jetzt | 284 MB, ganze Seite höchstens 290 MB |
+
+**Behoben:** `.kam__koerper` trägt die großen Bilder in einem Viertel der Größe (`KLEIN`),
+`.kam__figur` hat keine eigene Fläche mehr, der Schatten blendet über `--tag` ein.
+
+**So messen:** im Simulator `vmmap -w <pid von WebKit.GPU>` und die Zeilen `IOSurface`
+summieren. Die üblichen Speicherzähler zeigen diese Flächen dort nicht an. Die Spitze
+dauert unter einer Sekunde, also dicht messen.
