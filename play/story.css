@@ -455,13 +455,7 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 @property --tag { syntax: "<number>"; inherits: true; initial-value: 1; }
 @property --glut { syntax: "<number>"; inherits: true; initial-value: 0; }
 
-/* Das Korn ist nicht zu sehen. Es löst die Farbstufen auf, die der weiche
-   Schatten auf der hellen Wand sonst als Streifen zeigt. */
-.kam {
-  background: url("../assets/play/kamera/korn.webp") 0 0 / 64px;
-  transition: --tag 900ms var(--ease-out), --glut 300ms;
-}
-@media (max-resolution: 1.5dppx) { .kam { background-size: 128px; } }
+.kam { transition: --tag 900ms var(--ease-out), --glut 300ms; }
 body[data-ground="dark"] .kam { --tag: 0; }
 /* Eine Studiolampe geht an: sie zuckt einmal, dann steht sie. */
 body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 120ms linear backwards; }
@@ -485,6 +479,16 @@ body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 12
   translate: calc(var(--lx, 0) * var(--text, 1) * -40px) 0;
 }
 .kam__kante { opacity: max(0.001, var(--glut)); }
+/* Das Korn löst die Farbstufen auf, die ein so weicher Verlauf sonst als
+   Streifen zeigt. Es muss im Schatten liegen, dahinter hilft es nicht, und
+   ein Korn soll etwa ein Bildpunkt sein (die Figur steht bei 0,35).
+   Telefone sind fein genug und sparen sich die Arbeit. */
+@media (hover: hover) {
+  .kam__schatten { background: url("../assets/play/kamera/korn.webp") 0 0 / 180px; }
+}
+@media (hover: hover) and (max-resolution: 1.5dppx) {
+  .kam__schatten { background-size: 360px; }
+}
 .kam.lebt :is(.kam__bild, .kam__nah) { opacity: 0.001; }
 
 .blitz {

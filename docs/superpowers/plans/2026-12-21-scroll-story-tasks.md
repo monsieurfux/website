@@ -729,11 +729,15 @@ eine `opacity`-Blende, bekommt jedes Bild darüber eine eigene Ebene. Jetzt lauf
 Zahlen (`--tag`, `--glut`), danach 2 Bilder wie in der alten Fassung.
 
 **Schatten im Hellen** (Dennis: „der Glow in dem Magenta … unsauber“): jetzt weich und
-fast neutral statt magenta. `korn.webp` löst die Farbstufen im Verlauf auf.
+fast neutral statt magenta. `korn.webp` löst die Farbstufen im Verlauf auf. Es liegt
+im Schatten selbst (hinter ihm wirkt es nicht) und nur auf Geräten mit Maus.
 
 **Schriftzug auf der Kamera:** im Film Bild für Bild ersetzt (17 bis 70), nicht neu
 generiert. Vorbild ist die digitale M: roter Punkt mit Schreibschrift, LEICA auf dem
 Objektivring, links auf der Deckplatte nichts.
+
+**Bekannt:** Scrollt man auf dem iPhone aus dem Dunkeln zurück nach oben, bleibt die
+Leiste von Safari dunkel. War vor dem Umbau schon so.
 
 **Bekannt:** Auf dem iPhone endet die Figur gerade über der Leiste von Safari. Unter
 einer `sticky`-Fläche malt Safari dort nur den Grund der Seite. War vorher auch so.
