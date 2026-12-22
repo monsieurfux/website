@@ -723,8 +723,9 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 .taste--eckig { border-radius: 9px; }
 .taste:hover { box-shadow: 0 0 0 2px rgba(255, 61, 142, 0.55); }
 .taste:active, .taste.druck { background: rgba(255, 61, 142, 0.42); }
-.taste.wahl { background: rgba(255, 61, 142, 0.26); box-shadow: 0 0 0 2px var(--accent); }
-.gedreht .taste.wahl { background: none; box-shadow: none; }
+/* Die Taste der gewählten Serie leuchtet nur, solange das Menü offen und
+   die Kamera nah ist. Bei den Fotos bleibt die Kamera schwarz. */
+.kam.steht:has(.menue.an) .taste.wahl { background: rgba(255, 61, 142, 0.26); box-shadow: 0 0 0 2px var(--accent); }
 .kam__schirm :focus-visible { outline-offset: -3px; }
 
 /* Die Linie, die Teil 02 zurücklässt: aus den Wörtern wird die Oberkante
