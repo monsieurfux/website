@@ -630,7 +630,7 @@ Explosionszeichnung).
 - [x] PSD-Plugin schaltet zwischen den beiden echten Fenstern Export und Import um
 - [x] Der Lichtpunkt aus Teil 03 schaltet das vordere Display ein und wird zu Clawds ✦ ✦
 - [x] „Konfiguration im Browser" geht im Clawd Meter auf, „Foto trifft KI" zieht auf den Kontaktbogen
-- [x] Das dritte Projekt: Fiete Panel, aus den frontalen Renderings des Projekts, fünf Screens zum Durchwischen (Treiber `seiten`)
+- [x] Das dritte Projekt: Launch Panel, aus den frontalen Renderings des Projekts, fünf Screens zum Durchwischen (Treiber `seiten`)
 
 **Geprüft:** Mit echten Klicks und nur per Tastatur bedient. Lichtpunkt auf der
 ganzen Bahn im Bild, Landung mit 0 px Abweichung. Scrollen und Gerätewechsel
@@ -646,7 +646,7 @@ Codeänderung ein. Kontrast eingeschwungen auf beiden Gründen mindestens 4,78:1
 - Clawd blinzelt nur, solange jemand da ist. Fünf Sekunden nach der letzten
   Regung steht er still (WCAG 2.2.2).
 
-**Fiete Panel (22.12.2026):** Wischen folgt dem Finger, blättert ab einem
+**Launch Panel (22.12.2026):** Wischen folgt dem Finger, blättert ab einem
 Drittel der Breite oder bei schnellem Wisch und gibt am ersten und letzten
 Screen nur zäh nach. Ein Wisch löst keinen Klick aus, ein abgebrochener
 (`pointercancel`, also senkrechtes Scrollen) springt zurück. Geprüft mit

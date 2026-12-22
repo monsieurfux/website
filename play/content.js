@@ -219,8 +219,8 @@ const CONTENT = {
         },
         {
           id: "panel",
-          kurz: "Fiete Panel",
-          titel: "Fiete Panel",
+          kurz: "Launch Panel",
+          titel: "Launch Panel",
           tag: "ESP32-Touchpanel",
           text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten.",
           bild: "../assets/play/werkbank/panel.avif",
