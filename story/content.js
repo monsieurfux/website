@@ -103,16 +103,14 @@ const CONTENT = {
           "assets/play/bogen/portrait-6.avif",
           "assets/play/bogen/hochzeit-4.avif",
         ],
-        /* Mitte und Größe der echten Tasten. */
-        serientasten: [[523, 1712], [523, 1794], [523, 1878], [523, 1961]],
+        /* Mitte und Größe der echten Tasten, an den Kanten in `nah`
+           gemessen. Das Rad trägt die vier Pfeile, je ein Viertel. */
+        serientasten: { mass: [60, 41], mitten: [[519.5, 1709], [519.8, 1791.5], [520, 1874.3], [520, 1956.3]] },
         tasten: {
-          zurueck: [1190, 1723, 54],
-          hoch: [1230, 1803, 46],
-          runter: [1230, 1893, 46],
-          links: [1184, 1848, 46],
-          rechts: [1276, 1848, 46],
-          ok: [1230, 1848, 54],
-          lupe: [1190, 1970, 54],
+          zurueck: [1181, 1720.5, 44],
+          rad: [1220, 1844, 118],
+          ok: [1220.4, 1844, 52],
+          lupe: [1180.4, 1964.8, 44],
         },
       },
       /* `schmal`: auf dem Telefon liegen die Kameratasten neben dem

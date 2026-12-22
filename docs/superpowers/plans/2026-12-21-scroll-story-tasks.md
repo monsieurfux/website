@@ -831,3 +831,12 @@ DDG ersetzen: §§ 8 bis 10 DDG regeln etwas anderes als früher im TMG.
 
 **Ausweis:** Er schwang zu stark. Beim schnellen Scrollen jetzt höchstens 13° statt 42°, ruhig
 nach unter einer Sekunde statt nach gut drei (`stoss` und die Dämpfung in `ausweis.js`).
+
+---
+
+## Durchgang 19 — Tastenflächen an der Kamera
+
+Die Flächen saßen links 3, rechts bis zu 10 Figurpixel daneben und waren größer als die
+Tasten. Jetzt stehen in `content.js` die an `nah.avif` gemessenen Kanten, und der Leuchtrand
+liegt innen (`inset`). Die Pfeile sind Viertel des gezeichneten Rads (`.taste--viertel`).
+Wird das Kamerabild ersetzt, müssen diese Maße neu gemessen werden.
