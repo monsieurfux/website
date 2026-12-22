@@ -630,7 +630,7 @@ Explosionszeichnung).
 - [x] PSD-Plugin schaltet zwischen den beiden echten Fenstern Export und Import um
 - [x] Der Lichtpunkt aus Teil 03 schaltet das vordere Display ein und wird zu Clawds ✦ ✦
 - [x] „Konfiguration im Browser" geht im Clawd Meter auf, „Foto trifft KI" zieht auf den Kontaktbogen
-- [ ] Das dritte Projekt: Eintrag in `CONTENT … objekte`, freigestelltes Bild, bei Bedarf ein Treiber in `geraete`
+- [x] Das dritte Projekt: Launch Panel, aus den frontalen Renderings des Projekts, fünf Screens zum Durchwischen (Treiber `seiten`)
 
 **Geprüft:** Mit echten Klicks und nur per Tastatur bedient. Lichtpunkt auf der
 ganzen Bahn im Bild, Landung mit 0 px Abweichung. Scrollen und Gerätewechsel
@@ -645,3 +645,41 @@ Codeänderung ein. Kontrast eingeschwungen auf beiden Gründen mindestens 4,78:1
   `element.click()` wäre das nicht aufgefallen, nur mit echten Mausklicks.
 - Clawd blinzelt nur, solange jemand da ist. Fünf Sekunden nach der letzten
   Regung steht er still (WCAG 2.2.2).
+
+**Launch Panel (22.12.2026):** Wischen folgt dem Finger, blättert ab einem
+Drittel der Breite oder bei schnellem Wisch und gibt am ersten und letzten
+Screen nur zäh nach. Ein Wisch löst keinen Klick aus, ein abgebrochener
+(`pointercancel`, also senkrechtes Scrollen) springt zurück. Geprüft mit
+echter Maus, synthetischem Touch und Tastatur, nicht an einem echten Telefon.
+Die Namen der hinteren Geräte stehen jetzt darüber: bei drei Geräten hat das
+vordere sie auf dem Telefon verdeckt.
+
+- [ ] **Links zum Launch Panel ergänzen,** sobald sie da sind: MakerWorld (Gehäuse)
+      und GitHub (Code). `story.js` baut je Objekt nur ein `link`, für zwei
+      braucht es dort eine Liste
+
+---
+
+## Durchgang 12 — Teil 03 neu: das Portfolio im Kameradisplay ✅
+
+Idee von Dennis: die Fotos dort ansehen, wo ein Fotograf sie ansieht. Ersetzt
+den Kontaktbogen; der lebt als Übersicht im Display weiter.
+
+- [x] Heranfahren an die Kamera, Menü mit vier Serien auf Höhe der vier echten Tasten
+- [x] Übersicht, Einzelbild, Wischen, Steuerkreuz, Tipp holt das Bild auf den ganzen Schirm
+- [x] Telefon: bei Hochformaten dreht sich die Kamera um 90°, das Bild bleibt aufrecht
+- [x] Das Display fällt auf den Lichtpunkt zusammen; Teil 04 übernimmt ihn ohne Sprung
+- [ ] **Menü gestalten:** gefällt noch nicht zu 100 % (Dennis, 22.12.2026). Es steckt
+      allein in `menue()` in `play/kamera.js` und im Block „Das Menü" in `story.css`
+
+**Aufbau:** eigene Datei `play/kamera.js` (Display, Fahrt, Verdrahtung). Alle
+Maße der Kamera stehen in `content.js`, in Pixeln der Figur.
+
+**Bilder:** Figur aus `b8`, Kamera als zweiter, doppelt so feiner Ausschnitt
+darüber (Magnific ultra-sublime 2x, 90 Credits), zusammen 153 KB.
+Kleine Fotos aus `bogen/`, das große Galeriebild lädt erst beim Öffnen.
+
+**Geprüft:** echte Klicks und nur Tastatur, 360 bis 2560 px Breite, Tablet und
+Telefon quer. Drei Läufe durch den Teil: Median 8,3 ms, max 10,4 ms. Beim Laden
+der Seite 0 Kamera-Dateien. Ruhige Fassung im Prüfstand. **Nicht geprüft:** ein
+echtes Telefon.

@@ -105,76 +105,112 @@ const CONTENT = {
       num: "03",
       label: "fotografie",
       ground: "dark",
-      handoff: "Die Bilder ziehen sich auf einen Lichtpunkt zusammen, der das Display in Teil 04 einschaltet.",
+      handoff: "Das Kameradisplay fällt auf einen Lichtpunkt zusammen, der das Display in Teil 04 einschaltet.",
       heading: "Fotografie",
-      /* Teil 03 ist ein Kontaktbogen: die Bilder liegen klein nebeneinander
-         und entwickeln sich, wo der Zeiger hinkommt (Dunkelkammer).
+      /* Teil 03 ist die Kamera aus Teil 01, von hinten: ihr Display zeigt
+         ein Menü mit den Serien, darunter Übersicht und Einzelbild.
 
-         Deshalb NICHT die Galeriebilder aus assets/<serie>/, sondern
-         Blätter in Bogengröße: lange Kante 700px, avifenc -q 52. 21 Stück,
-         377 KB statt 2328 KB — und bei ~350px Darstellung auf 2x-Schirmen
-         immer noch sauber. Erzeugt aus genau denselben Dateien:
-           assets/portraits/  assets/hochzeiten/  assets/business/
-         Die Originale bleiben unangetastet und liegen weiter im Repo. */
+         Je Bild zwei Dateien: `klein` (lange Kante 700px) für Menü und
+         Übersicht, `gross` (das Galeriebild der Startseite) erst, wenn
+         jemand das Bild wirklich öffnet.
+
+         Vier Serien, weil neben dem Display vier Tasten sitzen. Eine
+         fünfte bekäme eine Menüzeile, aber keine Taste.
+
+         Alle Maße unten in Pixeln der Figur (1752 x 2336). */
+      kamera: {
+        bild: "../assets/play/kamera/figur.avif",
+        alt: "Dennis als 3D-Figur hält eine schwarze Kamera mit dem Display nach vorn",
+        mass: [1752, 2336],
+        /* Derselbe Ausschnitt doppelt so fein, liegt genau darüber. */
+        nah: { bild: "../assets/play/kamera/nah.avif", x: 196, y: 1372, w: 1368, h: 912 },
+        display: { x: 618, y: 1676, w: 459, h: 316 },
+        /* Mitte und Größe der echten Tasten. */
+        serientasten: [[523, 1712], [523, 1794], [523, 1878], [523, 1961]],
+        tasten: {
+          zurueck: [1190, 1723, 54],
+          hoch: [1230, 1803, 46],
+          runter: [1230, 1893, 46],
+          links: [1184, 1848, 46],
+          rechts: [1276, 1848, 46],
+          ok: [1230, 1848, 54],
+          lupe: [1190, 1970, 54],
+        },
+      },
+      /* `schmal`: auf dem Telefon liegen die Kameratasten neben dem
+         Schirm, dort wird nur im Display bedient. */
+      hinweise: {
+        menue: {
+          breit: "Drück eine Taste an der Kamera oder wähl im Display",
+          schmal: "Wähl eine Serie im Display",
+        },
+        raster: {
+          breit: "Tipp ein Bild an, das Steuerkreuz wandert mit",
+          schmal: "Tipp ein Bild an",
+        },
+        bild: {
+          breit: "Wischen oder Steuerkreuz blättert, ein Tipp holt das Bild groß heran",
+          schmal: "Wischen blättert, ein Tipp holt das Bild groß heran",
+        },
+        einzelbild: {
+          breit: "Ein Tipp holt das Bild groß heran",
+          schmal: "Ein Tipp holt das Bild groß heran",
+        },
+      },
       sets: [
         {
           id: "portraits",
           titel: "Portraits",
-          tag: "Fotografie",
           bilder: [
-            "../assets/play/bogen/portrait-1.avif",
-            "../assets/play/bogen/portrait-2.avif",
-            "../assets/play/bogen/portrait-3.avif",
-            "../assets/play/bogen/portrait-4.avif",
-            "../assets/play/bogen/portrait-5.avif",
-            "../assets/play/bogen/portrait-6.avif",
-            "../assets/play/bogen/portrait-7.avif",
-            "../assets/play/bogen/portrait-8.avif",
-            "../assets/play/bogen/portrait-9.avif",
+            { klein: "../assets/play/bogen/portrait-1.avif", gross: "../assets/portraits/portrait-1.avif" },
+            { klein: "../assets/play/bogen/portrait-2.avif", gross: "../assets/portraits/portrait-2.avif" },
+            { klein: "../assets/play/bogen/portrait-3.avif", gross: "../assets/portraits/portrait-3.avif" },
+            { klein: "../assets/play/bogen/portrait-4.avif", gross: "../assets/portraits/portrait-4.avif" },
+            { klein: "../assets/play/bogen/portrait-5.avif", gross: "../assets/portraits/portrait-5.avif" },
+            { klein: "../assets/play/bogen/portrait-6.avif", gross: "../assets/portraits/portrait-6.avif" },
+            { klein: "../assets/play/bogen/portrait-7.avif", gross: "../assets/portraits/portrait-7.avif" },
+            { klein: "../assets/play/bogen/portrait-8.avif", gross: "../assets/portraits/portrait-8.avif" },
+            { klein: "../assets/play/bogen/portrait-9.avif", gross: "../assets/portraits/portrait-9.avif" },
           ],
           alt: "Portraitfotografie von Dennis Gall",
+          titelbild: 2, // das erste Querformat: füllt die Vorschau
         },
         {
           id: "hochzeiten",
           titel: "Hochzeiten",
-          tag: "Fotografie",
           bilder: [
-            "../assets/play/bogen/hochzeit-1.avif",
-            "../assets/play/bogen/hochzeit-2.avif",
-            "../assets/play/bogen/hochzeit-3.avif",
-            "../assets/play/bogen/hochzeit-4.avif",
-            "../assets/play/bogen/hochzeit-5.avif",
-            "../assets/play/bogen/hochzeit-6.avif",
-            "../assets/play/bogen/hochzeit-7.avif",
-            "../assets/play/bogen/hochzeit-8.avif",
+            { klein: "../assets/play/bogen/hochzeit-1.avif", gross: "../assets/hochzeiten/hochzeit-1.avif" },
+            { klein: "../assets/play/bogen/hochzeit-2.avif", gross: "../assets/hochzeiten/hochzeit-2.avif" },
+            { klein: "../assets/play/bogen/hochzeit-3.avif", gross: "../assets/hochzeiten/hochzeit-3.avif" },
+            { klein: "../assets/play/bogen/hochzeit-4.avif", gross: "../assets/hochzeiten/hochzeit-4.avif" },
+            { klein: "../assets/play/bogen/hochzeit-5.avif", gross: "../assets/hochzeiten/hochzeit-5.avif" },
+            { klein: "../assets/play/bogen/hochzeit-6.avif", gross: "../assets/hochzeiten/hochzeit-6.avif" },
+            { klein: "../assets/play/bogen/hochzeit-7.avif", gross: "../assets/hochzeiten/hochzeit-7.avif" },
+            { klein: "../assets/play/bogen/hochzeit-8.avif", gross: "../assets/hochzeiten/hochzeit-8.avif" },
           ],
           alt: "Hochzeitsfotografie von Dennis Gall",
         },
         {
           id: "business",
           titel: "Business",
-          tag: "Fotografie",
           bilder: [
-            "../assets/play/bogen/business-1.avif",
-            "../assets/play/bogen/business-2.avif",
-            "../assets/play/bogen/business-3.avif",
-            "../assets/play/bogen/business-4.avif",
+            { klein: "../assets/play/bogen/business-1.avif", gross: "../assets/business/business-1.avif" },
+            { klein: "../assets/play/bogen/business-2.avif", gross: "../assets/business/business-2.avif" },
+            { klein: "../assets/play/bogen/business-3.avif", gross: "../assets/business/business-3.avif" },
+            { klein: "../assets/play/bogen/business-4.avif", gross: "../assets/business/business-4.avif" },
           ],
           alt: "Businessfotografie von Dennis Gall",
         },
         /* Stand bis zur Werkbank in Teil 04. Es ist ein Bild und nichts
-           Gebautes, also gehört es auf den Bogen. */
+           Gebautes, also gehört es zu den Fotos. */
         {
           id: "digital",
           titel: "Foto trifft KI",
-          tag: "Digital Design",
           satz: "Eine echte Aufnahme, weitergedacht mit KI-generierten Elementen — dort, wo Fotografie endet, beginnt die generative Bildwelt.",
-          bilder: ["../assets/play/bogen/foto-trifft-ki.avif"],
+          bilder: [{ klein: "../assets/play/bogen/foto-trifft-ki.avif", gross: "../assets/digitaldesign/digitaldesign.avif" }],
           alt: "Portrait mit KI-generierten Elementen von Dennis Gall",
         },
       ],
-      hintPointer: "Fahr über den Bogen. Die Bilder entwickeln sich.",
-      hintTouch: "Scroll weiter. Die Bilder entwickeln sich.",
     },
 
     {
@@ -193,12 +229,15 @@ const CONTENT = {
            mass     Pixelmaß der Datei [Breite, Höhe]
            breit    Breite vorn, in Prozent der Bankbreite
            anzeige  Displayfläche in Prozent des Bildes, am Bild gemessen
-                    (weglassen, wenn das Ding kein Display hat)
+                    (weglassen, wenn das Ding kein Display hat); `form`
+                    ist der genaue Umriss, falls sie kein Rechteck ist
            geraet   Name des Treibers in story.js, der die Anzeige laufen
                     lässt (weglassen, wenn nichts läuft)
            schein   Farbe, die das Display auf die Bank wirft
 
-         Texte wörtlich aus den Bildunterschriften der Startseite. */
+         Texte von Clawd und PSD-Plugin wörtlich aus den Bildunterschriften
+         der Startseite, der vom Panel aus der README des Projekts, der
+         Satz zum Gehäuse von Dennis. */
       objekte: [
         {
           id: "clawd",
@@ -214,6 +253,27 @@ const CONTENT = {
           schein: "#ff8a4c",
           geraet: "clawd",
           foto: { bild: "../assets/play/werkbank/clawd-foto.avif", mass: [640, 360], label: "Das echte Gerät", alt: "Foto des Clawd Meter auf einem dunklen Holztisch: oranges Gehäuse aus dem 3D-Drucker, leuchtendes Display mit zwei Augen" },
+        },
+        {
+          id: "panel",
+          kurz: "Launch Panel",
+          titel: "Launch Panel",
+          tag: "ESP32-Touchpanel",
+          text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten. Das passende Gehäuse dazu ist selbst in 3D modelliert.",
+          bild: "../assets/play/werkbank/panel.avif",
+          mass: [1242, 1232],
+          breit: 64,
+          anzeige: { x: 13.12, y: 5.68, w: 56.44, h: 55.84, form: "polygon(0.71% 0, 99.57% 0, 100% 100%, 0 100%)" },
+          schein: "#7fe3a6",
+          geraet: "seiten",
+          seiten: [
+            { label: "Home", bild: "../assets/play/werkbank/panel-home.avif", alt: "Startseite des Panels: große Uhr, drei Termine auf einer Zeitleiste, Status „Claude bereit“, Mikrofon-Taste und Musiksteuerung" },
+            { label: "Sessions", bild: "../assets/play/werkbank/panel-sessions.avif", alt: "Liste von drei Claude-Sessions: eine arbeitet, eine wartet auf Freigabe, eine ist fertig" },
+            { label: "Shortcuts", bild: "../assets/play/werkbank/panel-shortcuts.avif", alt: "Neun Kacheln mit App-Symbolen zum Starten von Programmen" },
+            { label: "Timer", bild: "../assets/play/werkbank/panel-timer.avif", alt: "Fokus-Timer: ein Ring zeigt 17:31 von 25 Minuten, darunter Vorgaben von 5 bis 45 Minuten" },
+            { label: "Freigabe", bild: "../assets/play/werkbank/panel-freigabe.avif", alt: "Claude fragt „Plan freigeben?“ mit den Schritten des Plans und den Tasten Terminal, Ablehnen und Freigeben" },
+          ],
+          foto: { bild: "../assets/play/werkbank/panel-teile.avif", mass: [640, 360], label: "Gehäuse, gerendert", alt: "Rendering der Gehäuseteile nebeneinander: Rahmen für das Display, Sockel mit Ablagefach und oranger Drehknopf" },
         },
         {
           id: "psd",
