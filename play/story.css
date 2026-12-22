@@ -355,7 +355,8 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 .obj.an { opacity: 1; transform: none; }
 
 /* Über mich trägt sich allein durch die Schrift, also darf sie groß sein. */
-#ueber { gap: clamp(1.8rem, 4.5vh, 3rem); }
+/* `clip`: der Ausweis darf beim Schwingen über den Rand. */
+#ueber { gap: clamp(1.8rem, 4.5vh, 3rem); overflow-x: clip; }
 #ueber .part__text {
   max-width: 41ch;
   font-size: clamp(1.25rem, 2.7vw, 2.3rem);
@@ -365,7 +366,190 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 }
 #ueber .obj { height: 1.4em; vertical-align: -0.36em; }
 
+@media (min-width: 1000px) {
+  /* Rechts neben dem Text hängt der Ausweis. */
+  #ueber {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) auto;
+    /* Ist der Ausweis höher als der Text, bleibt der Rest unten. */
+    grid-template-rows: repeat(3, auto) 1fr;
+    column-gap: clamp(2.5rem, 5vw, 7rem);
+    align-content: center;
+  }
+  #ueber .part__text { font-size: clamp(1.25rem, 2.4vw, 2.3rem); }
+  #ueber > * { grid-column: 1; }
+  #ueber > .ausweis { grid-column: 2; grid-row: 1 / span 4; width: 320px; margin: 0 max(2vw, (100vw - 1500px) * 0.3) 0 0; --leine: 200px; }
+}
+
+/* ---------- Der Ausweis ----------
+   Bewegt wird er in ausweis.js, hier steht nur, wie er aussieht. */
+.ausweis {
+  --leine: 140px;
+  --hoch: 486px;
+  position: relative;
+  width: min(320px, 100%);
+  height: calc(var(--leine) + var(--hoch));
+  margin: 0.6rem auto 0;
+}
+.ausweis__stift {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  width: 21px;
+  height: 21px;
+  margin-left: -10.5px;
+  border-radius: 50%;
+  background: radial-gradient(circle at 36% 30%, #7a767d, #232127 42%, #0f0e11);
+  box-shadow: 0 5px 8px -2px rgba(60, 10, 35, 0.4);
+}
+.ausweis__riemen {
+  position: absolute;
+  left: 50%;
+  top: 0;
+  margin-left: -60px;
+  overflow: visible;
+  transform-origin: 50% 10px;
+  fill: var(--accent);
+}
+.ausweis__riemen .dunkel { fill: #c81e64; }
+.ausweis__haenger {
+  position: absolute;
+  left: 0;
+  right: 0;
+  top: var(--leine);
+  height: var(--hoch);
+  transform-origin: 50% 0;
+  perspective: 1200px;
+}
+/* Kunststoff und Haken, beide aus einem Stück. */
+.ausweis__klemme {
+  position: absolute;
+  z-index: 1;
+  left: 50%;
+  top: -19px;
+  width: 30px;
+  height: 17px;
+  margin-left: -15px;
+  border-radius: 4px;
+  background: linear-gradient(#3a373e, #232127);
+}
+.ausweis__klemme::after {
+  content: "";
+  position: absolute;
+  left: 50%;
+  top: 15px;
+  width: 7px;
+  height: 25px;
+  margin-left: -3.5px;
+  border-radius: 4px;
+  background: linear-gradient(90deg, #77737a, #c9c5cc 45%, #7f7b82);
+}
+.ausweis__karte {
+  position: absolute;
+  inset: 0;
+  cursor: pointer;
+  user-select: none;
+  -webkit-user-select: none;
+  touch-action: pan-y;
+  transform-style: preserve-3d;
+  transition: transform 850ms cubic-bezier(0.3, 1.3, 0.45, 1);
+}
+.ausweis.zieht .ausweis__karte { cursor: grabbing; }
+.ausweis__seite {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: 20px;
+  -webkit-backface-visibility: hidden;
+  backface-visibility: hidden;
+  box-shadow: 0 32px 55px -24px rgba(60, 10, 35, 0.55), 0 3px 9px rgba(60, 10, 35, 0.16);
+  transition: opacity 0s 112ms;
+}
+/* Safari lässt Knöpfe der abgewandten Seite gespiegelt durchscheinen.
+   Nach 112 ms steht die Karte auf der Kante, dann wechselt die Seite. */
+.ausweis__seite[inert] { opacity: 0; }
+/* Der Schlitz fürs Band. */
+.ausweis__seite::before {
+  content: "";
+  position: absolute;
+  z-index: 3;
+  left: 50%;
+  top: 14px;
+  width: 58px;
+  height: 11px;
+  margin-left: -29px;
+  border-radius: 6px;
+  background: var(--paper);
+  box-shadow: inset 0 2px 3px rgba(0, 0, 0, 0.35);
+}
+/* Ein Lichtstreifen auf der Folie, er wandert mit dem Schwung. */
+.ausweis__seite::after {
+  content: "";
+  position: absolute;
+  z-index: 2;
+  inset: -30% -60%;
+  background: linear-gradient(112deg, transparent 42%, rgba(255, 255, 255, 0.13) 49%, rgba(255, 255, 255, 0.05) 55%, transparent 60%);
+  translate: calc(var(--glanz, 0) * 1% - 6%) 0;
+  pointer-events: none;
+}
+.ausweis__seite--vorn { background: #0a0a0c; color: var(--ink); }
+.ausweis__seite--hinten { background: #fffafb; color: var(--paper-ink); transform: rotateY(180deg); padding: 40px 22px 0; }
+
+.ausweis__bild {
+  position: absolute;
+  inset: 0 0 auto;
+  height: 268px;
+  background: radial-gradient(58% 66% at 50% 60%, #d6296f, #5a1233 60%, #0a0a0c);
+}
+.ausweis__bild img { position: absolute; left: 0; bottom: 0; width: 100%; height: auto; }
+.ausweis__bild::after { content: ""; position: absolute; inset: auto 0 -1px; height: 74px; background: linear-gradient(transparent, #0a0a0c); }
+.ausweis__name { position: absolute; left: 22px; top: 263px; font-size: 1.5rem; font-weight: 600; letter-spacing: -0.03em; line-height: 1.2; }
+.ausweis__bereiche { position: absolute; inset: 307px 22px auto; display: grid; gap: 9px; line-height: 1.3; }
+.ausweis__bereiche dt { font-size: 0.875rem; font-weight: 600; }
+.ausweis__bereiche dd { font-size: 0.8125rem; color: rgba(244, 241, 242, 0.72); }
+
+.ausweis__stationen { list-style: none; }
+.ausweis__stationen li { padding: 8px 0 9px; border-top: 1px solid rgba(22, 21, 26, 0.12); line-height: 1.3; }
+.ausweis__stationen li:first-child { border-top: 0; }
+.ausweis__stationen span { display: block; font-size: 0.6875rem; letter-spacing: 0; text-transform: none; color: var(--paper-ink-muted); }
+.ausweis__stationen b { font-size: 0.875rem; font-weight: 600; letter-spacing: -0.01em; }
+.ausweis__mehr {
+  position: absolute;
+  z-index: 4;
+  left: 22px;
+  bottom: 15px;
+  padding-bottom: 1px;
+  font-size: 0.8125rem;
+  font-weight: 600;
+  color: var(--accent-ink);
+  text-decoration: none;
+  border-bottom: 1.5px solid currentColor;
+}
+.ausweis__mehr::before { content: ""; position: absolute; inset: -14px -10px -14px -22px; }
+.ausweis__wende {
+  position: absolute;
+  z-index: 3;
+  right: 10px;
+  bottom: 4px;
+  height: 44px;
+  padding: 0 12px;
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  font-size: 0.6875rem;
+  letter-spacing: 0;
+  text-transform: none;
+  color: inherit;
+  background: none;
+  border: 0;
+  cursor: pointer;
+}
+.ausweis__wende svg { transition: rotate 500ms var(--ease-out); }
+@media (hover: hover) { .ausweis__karte:hover .ausweis__wende svg { rotate: 90deg; } }
+.ausweis :focus-visible { outline: 2px solid var(--accent); outline-offset: -4px; border-radius: 6px; }
+
 @media (prefers-reduced-motion: reduce) {
+  .ausweis__karte, .ausweis__seite, .ausweis__wende svg { transition: none; }
   .w { color: var(--paper-ink); transition: none; }
   .obj { opacity: 1; transform: none; transition: none; }
 }
@@ -686,34 +870,52 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 .leiste button { height: 100%; padding: 0 1em; font-size: 0.86em; }
 .leiste__info { font-family: var(--font-mono); font-size: 0.72em; padding-inline: 1em; }
 
-/* Das Menü. Vier gleich hohe Zeilen: jede liegt auf Höhe ihrer Taste. */
-.menue { display: grid; grid-template-columns: 47% 1fr; grid-auto-rows: 1fr; }
-.menue__zeile {
-  grid-column: 1;
+/* Das Menü: vier Fotos, eins je Serie. */
+.menue { display: grid; grid-auto-rows: 1fr; gap: 0.16em; background: #000; }
+.menue__kachel {
   position: relative;
+  overflow: hidden;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
   text-align: left;
-  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
-  transition: background-color 200ms;
+  color: #fff;
 }
-.kam .menue__zeile { padding: 0 0.4em 0 0.95em; }
-.menue__zeile:last-of-type { border-bottom: 0; }
-.menue__zeile b { display: block; font-weight: 500; font-size: 1.12em; letter-spacing: -0.02em; white-space: nowrap; }
-.menue__zeile span { font-family: var(--font-mono); font-size: 0.7em; color: #a8a2a5; }
-/* Dieselbe Tönung wie `.taste.wahl`: Zeile und Taste gehören zusammen. */
-.menue__zeile.an { background: rgba(255, 61, 142, 0.26); }
-.menue__zeile.an span { color: var(--ink); }
-.menue__vorschau { grid-column: 2; grid-row: 1 / span 4; position: relative; overflow: hidden; }
-.menue__vorschau img {
+.kam .menue__kachel { padding: 0 0.75em 0.6em; }
+.menue__kachel img {
   position: absolute;
   inset: 0;
   width: 100%;
   height: 100%;
   object-fit: cover;
-  opacity: 0;
-  transform: scale(1.08);
-  transition: opacity 450ms, transform 1600ms var(--ease-out);
+  object-position: 50% 28%;
+  transition: transform 900ms var(--ease-out);
 }
-.menue__vorschau img.an { opacity: 1; transform: none; }
+.menue__kachel::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border: 0.16em solid transparent;
+  background: linear-gradient(transparent 42%, rgba(0, 0, 0, 0.76)) border-box;
+  transition: border-color 200ms, background-color 250ms;
+}
+.menue__kachel b, .menue__kachel span { position: relative; z-index: 1; }
+.menue__kachel b { font-weight: 600; font-size: 1.12em; letter-spacing: -0.02em; white-space: nowrap; }
+.menue__kachel span { font-family: var(--font-mono); font-size: 0.7em; }
+/* Der Rahmen zeigt, wo Zeiger und Steuerkreuz stehen. Beim Tippen gibt es
+   das nicht, dort sind alle vier gleich hell. */
+@media (hover: hover) {
+  .menue__kachel:not(.an)::after { background-color: rgba(0, 0, 0, 0.36); }
+  .menue__kachel.an::after { border-color: var(--accent); }
+  .menue__kachel.an img { transform: scale(1.06); }
+}
+.menue__kachel:active::after { border-color: var(--accent); }
+
+/* Übersicht und Einzelbild wachsen aus dem angetippten Bild, siehe
+   `wachseAus` in kamera.js. */
+.menue:not(.an) { transform: scale(1.06); }
+.raster:not(.an), .einzel:not(.an) { transform: scale(0.45); }
 
 /* Die Übersicht: der Kontaktbogen von früher, jetzt im Display. */
 .raster__feld { position: absolute; inset: 2.6em 0.5em 0.5em; display: grid; gap: 0.3em; }
@@ -806,8 +1008,9 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 @media (prefers-reduced-motion: reduce) {
   .part--kamera { height: 200svh; }
   .kam::after, .kam__hinweis, .kam__schirm, .kam__schau, .kam__schau.weg, .kam__schau img, .figur.weg,
-  .lage, .lage.an, .film, .taste, .menue__zeile,
-  .menue__vorschau img, .raster__feld button::after { transition: none; }
+  .lage, .lage.an, .film, .taste, .menue__kachel img, .menue__kachel::after,
+  .raster__feld button::after { transition: none; }
+  .menue__kachel.an img { transform: none; }
 }
 
 /* ---------- Teil 02: die Werkbank ----------

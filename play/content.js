@@ -77,7 +77,7 @@ const CONTENT = {
          jemand das Bild wirklich öffnet.
 
          Vier Serien, weil neben dem Display vier Tasten sitzen. Eine
-         fünfte bekäme eine Menüzeile, aber keine Taste.
+         fünfte bekäme eine Kachel, aber keine Taste.
 
          Alle Maße unten in Pixeln der Figur (1752 x 2336). */
       kamera: {
@@ -158,7 +158,7 @@ const CONTENT = {
             { klein: "../assets/play/bogen/portrait-9.avif", gross: "../assets/portraits/portrait-9.avif" },
           ],
           alt: "Portraitfotografie von Dennis Gall",
-          titelbild: 2, // das erste Querformat: füllt die Vorschau
+          titelbild: 2, // das erste Querformat: füllt die Kachel
         },
         {
           id: "hochzeiten",
@@ -304,9 +304,28 @@ const CONTENT = {
           objects: [{ after: "bauen", asset: "../assets/play/obj-drucker.webp", alt: "3D-Drucker" }],
         },
       ],
-      /* Werdegang und Leistungen bleiben auf der Startseite (entschieden
-         am 21.12.) — die Story verlinkt dorthin, statt sie zu wiederholen. */
-      backlink: { label: "Werdegang und Leistungen auf der Startseite", href: "/#werdegang" },
+      /* Leistungen und Werdegang in Kurzform. Ausführlich stehen sie auf
+         der Startseite; ändert sich dort etwas, dann auch hier. */
+      ausweis: {
+        name: "Dennis Gall",
+        bild: "../assets/play/ausweis.webp",
+        alt: "Dennis als 3D-Figur, Portrait",
+        bereiche: [
+          { titel: "Fotografie", text: "Portraits, Hochzeiten, Business" },
+          { titel: "Design", text: "Art Direction, Social, Digital" },
+          { titel: "AI & Technologie", text: "KI-Anwendungen, Bildwelten, 3D-Druck" },
+        ],
+        stationen: [
+          { zeit: "Seit 08/2026", wo: "Mawave", rolle: "AI Application Engineer" },
+          { zeit: "05/2025 – 07/2026", wo: "Mawave", rolle: "Senior Creative Designer" },
+          { zeit: "03/2024 – 05/2025", wo: "Nerds", rolle: "Head of Content & Creation" },
+          { zeit: "07/2016 – 03/2024", wo: "antwerpes ag", rolle: "Artdirektor & Team Manager" },
+          { zeit: "01/2016 – 06/2016", wo: "Dr. Babor", rolle: "Screendesigner" },
+          { zeit: "08/2010 – 12/2015", wo: "antwerpes ag", rolle: "Designer & Ausbildung" },
+          { zeit: "Seit 04/2010", wo: "selbstständig", rolle: "Fotograf" },
+        ],
+        linkedin: { label: "Mehr auf LinkedIn ↗", href: "https://www.linkedin.com/in/dennis-gall/" },
+      },
     },
 
     {
@@ -321,12 +340,8 @@ const CONTENT = {
       mail: "mail@dennisgall.de",
       instagram: { label: "@monsieurfux", href: "https://www.instagram.com/monsieurfux" },
       telefon: { label: "+49 176 61 61 86 76", href: "tel:+4917661618676", note: "Auftragsanfragen bitte per E-Mail" },
-      /* Der Ausgang. Benennt, was dort wartet — Werdegang und
-         Leistungen bleiben auf der Startseite, die Story ersetzt sie
-         nicht. Anders als der Rückverweis in Teil 03, der mitten im
-         Lesen direkt auf #werdegang springt: hier ist es der Weg
-         hinaus, also auf die Seite und nicht in einen Abschnitt. */
-      backlink: { label: "Zur Startseite: Werdegang, Leistungen und alle Arbeiten", href: "/" },
+      /* Der Ausgang. */
+      backlink: { label: "Zur Startseite mit allen Arbeiten", href: "/" },
     },
   ],
 

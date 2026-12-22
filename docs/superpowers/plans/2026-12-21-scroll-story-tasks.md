@@ -786,3 +786,20 @@ dauert unter einer Sekunde, also dicht messen.
 
 **So prüfen:** Die Leiste klappt im Simulator nur bei echten Wischgesten ein, nicht bei
 `scrollTo`. Also wischen, dabei `simctl io … recordVideo`, dann die Bilder ansehen.
+
+---
+
+## Durchgang 17 — Kachelmenü und Ausweis
+
+- **Menü im Display:** vier Fotos statt Liste mit Vorschau. Pfeile und Steuerkreuz gehen
+  zweidimensional, OK oder Enter öffnet. Der pinke Rahmen zeigt, wo man steht, auf dem
+  Telefon gibt es ihn nicht. Übersicht und Einzelbild wachsen aus dem angetippten Bild
+  (`wachseAus`). Der automatische Durchlauf ist weg, es ist ja alles zu sehen.
+- **Icons im Text:** stehen von Anfang an blass da, sonst wirkte die Lücke wie ein Fehler.
+- **Ausweis am Band** (`play/ausweis.js`, Inhalt unter `ueber.ausweis`): vorn die drei
+  Bereiche, hinten Stationen und LinkedIn. Die Angaben sind aus der Startseite gekürzt;
+  ändert sich dort etwas, dann auch hier.
+- **Startseite:** Leistungen und Werdegang bleiben dort vorerst stehen.
+
+**Safari:** Kinder mit eigener Ebene scheinen trotz `backface-visibility` gespiegelt durch.
+Deshalb wird die abgewandte Seite nach 112 ms ausgeblendet, dann steht die Karte auf der Kante.
