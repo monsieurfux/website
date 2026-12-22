@@ -654,6 +654,10 @@ echter Maus, synthetischem Touch und Tastatur, nicht an einem echten Telefon.
 Die Namen der hinteren Geräte stehen jetzt darüber: bei drei Geräten hat das
 vordere sie auf dem Telefon verdeckt.
 
+- [ ] **Links zum Launch Panel ergänzen,** sobald sie da sind: MakerWorld (Gehäuse)
+      und GitHub (Code). `story.js` baut je Objekt nur ein `link`, für zwei
+      braucht es dort eine Liste
+
 ---
 
 ## Durchgang 12 — Teil 03 neu: das Portfolio im Kameradisplay ✅

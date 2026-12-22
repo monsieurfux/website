@@ -236,7 +236,8 @@ const CONTENT = {
            schein   Farbe, die das Display auf die Bank wirft
 
          Texte von Clawd und PSD-Plugin wörtlich aus den Bildunterschriften
-         der Startseite, der vom Panel aus der README des Projekts. */
+         der Startseite, der vom Panel aus der README des Projekts, der
+         Satz zum Gehäuse von Dennis. */
       objekte: [
         {
           id: "clawd",
@@ -258,7 +259,7 @@ const CONTENT = {
           kurz: "Launch Panel",
           titel: "Launch Panel",
           tag: "ESP32-Touchpanel",
-          text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten.",
+          text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten. Das Gehäuse wurde als 3D-Modell passend dazu entworfen.",
           bild: "../assets/play/werkbank/panel.avif",
           mass: [1242, 1232],
           breit: 64,
