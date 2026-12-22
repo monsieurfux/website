@@ -752,7 +752,7 @@ einer `sticky`-Fläche malt Safari dort nur den Grund der Seite. War vorher auch
 Nach dem Merge von Durchgang 14 hat Chrome auf Dennis' iPhone die Seite zweimal neu
 geladen und dann aufgegeben.
 
-**Ursache (gemessen, auf dem Gerät noch zu bestätigen):** Safari legt eine eigene Ebene
+**Ursache (gemessen; mit der Korrektur läuft die Seite auf Dennis' iPhone):** Safari legt eine eigene Ebene
 in Layoutgröße mal Pixeldichte an. Ein `transform`, das verkleinert, zählt dabei nicht.
 Die Bilder standen in Pixeln der Figur im Layout (Schatten 3752 x 3336), und die
 Einblendung des Schattens machte daraus beim Laden eigene Ebenen.
