@@ -967,7 +967,103 @@ const geraete = {
     zeige(0);
     return { bedienung: box, tun: "Zwischen Export und Import wechseln", tippe: () => zeige((i + 1) % bilder.length) };
   },
+
+  /* Screens nebeneinander auf einem Band, wie am echten Panel: wischen,
+     antippen oder unten wählen. */
+  seiten(flaeche, o) {
+    const band = el("div", "band");
+    const bilder = o.seiten.map((s) => {
+      const img = el("img");
+      img.dataset.src = s.bild;
+      img.alt = s.alt;
+      img.decoding = "async";
+      band.appendChild(img);
+      return img;
+    });
+    flaeche.appendChild(band);
+
+    const box = el("div", "wahl wahl--reihe");
+    box.setAttribute("role", "group");
+    box.setAttribute("aria-label", `Screens: ${o.titel}`);
+    const letzte = bilder.length - 1;
+    let i = 0;
+    const zeige = (n) => {
+      i = n;
+      band.style.setProperty("--i", i);
+      bilder.forEach((b, k) => b.setAttribute("aria-hidden", String(k !== i)));
+      [...box.children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
+    };
+    o.seiten.forEach((s, k) => {
+      const b = el("button", null, s.label);
+      b.type = "button";
+      b.addEventListener("click", () => zeige(k));
+      box.appendChild(b);
+    });
+    zeige(0);
+
+    return {
+      bedienung: box,
+      tun: "Nächster Screen",
+      tippe: () => zeige((i + 1) % bilder.length),
+      wisch: {
+        /* Am ersten und letzten Screen gibt das Band nur zäh nach. */
+        zieh(dx) {
+          const rand = (i === 0 && dx > 0) || (i === letzte && dx < 0);
+          band.toggleAttribute("data-zug", true);
+          band.style.setProperty("--zug", `${(rand ? dx * 0.25 : dx).toFixed(1)}px`);
+        },
+        /* Ein Drittel der Breite oder ein schneller Wisch blättert. */
+        los(dx, tempo) {
+          band.removeAttribute("data-zug");
+          band.style.setProperty("--zug", "0px");
+          const weit = Math.abs(dx) > flaeche.getBoundingClientRect().width / 3 || Math.abs(tempo) > 0.35;
+          if (weit) zeige(Math.min(Math.max(i - Math.sign(dx), 0), letzte));
+        },
+      },
+    };
+  },
 };
+
+/* Wischen auf einem Gerät. Unter 6 px bleibt es ein Tipp; danach gehört
+   die Geste dem Band, und der Klick, der ihr folgt, zählt nicht. */
+function wischen(griff, istVorn, wisch) {
+  let start = null;
+  griff.classList.add("ding__griff--wisch");
+  griff.addEventListener("pointerdown", (e) => {
+    if (!istVorn() || !e.isPrimary || e.button) return;
+    start = { x: e.clientX, zieht: false, vx: 0, lx: e.clientX, lt: e.timeStamp };
+  });
+  griff.addEventListener("pointermove", (e) => {
+    if (!start || !e.isPrimary) return;
+    const dx = e.clientX - start.x;
+    if (!start.zieht) {
+      if (Math.abs(dx) < 6) return;
+      start.zieht = true;
+      griff.setPointerCapture(e.pointerId);
+    }
+    const dt = e.timeStamp - start.lt;
+    if (dt > 0) { start.vx = (e.clientX - start.lx) / dt; start.lx = e.clientX; start.lt = e.timeStamp; }
+    wisch.zieh(dx);
+  });
+  let schluck = false;
+  const ende = (e) => {
+    if (!start) return;
+    const s = start;
+    start = null;
+    if (!s.zieht) return;
+    const abbruch = e.type === "pointercancel";
+    const steht = e.timeStamp - s.lt > 90;
+    wisch.los(abbruch ? 0 : e.clientX - s.x, abbruch || steht ? 0 : s.vx);
+    if (abbruch) return;
+    schluck = true;
+    setTimeout(() => { schluck = false; }, 0);
+  };
+  griff.addEventListener("pointerup", ende);
+  griff.addEventListener("pointercancel", ende);
+  griff.addEventListener("click", (e) => {
+    if (schluck) { schluck = false; e.stopImmediatePropagation(); }
+  });
+}
 
 function werkbank(sec, bank, punkt, dinge, ansage) {
   let vorn = -1;
@@ -984,6 +1080,7 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
       const weit = Math.abs(rel), seite = Math.sign(rel);
       d.wurzel.style.setProperty("--x", weit ? seite * (29 + weit * 9) : (z === 2 ? -9 : 0));
       d.wurzel.style.setProperty("--y", weit ? 11 + weit * 2 : 0);
+      d.wurzel.style.setProperty("--aus", seite * 3);
       d.wurzel.style.setProperty("--s", weit ? Math.max(0.5 - (weit - 1) * 0.12, 0.2) : 1);
       d.wurzel.style.zIndex = z - weit;
       d.wurzel.toggleAttribute("data-vorn", !weit);
@@ -999,6 +1096,8 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
   const regen = () => { const t = dinge[vorn].treiber; if (t && t.regung) t.regung(); };
 
   dinge.forEach((d, k) => {
+    /* Vor dem Klick anmelden: ein Wisch schluckt den Klick danach. */
+    if (d.treiber && d.treiber.wisch) wischen(d.griff, () => k === vorn, d.treiber.wisch);
     d.griff.addEventListener("click", () => {
       if (k !== vorn) { stelle(k); return; }
       if (d.treiber) { d.treiber.tippe(); regen(); }
@@ -1195,6 +1294,7 @@ const builders = {
         anzeige.style.top = o.anzeige.y + "%";
         anzeige.style.width = o.anzeige.w + "%";
         anzeige.style.height = o.anzeige.h + "%";
+        if (o.anzeige.form) anzeige.style.clipPath = o.anzeige.form;
         koerper.appendChild(anzeige);
         if (o.geraet) treiber = geraete[o.geraet](anzeige, o);
       }

@@ -697,11 +697,12 @@ body[data-ground="paper"] .bogen__satz { color: var(--paper-ink-muted); }
 }
 .ding__griff:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
+/* Über dem Gerät: darunter verdeckt das vordere die Namen. */
 .ding__name {
   position: absolute;
-  top: calc(100% + 0.6rem);
+  bottom: calc(100% * var(--s, 1) + 0.6rem);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--aus, 0) * 1cqw));
   white-space: nowrap;
   letter-spacing: 0.08em;
   color: var(--ink-muted);
@@ -750,6 +751,26 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
   transition: clip-path 520ms var(--ease-dramatic);
 }
 .fenster04.an { clip-path: inset(0); z-index: 1; }
+
+/* Die Screens des Panels als Band. Kommt das Gerät nach vorn, zupft das
+   Band einmal kurz zur Seite: so sieht man, dass da noch etwas liegt. */
+.band {
+  display: flex;
+  height: 100%;
+  background: #111518;
+  transform: translateX(calc(var(--i, 0) * -100% + var(--zug, 0px)));
+  transition: transform 480ms var(--ease-out);
+}
+.band[data-zug] { transition: none; }
+/* Durchsichtig, damit beim Laden kein Alternativtext aufblitzt. */
+.band img { flex: 0 0 100%; width: 100%; height: 100%; color: transparent; }
+.ding[data-vorn] .band { animation: zupfen 900ms var(--ease-out) 700ms; }
+@keyframes zupfen { 40% { translate: -14% 0; } }
+
+/* `pan-y`: senkrecht scrollt die Seite, waagerecht gehört dem Band. */
+.ding__griff--wisch { touch-action: pan-y; }
+.ding[data-vorn] .ding__griff--wisch { cursor: grab; }
+.ding[data-vorn] .ding__griff--wisch:active { cursor: grabbing; }
 
 /* Der Lichtpunkt aus Teil 03.
 
@@ -823,6 +844,12 @@ body[data-ground="paper"] .regler__label { color: var(--paper-ink-muted); }
   transition: background 250ms var(--ease-out), color 250ms var(--ease-out);
 }
 .wahl button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+/* Fünf Knöpfe in einer Reihe, auch auf dem Telefon. */
+.wahl--reihe { gap: 0; }
+.wahl--reihe button { flex: 1 1 auto; padding: 0 0.3rem; border-radius: 0; margin-left: -1px; font-size: clamp(0.72rem, 3.1vw, 1rem); }
+.wahl--reihe button:first-child { margin-left: 0; border-radius: 3px 0 0 3px; }
+.wahl--reihe button:last-child { border-radius: 0 3px 3px 0; }
+.wahl--reihe button:focus-visible { position: relative; z-index: 1; }
 
 .werk__tag {
   font-family: var(--font-mono);
@@ -882,7 +909,8 @@ body[data-ground="paper"] .werk__foto { color: var(--paper-ink-muted); }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .ding, .ding__koerper, .ding__name, .fenster04, .clawd__blick, .stapel > * { transition: none; }
+  .ding, .ding__koerper, .ding__name, .fenster04, .band, .clawd__blick, .stapel > * { transition: none; }
+  .ding[data-vorn] .band { animation: none; }
   .punkt { display: none; }
 }
 

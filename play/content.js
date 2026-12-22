@@ -193,12 +193,14 @@ const CONTENT = {
            mass     Pixelmaß der Datei [Breite, Höhe]
            breit    Breite vorn, in Prozent der Bankbreite
            anzeige  Displayfläche in Prozent des Bildes, am Bild gemessen
-                    (weglassen, wenn das Ding kein Display hat)
+                    (weglassen, wenn das Ding kein Display hat); `form`
+                    ist der genaue Umriss, falls sie kein Rechteck ist
            geraet   Name des Treibers in story.js, der die Anzeige laufen
                     lässt (weglassen, wenn nichts läuft)
            schein   Farbe, die das Display auf die Bank wirft
 
-         Texte wörtlich aus den Bildunterschriften der Startseite. */
+         Texte von Clawd und PSD-Plugin wörtlich aus den Bildunterschriften
+         der Startseite, der vom Panel aus der README des Projekts. */
       objekte: [
         {
           id: "clawd",
@@ -214,6 +216,27 @@ const CONTENT = {
           schein: "#ff8a4c",
           geraet: "clawd",
           foto: { bild: "../assets/play/werkbank/clawd-foto.avif", mass: [640, 360], label: "Das echte Gerät", alt: "Foto des Clawd Meter auf einem dunklen Holztisch: oranges Gehäuse aus dem 3D-Drucker, leuchtendes Display mit zwei Augen" },
+        },
+        {
+          id: "panel",
+          kurz: "Fiete Panel",
+          titel: "Fiete Panel",
+          tag: "ESP32-Touchpanel",
+          text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten.",
+          bild: "../assets/play/werkbank/panel.avif",
+          mass: [1242, 1232],
+          breit: 64,
+          anzeige: { x: 13.12, y: 5.68, w: 56.44, h: 55.84, form: "polygon(0.71% 0, 99.57% 0, 100% 100%, 0 100%)" },
+          schein: "#7fe3a6",
+          geraet: "seiten",
+          seiten: [
+            { label: "Home", bild: "../assets/play/werkbank/panel-home.avif", alt: "Startseite des Panels: große Uhr, drei Termine auf einer Zeitleiste, Status „Claude bereit“, Mikrofon-Taste und Musiksteuerung" },
+            { label: "Sessions", bild: "../assets/play/werkbank/panel-sessions.avif", alt: "Liste von drei Claude-Sessions: eine arbeitet, eine wartet auf Freigabe, eine ist fertig" },
+            { label: "Shortcuts", bild: "../assets/play/werkbank/panel-shortcuts.avif", alt: "Neun Kacheln mit App-Symbolen zum Starten von Programmen" },
+            { label: "Timer", bild: "../assets/play/werkbank/panel-timer.avif", alt: "Fokus-Timer: ein Ring zeigt 17:31 von 25 Minuten, darunter Vorgaben von 5 bis 45 Minuten" },
+            { label: "Freigabe", bild: "../assets/play/werkbank/panel-freigabe.avif", alt: "Claude fragt „Plan freigeben?“ mit den Schritten des Plans und den Tasten Terminal, Ablehnen und Freigeben" },
+          ],
+          foto: { bild: "../assets/play/werkbank/panel-teile.avif", mass: [640, 360], label: "Gehäuse, gerendert", alt: "Rendering der Gehäuseteile nebeneinander: Rahmen für das Display, Sockel mit Ablagefach und oranger Drehknopf" },
         },
         {
           id: "psd",
