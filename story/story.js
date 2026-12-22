@@ -795,23 +795,41 @@ const geraete = {
     };
   },
 
-  fenster(flaeche, o) {
-    const bilder = o.fenster.map((f) => {
-      const img = el("img", "fenster04");
-      img.dataset.src = f.bild;
-      img.alt = f.alt;
+  figma(flaeche, o) {
+    flaeche.classList.add("figma");
+    const plugin = el("div", "plugin");
+    const leiste = el("div", "plugin__leiste");
+    leiste.append(el("span", null, o.titel), el("i"));
+    const schirm = el("div", "plugin__schirm");
+    plugin.append(leiste, schirm);
+    const bild = (wo, src, alt, grund) => {
+      const img = el("img", "blende");
+      img.dataset.src = src;
+      img.alt = alt;
       img.decoding = "async";
-      img.style.background = f.grund;
-      flaeche.appendChild(img);
+      if (grund) img.style.background = grund;
+      wo.appendChild(img);
       return img;
-    });
+    };
+    const paare = o.fenster.map((f) => [bild(flaeche, f.hinten, ""), bild(schirm, f.bild, f.alt, f.grund)]);
+    /* Der Zeiger mit Namen, wie Figma ihn zeigt, wenn jemand mitarbeitet. */
+    const zeiger = el("div", "plugin__zeiger");
+    const pfeil = svgEl("svg", { viewBox: "0 0 16 16", "aria-hidden": "true" });
+    pfeil.appendChild(svgEl("path", { d: "M1.5 1.5L14.5 6.6L8.6 8.9L6.2 14.6Z", fill: "var(--accent)", stroke: "#fff", "stroke-width": 1.2, "stroke-linejoin": "round" }));
+    zeiger.append(pfeil, el("span", null, "Dennis"));
+    plugin.appendChild(zeiger);
+    flaeche.after(plugin);
+
     const box = el("div", "wahl");
     box.setAttribute("role", "group");
     box.setAttribute("aria-label", "Fenster des Plugins");
     let i = 0;
     const zeige = (n) => {
       i = n;
-      bilder.forEach((b, k) => { b.classList.toggle("an", k === i); b.setAttribute("aria-hidden", String(k !== i)); });
+      paare.forEach((p, k) => p.forEach((b) => { b.classList.toggle("an", k === i); b.setAttribute("aria-hidden", String(k !== i)); }));
+      plugin.classList.toggle("dunkel", i === 1);
+      zeiger.style.left = `${o.fenster[i].ziel[0]}%`;
+      zeiger.style.top = `${o.fenster[i].ziel[1]}%`;
       [...box.children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
     };
     o.fenster.forEach((f, k) => {
@@ -821,7 +839,7 @@ const geraete = {
       box.appendChild(b);
     });
     zeige(0);
-    return { bedienung: box, tun: "Zwischen Export und Import wechseln", tippe: () => zeige((i + 1) % bilder.length) };
+    return { bedienung: box, tun: "Zwischen Export und Import wechseln", tippe: () => zeige((i + 1) % paare.length) };
   },
 
   /* Screens nebeneinander auf einem Band, wie am echten Panel: wischen,
@@ -934,10 +952,13 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
       let rel = (k - n + z) % z;
       if (rel > z / 2) rel -= z;
       const weit = Math.abs(rel), seite = Math.sign(rel);
-      d.wurzel.style.setProperty("--x", weit ? seite * (29 + weit * 9) : (z === 2 ? -9 : 0));
+      const s = weit ? Math.max(0.5 - (weit - 1) * 0.12, 0.2) : 1;
+      /* Breite Geräte rücken hinten nach innen, sonst ragen sie auf dem
+         Telefon aus dem Bild. */
+      d.wurzel.style.setProperty("--x", weit ? seite * Math.min(29 + weit * 9, 54 - d.o.breit * s / 2) : (z === 2 ? -9 : 0));
       d.wurzel.style.setProperty("--y", weit ? 11 + weit * 2 : 0);
       d.wurzel.style.setProperty("--aus", seite * 3);
-      d.wurzel.style.setProperty("--s", weit ? Math.max(0.5 - (weit - 1) * 0.12, 0.2) : 1);
+      d.wurzel.style.setProperty("--s", s);
       d.wurzel.style.zIndex = z - weit;
       d.wurzel.toggleAttribute("data-vorn", !weit);
       d.griff.setAttribute("aria-label", weit ? `${d.o.kurz} nach vorn holen` : (d.treiber ? d.treiber.tun : d.o.kurz));

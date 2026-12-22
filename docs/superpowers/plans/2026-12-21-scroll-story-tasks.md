@@ -840,3 +840,25 @@ Die Flächen saßen links 3, rechts bis zu 10 Figurpixel daneben und waren grö�
 Tasten. Jetzt stehen in `content.js` die an `nah.avif` gemessenen Kanten, und der Leuchtrand
 liegt innen (`inset`). Die Pfeile sind Viertel des gezeichneten Rads (`.taste--viertel`).
 Wird das Kamerabild ersetzt, müssen diese Maße neu gemessen werden.
+
+---
+
+## Durchgang 20 — Vorschaubild und MacBook
+
+**Vorschaubild:** `assets/og-sag-hallo.jpg` im Look des Finales. Neuer Dateiname, weil die
+Netzwerke das alte Bild unter der alten Adresse zwischenspeichern. `og-play.jpg` und
+`og-image.jpg` sind nicht mehr eingebunden, bleiben aber für schon geteilte Links liegen.
+
+**MacBook statt Monitor:** Niemand erkannte das Gerät, und Figma kam nirgends vor. Jetzt steht
+ein MacBook auf der Werkbank, im Display Figma schematisch, davor das Plugin vergrößert
+(`geraete.figma` in `story.js`). Export und Import wechseln vorn und hinten zugleich.
+
+**Alles selbst gerendert**, Quellen in `docs/render/`, in Chrome öffnen und abfotografieren:
+
+- `macbook.html?b=1400&n=2200`: kleiner Path-Tracer. Die Kamera steht senkrecht zum Deckel,
+  damit das Display ein genaues Rechteck ist. Seine Lage steht in `window.MASS` und gehört als
+  `anzeige` in `content.js`.
+- `figma.html#export` und `#import` (1240 × 804), `og.html` (1200 × 630).
+
+**Werkbank:** Breite Geräte rücken hinten nach innen (`--x`), sonst ragen sie auf dem Telefon
+aus dem Bild. Die Namen stehen dort zweizeilig.

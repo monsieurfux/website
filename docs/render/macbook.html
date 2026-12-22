@@ -1,0 +1,115 @@
+<!DOCTYPE html><meta charset="utf-8"><title>MacBook für die Werkbank</title>
+<style>body{margin:0;background:#0a0a0c}canvas{display:block}</style>
+<!-- Path-Tracer: ein Laptop aus Abstandsfunktionen, beleuchtet von weichen Studioflaechen.
+     Die Kamera steht senkrecht auf dem Deckel, das Display ist im Bild ein exaktes Rechteck.
+     ?b=1400&n=400  Breite in Pixeln, Strahlen je Pixel -->
+<canvas id="c"></canvas>
+<script>
+const P = new URLSearchParams(location.search), B = +(P.get("b") || 1400), N = +(P.get("n") || 400);
+const TH = 16 * Math.PI / 180, D = 150, MITTE = 11.15;
+/* Bildfenster in der Ebene des Deckels, in cm */
+const X = 18.15, OBEN = 11.05, UNTEN = -20.75, H = Math.round(B * (OBEN - UNTEN) / (2 * X));
+const ANZEIGE = { b: 30.2, h: 19.6, y: 0.0 };
+window.MASS = { breite: B, hoehe: H, anzeige: { x: (X - ANZEIGE.b / 2) / (2 * X) * 100, y: (OBEN - ANZEIGE.h / 2 - ANZEIGE.y) / (OBEN - UNTEN) * 100, w: ANZEIGE.b / (2 * X) * 100, h: ANZEIGE.h / (OBEN - UNTEN) * 100 } };
+const c = document.getElementById("c"); c.width = B; c.height = H;
+const gl = c.getContext("webgl2", { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true }); gl.getExtension("EXT_color_buffer_float");
+const VS = `#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+const FS = `#version 300 es
+precision highp float; precision highp int;
+uniform vec2 G; uniform uint F; uniform sampler2D A; out vec4 O;
+const float th=${TH.toFixed(6)}, D=${D}.; const vec3 U=vec3(0,cos(th),-sin(th)), NN=vec3(0,sin(th),cos(th));
+uint s; float r(){s=s*747796405u+2891336453u;uint w=((s>>((s>>28u)+4u))^s)*277803737u;w=(w>>22u)^w;return float(w)/4294967296.;}
+float rb(vec2 p,vec2 b,float k){vec2 q=abs(p)-b+k;return length(max(q,0.))+min(max(q.x,q.y),0.)-k;}
+float ex(float d,float y,float h,float e){vec2 w=vec2(d+e,abs(y)-h+e);return min(max(w.x,w.y),0.)+length(max(w,0.))-e;}
+const float KU=1.9, KX=-13.775, KZ=1.72, KP=1.6;
+/* Tastatur: Reihe und Spalte der Taste unter p, Breiten wie auf dem echten Geraet */
+vec2 zelle(int z,float u){
+  if(z==0){float w=14.5/14.;float i=clamp(floor(u/w),0.,13.);return vec2(i*w,(i+1.)*w);}
+  if(z==1){if(u>13.)return vec2(13.,14.5);float i=max(floor(u),0.);return vec2(i,i+1.);}
+  if(z==2){if(u<1.5)return vec2(0.,1.5);float i=min(floor(u-1.5),12.)+1.5;return vec2(i,i+1.);}
+  if(z==3){if(u<1.75)return vec2(0.,1.75);if(u>12.75)return vec2(12.75,14.5);float i=floor(u-1.75)+1.75;return vec2(i,i+1.);}
+  if(z==4){if(u<2.25)return vec2(0.,2.25);if(u>12.25)return vec2(12.25,14.5);float i=floor(u-2.25)+2.25;return vec2(i,i+1.);}
+  if(u<3.)      {float i=max(floor(u),0.);return vec2(i,i+1.);}
+  if(u<4.25)return vec2(3.,4.25); if(u<9.25)return vec2(4.25,9.25); if(u<10.5)return vec2(9.25,10.5); if(u<11.5)return vec2(10.5,11.5);
+  float i=min(floor(u-11.5),2.)+11.5;return vec2(i,i+1.);
+}
+float tasten(vec3 p,out vec2 mitte){
+  float zf=clamp(floor((p.z-KZ)/KP),0.,5.);int z=int(zf);float u=(p.x-KX)/KU;vec2 k=zelle(z,u);
+  float cx=KX+KU*(k.x+k.y)*.5,hx=KU*(k.y-k.x)*.5-.11,cz=KZ+KP*(zf+.5),hz=KP*.5-.11;bool da=true;
+  if(z==5&&k.x>11.4){float o=step(p.z,cz);if(o>.5&&(k.x<12.4||k.x>13.4))da=false;cz+=(o>.5?-1.:1.)*KP*.25;hz=KP*.25-.075;}
+  vec2 q=vec2(p.x-cx,p.z-cz);mitte=q;
+  float rand=max(min(min(abs(q.x)-hx,0.)+hx+.11-abs(q.x),hz+.11-abs(q.y)),0.)+.12;
+  float hoch=max(p.y-.06,0.);
+  if(!da)return max(rand,hoch);
+  float d=ex(rb(q,vec2(hx,hz),.24),p.y+.05,.10,.05);
+  return min(d,max(rand,hoch));
+}
+/* 1 Alu, 2 Glas, 3 Taste, 4 dunkel */
+float karte(vec3 p,out int m){
+  float d=ex(rb(p.xz-vec2(0,10.),vec2(15.65,10.),1.7),p.y+.62,.62,.24);m=1;
+  float w=rb(p.xz-vec2(0,6.52),vec2(13.98,4.98),.45);
+  float mu=ex(w,p.y,.14,.04);if(-mu>d){d=-mu;m=p.y<-.09?4:1;}
+  float t=rb(p.xz-vec2(0,15.65),vec2(6.3,3.35),.65);d=max(d,-ex(abs(t)-.04,p.y,.06,.012));
+  /* Griffmulde vorn */
+  vec3 gq=vec3(max(abs(p.x)-1.9,0.)*.55,p.y-.42,p.z-20.12);d=max(d,-(length(gq)-.60));
+  if(w<.6&&p.y<1.2){vec2 q;float k=tasten(p,q);if(k<d){d=k;m=3;}}
+  else d=min(d,max(max(w-.4,p.y-.3),.15));
+  float ly=dot(p,U)-.35-10.8,lz=dot(p,NN);
+  float l=ex(rb(vec2(p.x,ly),vec2(15.65,10.8),1.6),lz+.34,.34,.15);
+  if(l<d){d=l;m=(lz>-.03&&rb(vec2(p.x,ly),vec2(15.65,10.8),1.6)<-.2)?2:1;}
+  float sch=ex(length(p.yz-vec2(.08,-.22))-.36,p.x,12.6,.05);if(sch<d){d=sch;m=4;}
+  return d;
+}
+vec3 norm(vec3 p){int m;vec2 e=vec2(.004,-.004);return normalize(e.xyy*karte(p+e.xyy,m)+e.yyx*karte(p+e.yyx,m)+e.yxy*karte(p+e.yxy,m)+e.xxx*karte(p+e.xxx,m));}
+float fl(vec3 d,vec3 z,float a,float b){return smoothstep(a,b,dot(d,normalize(z)));}
+vec3 himmel(vec3 d){
+  vec3 h=mix(vec3(.035,.034,.038),vec3(.17,.165,.175),d.y*.5+.5);
+  h+=vec3(1.,.97,.95)*5.2*fl(d,vec3(-.55,.78,.30),.70,.93);
+  h+=vec3(1.,.95,.97)*1.5*fl(d,vec3(.15,.62,-.75),.72,.95);
+  h+=vec3(1.,.72,.84)*3.0*fl(d,vec3(.93,.3,.05),.84,.96);
+  h+=vec3(.9,.93,1.)*.55*fl(d,vec3(-.1,.3,1.),.35,1.);
+  return h;
+}
+bool lauf(vec3 o,vec3 d,float mx,out float t,out int m){t=0.;for(int i=0;i<190;i++){float e=karte(o+d*t,m);if(e<.0012*(1.+t*.012))return true;t+=e*.86;if(t>mx)return false;}return false;}
+vec3 kos(vec3 n){float a=6.2831853*r(),z=2.*r()-1.,q=sqrt(max(0.,1.-z*z));return normalize(n+vec3(q*cos(a),q*sin(a),z)*.999);}
+vec3 keule(vec3 v,float e){float a=6.2831853*r(),c=pow(r(),1./(e+1.)),q=sqrt(1.-c*c);vec3 t=normalize(abs(v.y)<.9?cross(v,vec3(0,1,0)):cross(v,vec3(1,0,0)));return normalize(v*c+(t*cos(a)+cross(v,t)*sin(a))*q);}
+void main(){
+  ivec2 ij=ivec2(gl_FragCoord.xy);s=uint(ij.x)*1973u+uint(ij.y)*9277u+F*26699u+1u;r();r();
+  vec2 uv=(gl_FragCoord.xy+vec2(r(),r())-.5)/G;
+  vec2 z=vec2(mix(-${X},${X},uv.x),mix(${UNTEN},${OBEN},uv.y));
+  vec3 L=U*${MITTE},o=L+NN*D,d=normalize(L+vec3(1,0,0)*z.x+U*z.y-o);
+  vec3 c=vec3(0),f=vec3(1);float al=0.;
+  o+=d*${(D - 26).toFixed(1)};
+  for(int b=0;b<5;b++){
+    float t;int m;bool tr=lauf(o,d,b==0?70.:60.,t,m);
+    if(b==0){if(!tr)break;al=1.;}
+    /* Die Bank faengt nur Folgestrahlen, im Bild bleibt sie durchsichtig */
+    if(b>0&&d.y<0.){float tb=(-1.27-o.y)/d.y;if(tb>0.&&(!tr||tb<t)){o=o+d*tb;f*=.07;d=kos(vec3(0,1,0));o+=vec3(0,.01,0);continue;}}
+    if(!tr){c+=f*himmel(normalize(o+d*46.-vec3(0,3,9)));break;}
+    vec3 p=o+d*t,n=norm(p);float fr=pow(1.-max(dot(n,-d),0.),5.);
+    if(m==2){if(r()<.018+.6*fr){d=keule(reflect(d,n),900.);f*=.4;}else{f*=vec3(.004);d=kos(n);}}
+    else if(m==1){if(r()<.62+.3*fr){d=keule(reflect(d,n),26.);f*=mix(vec3(.56,.565,.59),vec3(1),fr);}else{f*=vec3(.42,.42,.44);d=kos(n);}}
+    else if(m==3){vec2 q;tasten(p,q);float mk=(n.y>.9&&rb(q,vec2(.15,.15),.06)<0.)?1.:0.;if(r()<.05+.4*fr){d=keule(reflect(d,n),40.);}else{f*=mix(vec3(.022,.022,.025),vec3(.20),mk);d=kos(n);}}
+    else{if(r()<.03){d=keule(reflect(d,n),20.);}else{f*=vec3(.02);d=kos(n);}}
+    if(dot(d,n)<=0.)break;
+    o=p+n*.006;
+    if(b>1){float q=max(f.x,max(f.y,f.z));if(r()>q+.05)break;f/=min(q+.05,1.);}
+  }
+  c=min(c,vec3(8.));
+  O=texelFetch(A,ij,0)+vec4(c*al,al);
+}`;
+const ZS = `#version 300 es
+precision highp float; uniform sampler2D A; uniform float N; out vec4 O;
+void main(){vec4 a=texelFetch(A,ivec2(gl_FragCoord.xy),0)/N;vec3 c=a.a>0.?a.rgb/a.a:vec3(0);c=1.-exp(-c*1.25);O=vec4(pow(c,vec3(1./2.2)),a.a);}`;
+const prog = (f) => { const p = gl.createProgram(); for (const [t, q] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, q); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; };
+const T = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, B, H); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; });
+const pt = prog(FS), ze = prog(ZS); gl.bindVertexArray(gl.createVertexArray()); gl.viewport(0, 0, B, H);
+let n = 0; window.FERTIG = false;
+(function bild() {
+  gl.useProgram(pt); gl.uniform2f(gl.getUniformLocation(pt, "G"), B, H);
+  for (let k = 0; k < 2 && n < N; k++) { gl.bindTexture(gl.TEXTURE_2D, T[n & 1].t); gl.bindFramebuffer(gl.FRAMEBUFFER, T[(n + 1) & 1].f); gl.uniform1ui(gl.getUniformLocation(pt, "F"), n); gl.drawArrays(gl.TRIANGLES, 0, 3); n++; gl.finish(); }
+  if (n < N) return requestAnimationFrame(bild);
+  gl.useProgram(ze); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, T[n & 1].t); gl.uniform1f(gl.getUniformLocation(ze, "N"), N); gl.drawArrays(gl.TRIANGLES, 0, 3); window.FERTIG = true;
+})();
+</script>

@@ -1,0 +1,52 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Figma, schematisch</title>
+<style>
+@font-face{font-family:SG;src:url(../../assets/fonts/space-grotesk-normal-400-latin.woff2);font-weight:300 700}
+*{box-sizing:border-box;margin:0}
+body{width:1240px;height:804px;position:relative;overflow:hidden;font:600 15px SG,sans-serif}
+body{--me:#f3dbe2;--mt:#8d7079;--fl:#fff;--ca:#ececee;--li:#e3e3e6;--ba:#d6d6db;--bb:#b9b9c1;--tx:#6d6d78;--bl:#0d99ff}
+body.dunkel{--me:#3a1526;--mt:#b98a9c;--fl:#2c2c2e;--ca:#1b1b1d;--li:#3b3b3f;--ba:#47474c;--bb:#64646b;--tx:#a0a0aa}
+.m{position:absolute;inset:0 0 auto;height:30px;background:var(--me);display:flex;align-items:center;gap:16px;padding:0 20px}
+.m i{height:8px;border-radius:4px;background:var(--mt)}
+.m::after{content:'';position:absolute;left:50%;top:0;translate:-50% 0;width:132px;height:30px;border-radius:0 0 11px 11px;background:#050506}
+.t{position:absolute;inset:30px 0 auto;height:46px;background:var(--fl);border-bottom:1px solid var(--li);display:flex;align-items:center;gap:9px;padding:0 18px}
+.t i{width:13px;height:13px;border-radius:50%}
+.tab{margin-left:22px;height:30px;border-radius:8px;background:var(--li);display:flex;align-items:center;gap:10px;padding:0 16px 0 11px}
+.s{position:absolute;top:76px;bottom:0;width:206px;background:var(--fl)}
+.l{left:0;border-right:1px solid var(--li)}.r{right:0;border-left:1px solid var(--li)}
+.z{position:absolute;height:9px;border-radius:5px;background:var(--ba)}
+.q{position:absolute;width:15px;height:15px;border-radius:4px;border:2.5px solid var(--bb)}
+.w{position:absolute;left:8px;right:8px;height:32px;border-radius:7px;background:color-mix(in srgb,var(--bl) 22%,transparent)}
+.f{position:absolute;height:28px;border-radius:7px;background:var(--li)}
+.c{position:absolute;inset:76px 206px 0;background:var(--ca)}
+.a{position:absolute;outline:2.5px solid var(--bl)}
+.a b{position:absolute;left:0;top:-25px;color:var(--bl);font-weight:600;white-space:nowrap}
+.a s{position:absolute;width:11px;height:11px;background:#fff;border:2.5px solid var(--bl);translate:-50% -50%}
+.a u{position:absolute;display:block}
+.p{position:absolute;left:50%;bottom:20px;translate:-50% 0;height:52px;border-radius:15px;background:var(--fl);box-shadow:0 3px 14px rgba(0,0,0,.17);display:flex;align-items:center;gap:9px;padding:0 9px}
+.p span{width:36px;height:36px;border-radius:9px;display:grid;place-items:center}
+.p span:first-child{background:var(--bl)}
+svg{display:block}
+.dunkel .a{outline-width:4.1px}.dunkel .a s{width:18px;height:18px;border-width:4.1px}
+</style>
+<body><script>
+const d=location.hash==="#import";if(d)document.body.classList.add("dunkel");
+const logo=`<svg width="15" height="22" viewBox="0 0 38 57"><path fill="#f24e1e" d="M0 9.5A9.5 9.5 0 0 1 9.5 0H19v19H9.5A9.5 9.5 0 0 1 0 9.5"/><path fill="#ff7262" d="M19 0h9.5a9.5 9.5 0 0 1 0 19H19z"/><path fill="#a259ff" d="M0 28.5A9.5 9.5 0 0 1 9.5 19H19v19H9.5A9.5 9.5 0 0 1 0 28.5"/><path fill="#1abcfe" d="M19 28.5a9.5 9.5 0 1 1 19 0 9.5 9.5 0 0 1-19 0"/><path fill="#0acf83" d="M0 47.5A9.5 9.5 0 0 1 9.5 38H19v9.5a9.5 9.5 0 1 1-19 0"/></svg>`;
+let h=`<div class="m"><i style="width:12px;height:12px;border-radius:50%"></i><i style="width:44px"></i><i style="width:30px"></i><i style="width:36px"></i><i style="width:30px"></i><i style="margin-left:auto;width:22px"></i><i style="width:22px"></i><i style="width:64px"></i></div><div class="t"><i style="background:#ff5f57"></i><i style="background:#febc2e"></i><i style="background:#28c840"></i><div class="tab">${logo}<span style="width:86px;height:9px;border-radius:5px;background:var(--bb)"></span></div></div>`;
+const z=(x,y,w,s="")=>`<div class="z" style="left:${x}px;top:${y}px;width:${w}px;${s}"></div>`,q=(x,y,s="")=>`<div class="q" style="left:${x}px;top:${y}px;${s}"></div>`,f=(x,y,w)=>`<div class="f" style="left:${x}px;top:${y}px;width:${w}px"></div>`;
+h+='<div class="s l">'+z(18,26,96,"background:var(--bb);height:11px")+z(18,54,62)+f(16,84,174)+'<div class="w" style="top:140px"></div>';
+[[0,88],[1,70],[1,94],[2,52],[2,66],[1,80],[0,102],[1,60],[1,84],[1,48],[0,76],[1,92]].forEach(([e,w],i)=>{const y=149+i*37;h+=q(20+e*20,y,i?"":"border-color:var(--bl)")+z(46+e*20,y+3,w,i?"":"background:var(--bl)")});
+h+='</div><div class="s r"><div style="position:absolute;right:16px;top:16px;width:72px;height:32px;border-radius:8px;background:var(--bl)"></div><div style="position:absolute;left:16px;top:17px;width:30px;height:30px;border-radius:50%;background:#ff3d8e"></div>';
+[84,196,322,448].forEach((y,i)=>{h+=`<div style="position:absolute;left:0;right:0;top:${y-16}px;border-top:1px solid var(--li)"></div>`+z(16,y,[70,54,86,48][i],"background:var(--bb)")+f(16,y+24,82)+f(108,y+24,82)+(i!==1?f(16,y+60,174):"")});
+h+='</div><div class="c">';
+const ecken='<s style="left:0;top:0"></s><s style="left:100%;top:0"></s><s style="left:0;top:100%"></s><s style="left:100%;top:100%"></s>';
+const u=(x,y,w,hh,b,k=8)=>`<u style="left:${x}px;top:${y}px;width:${w}px;height:${hh}px;background:${b};border-radius:${k}px"></u>`;
+if(!d){
+ h+=`<div class="a" style="left:40px;top:66px;width:316px;height:218px;background:#fdf6ee"><b>Hero</b>`+u(0,0,316,80,"#ffbdcb",0)+u(26,118,176,20,"#2d2b2c",10)+u(26,152,132,13,"#b9b1a8",7)+u(26,176,108,13,"#b9b1a8",7)+u(218,112,76,76,"#b8e1e6",40)+ecken+'</div>';
+ h+=`<div class="a" style="left:40px;top:342px;width:316px;height:218px;background:#fdf6ee"><b>Product Card</b>`+u(26,28,116,116,"#b9cf87",18)+u(166,36,128,20,"#2d2b2c",10)+u(166,70,96,13,"#b9b1a8",7)+u(166,94,112,13,"#b9b1a8",7)+u(26,168,264,26,"#ffbdcb",13)+ecken+'</div>';
+}else{
+ h+=`<div class="a" style="left:40px;top:180px;width:520px;height:325px;background:#efe6d8;scale:.6077;transform-origin:0 0"><b style="font-size:24.7px;top:-41px">campaign-hero</b>`+u(0,0,206,325,"#d9716d",0)+u(34,86,128,24,"#fff",12)+u(34,126,92,15,"#f0c4bf",8)+u(34,212,84,34,"#2d2b2c",17)+u(240,52,160,22,"#3a3633",11)+u(240,92,240,13,"#a39a8e",7)+u(240,116,206,13,"#a39a8e",7)+u(240,140,226,13,"#a39a8e",7)+u(240,196,78,78,"#8ab7bd",40)+u(338,196,78,78,"#c2d59b",18)+u(436,196,48,78,"#efb3c3",16)+ecken+'</div>';
+}
+const ic=(p)=>`<span><svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="${p[1]||"var(--tx)"}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"><path d="${p[0]}"/></svg></span>`;
+h+='<div class="p">'+[["M4 3l12 6-5 2-2 5z","#fff"],["M6 2v16M14 2v16M2 6h16M2 14h16"],["M3.5 3.5h13v13h-13z"],["M4 16l2-6 7-7 4 4-7 7z"],["M4 5V3.5h12V5M10 3.5v13M7.5 16.5h5"],["M10 17a7 7 0 1 0-6.2-3.8L3 17z"]].map(ic).join("")+'</div></div>';
+document.body.insertAdjacentHTML("beforeend",h);
+</script>
