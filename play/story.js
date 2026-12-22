@@ -172,7 +172,7 @@ const frameUrl = (i) =>
    Anfang und Ende einer Aufnahme. Gibt die Schaltfläche zurück und zwei
    Griffe: `halt` bricht alles ab und dreht den Kopf zur Mitte, `frei`
    lässt sie wieder leben. */
-function figur(f, { beiBild, beiDruck }) {
+function figur(f, { beiBild, beiDruck, beiBlitz }) {
   /* Eine Schaltflaeche, kein div: Druecken ist das Spielzeug dieses
      Teils, und ueber die Tastatur muss man da hin kommen. Der
      aria-label beschreibt Figur UND Handlung, weil er den Alt-Text
@@ -203,7 +203,10 @@ function figur(f, { beiBild, beiDruck }) {
   balken.setAttribute("aria-label", "Drehung wird geladen");
   box.appendChild(balken);
 
-  const video = el("video", "figur__druck");
+  const film = el("canvas", "figur__druck");
+  film.setAttribute("aria-hidden", "true");
+  box.appendChild(film);
+  const video = el("video", "figur__quelle");
   /* Ohne src wird gar nichts abgerufen; die Quelle setzt druck(),
      wenn der Browser Luft hat. Mit src und preload="none" schickt
      Chrome trotzdem einen Erstabruf, den das Laden dann abbricht. */
@@ -214,7 +217,7 @@ function figur(f, { beiBild, beiDruck }) {
   box.appendChild(video);
 
   const dreher = dreh(box, canvas, balken, beiBild);
-  const ausloeser = druck(box, f.druck, dreher, beiDruck);
+  const ausloeser = druck(box, f.druck, dreher, { beiDruck, beiBlitz });
   return {
     box,
     halt(fertig) { ausloeser.ab(); dreher.zurMitte(fertig); },
@@ -257,6 +260,7 @@ function dreh(box, canvas, balken, beiBild) {
   function male(i) {
     const b = bilder[i];
     if (!b) return;                       // defektes Frame: Stand halten
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
     ctx.drawImage(b, 0, 0, canvas.width, canvas.height);
     gezeigt = i;
     /* Der gezeichnete Stand steht im DOM: so ist in den Entwicklerwerkzeugen
@@ -398,7 +402,7 @@ function dreh(box, canvas, balken, beiBild) {
     bereit = true;
     groesse();
     male(NEUTRAL);
-    canvas.classList.add("is-on");
+    box.classList.add("dreht");
     addEventListener("pointermove", amZeiger, { passive: true });
     if (!mqFein.matches) return;   // auf Touch keine Leerlauf-Blicke
     ruheTimer = setTimeout(idleStart, IDLE_AFTER);
@@ -480,10 +484,10 @@ function dreh(box, canvas, balken, beiBild) {
       halt(); idleStop();
       clearTimeout(ruheTimer);
       removeEventListener("pointermove", amZeiger);
-      canvas.classList.remove("is-on");
+      box.classList.remove("dreht");
     } else if (sichtbar) {
       laden();
-      if (bereit) { canvas.classList.add("is-on"); plane(); }
+      if (bereit) { box.classList.add("dreht"); plane(); }
     }
   });
 
@@ -524,9 +528,10 @@ function dreh(box, canvas, balken, beiBild) {
 
 /* ---------- Druck: er hebt die Kamera und loest aus ----------
 
-   Das Video liegt ueber Standbild und Drehung und faehrt nur seine
-   eigene Deckkraft hoch; darunter bleibt alles stehen. Erstes und
-   letztes Videoframe sind das Standbild, also ist weder beim Ein-
+   Der Film liegt ueber Standbild und Drehung und blendet nur sich selbst
+   ein. Weil alles freigestellt ist, muss das Darunter danach weg, sonst
+   schaut hinter den gehobenen Armen die alte Haltung hervor (`druckt`).
+   Erstes und letztes Bild sind das Standbild, also ist weder beim Ein-
    noch beim Ausblenden etwas zu sehen. */
 
 const BLENDE_MS = 200;
@@ -541,47 +546,68 @@ const wennLuft = (fn) => {
   else addEventListener("load", los, { once: true });
 };
 
-function druck(box, cfg, dreher, beiDruck) {
-  const video = box.querySelector(".figur__druck");
-  let laeuft = false, angefordert = false;
+function druck(box, cfg, dreher, { beiDruck, beiBlitz }) {
+  const video = box.querySelector(".figur__quelle");
+  const leinwand = box.querySelector(".figur__druck");
+  let laeuft = false, angefordert = false, film = null, geblitzt = false, uhr = 0;
 
   function laden() {
     if (angefordert) return;
     angefordert = true;
     video.preload = "auto";
     video.src = cfg.video;
+    film = maskenfilm(leinwand, video);
+    new Image().src = cfg.funke;
   }
 
+  function weg() {
+    clearTimeout(uhr);
+    laeuft = false;
+    box.classList.remove("druckt");
+    leinwand.classList.remove("is-on");
+  }
   function zurueck() {
     if (laeuft) beiDruck(false, false);
-    laeuft = false;
-    video.classList.remove("is-on");
+    weg();
     dreher.frei();
+  }
+  function fertig() {
+    weg();
+    beiDruck(false, true);
+    /* Erst wenn die Blende durch ist, darf der Zeiger wieder drehen —
+       sonst springt das Bild unter dem noch sichtbaren Film. */
+    uhr = setTimeout(() => { if (!laeuft && !box.classList.contains("weg")) dreher.frei(); }, BLENDE_MS);
+  }
+
+  const naechstes = (fn) => (video.requestVideoFrameCallback ? video.requestVideoFrameCallback(fn) : requestAnimationFrame(fn));
+  function bild() {
+    if (!laeuft) return;
+    film.male();
+    if (!leinwand.classList.contains("is-on")) {
+      leinwand.classList.add("is-on");
+      uhr = setTimeout(() => box.classList.add("druckt"), BLENDE_MS);
+    }
+    if (!geblitzt && video.currentTime >= cfg.blitz.s) { geblitzt = true; beiBlitz(); }
+    naechstes(bild);
   }
 
   function los() {
     if (laeuft || mqRuhe.matches) return;
     laeuft = true;
+    geblitzt = false;
     laden();
     beiDruck(true);
     dreher.zurMitte(() => {
       if (!laeuft) return;         // inzwischen weitergescrollt
+      /* Ohne WebGL gibt es keinen Film, aber den Blitz und das Foto. */
+      if (!film || !film.geht()) { beiBlitz(); uhr = setTimeout(fertig, 700); return; }
       if (video.currentTime) video.currentTime = 0;
-      const p = video.play();
-      if (p) p.catch(zurueck);     // Autoplay verweigert, Datei fehlt
+      video.play().then(() => naechstes(bild), zurueck);   // Autoplay verweigert, Datei fehlt
     });
   }
 
-  video.addEventListener("playing", () => video.classList.add("is-on"));
   video.addEventListener("error", zurueck);
-  video.addEventListener("ended", () => {
-    laeuft = false;
-    video.classList.remove("is-on");
-    beiDruck(false, true);
-    /* Erst wenn die Blende durch ist, darf der Zeiger wieder drehen —
-       sonst springt das Bild unter dem noch sichtbaren Video. */
-    setTimeout(() => { if (!laeuft && !box.classList.contains("weg")) dreher.frei(); }, BLENDE_MS);
-  });
+  video.addEventListener("ended", () => { if (laeuft) fertig(); });
 
   box.addEventListener("click", () => {
     if (dreher.zogGerade()) return;   // das war Ziehen, kein Tippen
@@ -976,34 +1002,22 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
   mqRuhe.addEventListener("change", plane);
 }
 
-/* Der Gruß füllt sich beim Laden von selbst: er steht im ersten
-   Bildschirm, da gibt es noch nichts zu scrollen. */
-const WORT_MS = 55;
-
-function fuellenVonSelbst(n) {
-  const setzen = fueller(n), woerter = n.querySelectorAll(".w").length;
-  if (mqRuhe.matches) { setzen(1); return; }
-  let i = 0;
-  const uhr = setInterval(() => { setzen(++i / woerter); if (i >= woerter) clearInterval(uhr); }, WORT_MS);
-}
-
 const builders = {
 
   start(sec, p) {
     sec.classList.add("part--kamera");
     const buehne = el("div", "kambuehne");
     const kopf = el("div", "kambuehne__kopf");
-    add(kopf, el("p", "part__num mono", `${p.num} — ${p.label}`));
-    const gruss = absatz(p.gruss.text, p.gruss.objects);
-    gruss.classList.add("gruss");
-    kopf.appendChild(gruss);
-    add(kopf, el("p", "part__text", p.claim));
-    add(kopf, el("p", "mono", p.eyebrow));
-    add(kopf, hint(p));
+    p.rollen.forEach((r, i) => {
+      const rolle = el("div", `rolle rolle--${i ? "rechts" : "links"}`);
+      if (!i) add(rolle, el("p", "rolle__gruss", p.gruss));
+      add(rolle, el("p", "rolle__titel", r.titel));
+      add(rolle, el("p", "rolle__text", r.text));
+      kopf.appendChild(rolle);
+    });
     buehne.appendChild(kopf);
     sec.appendChild(buehne);
 
-    fuellenVonSelbst(gruss);
     kamera(sec, buehne, kopf, p);
   },
 

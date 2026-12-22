@@ -1,6 +1,8 @@
 /* ═══════════════════════════════════════════════════════════════
    kamera.js — Teil 01: die Figur und das Portfolio in ihrer Kamera.
 
+   Licht, Blitz und Auftritt drumherum stehen in buehne.js.
+
    Vier Stücke, die sich nicht kennen müssen:
      kameraDisplay()  was im Display steht: Menü, Übersicht, Einzelbild
      vorfuehrung()    die Fotos, die von fern im Display laufen
@@ -311,10 +313,30 @@ function vorfuehrung(quellen) {
    Bild hochkant ist: so füllt es den Schirm, statt klein in der Mitte
    zu stehen. Die Bilder drehen gegen und bleiben aufrecht.
 
-   Abschnitte der Strecke: */
-const FAHRT = { text: 0.07, dunkel: 0.09, nah: 0.3, ausAb: 0.86, ausBis: 0.98 };
+   Abschnitte der Strecke: erst geht das Licht aus und die Lampe hinter
+   ihm an, solange er noch ganz im Bild steht. Dann gehen die Texte und
+   die Fahrt beginnt. */
+const FAHRT = { dunkel: 0.03, ab: 0.07, textWeg: 0.13, nah: 0.34, ausAb: 0.86, ausBis: 0.98 };
 /* Ab hier stehen Text und Figur nebeneinander, siehe story.css. */
 const mqQuer = matchMedia("(min-aspect-ratio: 23/20)");
+
+/* Eigenes Tempo statt `behavior: smooth`: iOS ist in 0,3 s durch, dann
+   sieht niemand, wie das Licht angeht. Wer selbst scrollt, hat Vorrang. */
+function gleite(ziel) {
+  if (mqRuhe.matches) { scrollTo({ top: ziel, behavior: "instant" }); return; }
+  const von = scrollY, t0 = performance.now(), weg = Math.abs(ziel - von) / innerHeight;
+  const dauer = klemme(700 + weg * 700, 700, 1900), ende = new AbortController();
+  for (const art of ["wheel", "touchstart", "pointerdown", "keydown"]) {
+    addEventListener(art, (e) => { if (!e.repeat) ende.abort(); }, { signal: ende.signal, passive: true });
+  }
+  (function schritt(t) {
+    if (ende.signal.aborted) return;
+    const k = klemme((t - t0) / dauer, 0, 1);
+    scrollTo({ top: von + (ziel - von) * sanft(k), behavior: "instant" });
+    if (k < 1) requestAnimationFrame(schritt);
+    else ende.abort();
+  })(t0);
+}
 
 function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
   const D = { x: k.display.x + k.display.w / 2, y: k.display.y + k.display.h / 2, w: k.display.w, h: k.display.h };
@@ -331,13 +353,14 @@ function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
     w = feld.clientWidth;
     h = feld.clientHeight;
     eng = w < 720;
-    /* Von fern steht sie unten auf der Kante: quer rechts neben dem Text,
-       hochkant darunter, so groß, wie der Text Platz lässt. */
+    /* Von fern steht sie in der Mitte unten auf der Kante: quer zwischen
+       den Texten, hochkant darunter, so groß, wie der Text Platz lässt. */
     const frei = h - kopf.offsetTop - kopf.offsetHeight;
-    const fs = mqQuer.matches ? Math.min(h * 0.86 / FH, w * 0.5 / FW)
-      : Math.min(Math.max(frei, h * 0.4) / FH, w * 0.94 / FW);
-    const mitte = w / 2 + (mqQuer.matches ? Math.min(w * 0.2, 400) : 0);
-    fern = { s: fs, x: mitte + (D.x - FW / 2) * fs, y: h - (FH - D.y) * fs };
+    const fs = mqQuer.matches ? Math.min(h * 0.92 / FH, w * 0.48 / FW)
+      : Math.min(Math.max(frei, h * 0.4) / FH, w * 1.12 / FW);
+    /* So weit reicht der Platz neben seinen Ellbogen. */
+    kopf.style.setProperty("--seite", `${Math.round(w / 2 - FW * 0.45 * fs)}px`);
+    fern = { s: fs, x: w / 2 + (D.x - FW / 2) * fs, y: h - (FH - D.y) * fs };
     /* Schmal: das Display füllt die Breite. Flach (Telefon quer): es
        füllt die Höhe. Sonst so groß, dass alle Tasten im Bild sind. */
     const flach = h < 500;
@@ -356,7 +379,7 @@ function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
   const strecke = () => klemme(-sec.getBoundingClientRect().top / Math.max(sec.offsetHeight - buehne.offsetHeight, 1), 0, 1);
   /* Bei reduzierter Bewegung wird nicht gefahren, sondern geschnitten:
      erst die ganze Figur, dann gleich die Kamera. */
-  const naehe = (q) => mqRuhe.matches ? Number(q >= FAHRT.dunkel) : sanft(Math.min(q / FAHRT.nah, 1));
+  const naehe = (q) => mqRuhe.matches ? Number(q >= FAHRT.ab) : sanft(klemme((q - FAHRT.ab) / (FAHRT.nah - FAHRT.ab), 0, 1));
 
   /* Der Film liegt quer, in der gedrehten Kamera hochkant: dann ist
      seine Laufrichtung auf dem Schirm wieder links und rechts. Der
@@ -408,7 +431,7 @@ function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
     massstab = s;
     figur.style.transform = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${(-90 * r).toFixed(3)}deg) scale(${s.toFixed(5)}) translate(${-D.x}px, ${-D.y}px)`;
     film.style.setProperty("--dreh", r.toFixed(4));
-    buehne.style.setProperty("--text", mqRuhe.matches ? 1 - e : (1 - Math.min(q / FAHRT.text, 1)).toFixed(3));
+    buehne.style.setProperty("--text", mqRuhe.matches ? 1 - e : (1 - klemme((q - FAHRT.ab) / (FAHRT.textWeg - FAHRT.ab), 0, 1)).toFixed(3));
     beiStrecke(q, e);
 
     /* Am Ende fällt das Display auf einen Lichtpunkt zusammen. Den
@@ -436,6 +459,11 @@ function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
 
   return {
     fahre, zeichne,
+    /* Wo ein Punkt der Figur liegt, solange sie fern steht. */
+    vonFern(x, y) {
+      if (!w) { messen(); w = 0; }   // `zeichne` soll trotzdem neu messen
+      return { x: fern.x + (x - D.x) * fern.s, y: fern.y + (y - D.y) * fern.s };
+    },
     massstab: () => massstab,
     gedreht: () => feld.classList.contains("gedreht"),
     istNah: () => naehe(strecke()) > 0.95,
@@ -443,44 +471,36 @@ function kameraFahrt(sec, buehne, feld, figur, kopf, k, display, beiStrecke) {
     komm() {
       if (naehe(strecke()) > 0.95) return;
       const oben = sec.getBoundingClientRect().top + scrollY;
-      scrollTo({ top: oben + (sec.offsetHeight - buehne.offsetHeight) * (FAHRT.nah + 0.08), behavior: mqRuhe.matches ? "auto" : "smooth" });
+      gleite(oben + (sec.offsetHeight - buehne.offsetHeight) * (FAHRT.nah + 0.08));
     },
   };
 }
 
 /* ---------- Zwei Figuren, die wie eine aussehen ----------
 
-   Die lebendige dreht den Kopf und drückt ab, hat aber einen festen
-   hellen Grund. Die scharfe ist freigestellt und liegt deckungsgleich
-   darunter. Also:
+   Die lebendige dreht den Kopf und drückt ab, die scharfe liegt
+   deckungsgleich darunter und trägt im Dunkeln die Lichtkante. Es ist
+   immer nur eine zu sehen (`lebt`). Also:
      Scroll beginnt     der Kopf geht zur Mitte, dann tritt die lebendige ab
-     Raum wird dunkel   erst, wenn die scharfe geladen ist; ist die
-                        lebendige dann noch da, blendet story.css sie hart
-                        aus, sonst stünde ein heller Kasten im Dunkeln
-     zurück nach oben   sie kommt erst wieder, wenn der Grund hell IST */
-const GRUND_MS = 950; // der Grundwechsel auf `body` dauert 900 ms
+     Raum wird dunkel   erst, wenn die scharfe geladen ist; die Lampe geht
+                        an, sobald sie übernommen hat
+     zurück nach oben   sie kommt wieder, sobald die Seite ganz oben steht */
 
 function doppel(sec, lebendig, beiWechsel) {
-  let scharf = false, fern = true, da = true, hellSeit = -GRUND_MS, uhr = 0, q = 0;
+  let scharf = false, fern = true, da = true, q = 0;
 
   function lege() {
-    clearTimeout(uhr);
     const dunkel = scharf && q > FAHRT.dunkel;
     if ((sec.dataset.ground === "dark") !== dunkel) {
       sec.dataset.ground = dunkel ? "dark" : "paper";
-      if (!dunkel) hellSeit = performance.now();
       dispatchEvent(new Event("grundwechsel"));
     }
-    const ruhig = !dunkel && q < 0.005;
-    const rest = hellSeit + GRUND_MS - performance.now();
-    if (ruhig && rest > 0 && !mqRuhe.matches) uhr = setTimeout(lege, rest + 20);
-    const soll = !scharf || (ruhig && rest <= 0 && !mqRuhe.matches);
+    const soll = !scharf || (q < 0.005 && !mqRuhe.matches);
     if (soll !== fern) {
       fern = soll;
       if (fern) { zeige(true); lebendig.frei(); }
       else lebendig.halt(() => { if (!fern) zeige(false); });
     }
-    if (dunkel && da) zeige(false);
   }
   function zeige(an) {
     if (an === da) return;
@@ -501,12 +521,12 @@ function doppel(sec, lebendig, beiWechsel) {
 
 function kamera(sec, buehne, kopf, p) {
   const k = p.kamera, serien = p.sets;
-  const feld = el("div", "kam");
+  const feld = el("div", "kam lebt");
   const traeger = el("div", "kam__figur");
   traeger.style.width = `${k.mass[0]}px`;
   traeger.style.height = `${k.mass[1]}px`;
 
-  const bild = el("img");
+  const bild = el("img", "kam__bild");
   bild.dataset.src = k.bild;
   bild.alt = "";   // den Namen trägt die lebendige Figur, siehe `beiWechsel`
   bild.draggable = false;
@@ -517,6 +537,19 @@ function kamera(sec, buehne, kopf, p) {
   const lege = (n, x, y, w, h) => Object.assign(n.style, { left: `${x}px`, top: `${y}px`, width: `${w}px`, height: `${h}px` });
   lege(bild, 0, 0, ...k.mass);
   lege(nah, k.nah.x, k.nah.y, k.nah.w, k.nah.h);
+  const lichtbild = (name, x, y, w, h) => {
+    const n = el("img", `kam__${name}`);
+    n.dataset.src = k.licht[name];
+    n.alt = "";
+    n.draggable = false;
+    lege(n, x, y, w, h);
+    return n;
+  };
+  const { x: lx, y: ly, w: lw, h: lh } = k.licht.lage;
+  const schatten = lichtbild("schatten", lx, ly, lw, lh);
+  const schein = lichtbild("schein", lx, ly, lw, lh);
+  const kante = lichtbild("kante", 0, 0, ...k.mass);
+  schatten.src = schatten.dataset.src;   // steht im ersten Bildschirm
 
   /* ---------- Von fern: Figur und laufende Fotos ---------- */
   const schau = vorfuehrung(k.schau);
@@ -530,12 +563,22 @@ function kamera(sec, buehne, kopf, p) {
     /* Beim Fotografieren ist das Display aus, danach zeigt es das
        nächste Foto. */
     beiDruck(an, geklappt) {
+      schild.stumm(an);
       schau.laufe(!an && !offen);
       if (an) schirm.classList.add("zu");
-      else (geklappt ? schau.weiter() : Promise.resolve()).then(() => schirm.classList.remove("zu"));
+      /* Im Dunkeln wechseln, sonst blendet das alte Foto noch einmal aus. */
+      else (geklappt ? schau.weiter() : Promise.resolve()).then(() => { void schirm.offsetWidth; schirm.classList.remove("zu"); });
+    },
+    beiBlitz() {
+      const r = lebendig.box.getBoundingClientRect(), b = buehne.getBoundingClientRect(), { x, y } = p.figur.druck.blitz;
+      blitz(r.left - b.left + r.width * x, r.top - b.top + r.height * y);
     },
   });
-  const zwei = doppel(sec, lebendig, (da) => { bild.alt = da ? "" : k.alt; ruecke(); });
+  const zwei = doppel(sec, lebendig, (da) => {
+    bild.alt = da ? "" : k.alt;
+    feld.classList.toggle("lebt", da);
+    ruecke();
+  });
 
   /* Solange die Kamera fern ist, ist sie eine einzige Schaltfläche. */
   const griff = el("button", "kam__griff");
@@ -555,7 +598,7 @@ function kamera(sec, buehne, kopf, p) {
     if (!an && schirm.contains(fokus)) griff.focus({ preventScroll: true });
   }
 
-  traeger.append(bild, nah, lebendig.box);
+  traeger.append(schatten, schein, bild, nah, kante, lebendig.box);
 
   const ansage = el("p", "sr");
   ansage.setAttribute("aria-live", "polite");
@@ -682,6 +725,9 @@ function kamera(sec, buehne, kopf, p) {
   fahrt = kameraFahrt(sec, buehne, feld, traeger, kopf, k, display, (q, e) => { zwei.strecke(q); oeffne(e > 0.5); });
   display.start();
   fahrt.zeichne();
+  const blitz = blitzlicht(buehne, p.figur.druck.funke);
+  const schild = zeigerlicht(buehne, kopf, p.schild, () => (mqQuer.matches ? fahrt.vonFern(1245, 400) : fahrt.vonFern(1120, 130)));
+  auftritt(buehne, lebendig.box.querySelector("img"));
 
   /* Die scharfe Figur und die Titelbilder gehören nicht in den ersten
      Bildschirm: geholt wird, wenn der Browser Luft hat oder jemand
@@ -690,8 +736,8 @@ function kamera(sec, buehne, kopf, p) {
   const hole = () => {
     if (geholt) return;
     geholt = true;
-    for (const i of [bild, nah]) { i.src = i.dataset.src; delete i.dataset.src; }
-    bild.decode().then(zwei.scharf, () => {});
+    for (const i of [bild, nah, schein, kante]) { i.src = i.dataset.src; delete i.dataset.src; }
+    Promise.all([bild.decode(), ...[schein, kante].map((i) => i.decode().catch(() => {}))]).then(zwei.scharf, () => {});
     nah.decode().catch(() => {});
     display.lade();
     display.hole(0);

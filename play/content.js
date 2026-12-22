@@ -33,29 +33,37 @@ const CONTENT = {
       label: "fotografie",
       ground: "paper", // wird dunkel, sobald man an die Kamera heranfährt
       handoff: "Das Kameradisplay fällt auf einen Lichtpunkt zusammen, der das Display in Teil 02 einschaltet.",
-      eyebrow: "100% Liebe, 10% Einhornglitzer",
-      gruss: {
-        text: "Hi, ich bin Dennis — AI Application Engineer bei Mawave und seit 2010 Fotograf mit Sitz in Köln.",
-        objects: [{ after: "Fotograf", asset: "../assets/play/obj-kamera.webp", alt: "Kamera" }],
-      },
-      claim:
-        "Portraits, Hochzeiten und Kampagnen — und Creatives für Marken wie " +
-        "TEDi, Huawei und E.ON. Analog im Blick, digital im Werkzeug.",
-      hintPointer: "Drück mich, dann fotografiere ich dich. Meine Fotos sind in der Kamera.",
-      hintTouch: "Tipp mich an, dann fotografiere ich dich. Meine Fotos sind in der Kamera.",
+      /* Wie auf einem Titelbild: er in der Mitte, die zwei Rollen links
+         und rechts unten. */
+      gruss: "Hi, ich bin Dennis.",
+      rollen: [
+        {
+          titel: "AI Application Engineer bei Mawave",
+          text: "Creatives für Marken wie TEDi, Huawei und E.ON.",
+        },
+        {
+          titel: "Fotograf seit 2010",
+          text: "Portraits, Hochzeiten und Kampagnen. Mit Sitz in Köln. 100%\u00a0Liebe, 10%\u00a0Einhornglitzer.",
+        },
+      ],
+      /* Das kleine Schild neben Kopf oder Mauszeiger. */
+      schild: { figur: "Drück mich", figurTouch: "Tipp mich an", kamera: "Fotos ansehen" },
       /* Die lebendige Figur: sie dreht den Kopf und drückt ab. `still` ist
          zugleich Frame 18 des Flipbooks (siehe `flipbook` unten), sonst
-         springt das Aussehen beim ersten Mausweg. Sie hat einen festen
-         hellen Grund und liegt deckungsgleich über der scharfen Figur aus
-         `kamera`, die übernimmt, bevor der Raum dunkel wird. */
+         springt das Aussehen beim ersten Mausweg. Sie liegt deckungsgleich
+         über der scharfen Figur aus `kamera`, die beim Heranfahren
+         übernimmt. */
       figur: {
         still: "../assets/play/figur-master.webp",
         alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
         /* Er hebt die Kamera, löst aus, der Blitz geht los, er senkt sie
            wieder. Erstes und letztes Frame sind das Standbild, deshalb
-           sind Ein- und Ausblende unsichtbar. */
+           sind Ein- und Ausblende unsichtbar. Das Video ist doppelt so
+           hoch wie das Bild: oben die Farbe, unten die Maske. */
         druck: {
           video: "../assets/play/druck.mp4",
+          blitz: { s: 1.63, x: 0.657, y: 0.28 }, // wann, und wo in der Figur
+          funke: "../assets/play/obj-funke.webp",
           label: "Dennis als 3D-Figur mit Kamera — drücken, dann fotografiert er dich",
         },
       },
@@ -78,6 +86,15 @@ const CONTENT = {
         mass: [1752, 2336],
         /* Derselbe Ausschnitt doppelt so fein, liegt genau darüber. */
         nah: { bild: "../assets/play/kamera/nah.avif", x: 196, y: 1372, w: 1368, h: 912 },
+        /* Licht aus seiner eigenen Silhouette: auf Papier ein Schatten an
+           der Wand, im Dunkeln Gegenlicht und eine Kante auf Haar und
+           Schultern. Schatten und Schein ragen über die Figur hinaus. */
+        licht: {
+          schatten: "../assets/play/kamera/schatten.webp",
+          schein: "../assets/play/kamera/schein.webp",
+          kante: "../assets/play/kamera/kante.webp",
+          lage: { x: -1000, y: -1000, w: 3752, h: 3336 },
+        },
         display: { x: 618, y: 1676, w: 459, h: 316 },
         /* Die ganze Kamera als Schaltfläche, solange sie fern ist. */
         griff: { x: 378, y: 1430, w: 985, h: 644, label: "Fotos in der Kamera ansehen: Portraits, Hochzeiten, Business, Foto trifft KI" },
