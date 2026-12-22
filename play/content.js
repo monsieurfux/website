@@ -22,7 +22,7 @@ const CONTENT = {
     ogImage: "https://dennisgall.de/assets/play/og-play.jpg", // Durchgang 10
   },
 
-  /* Die fünf Teile. Reihenfolge = Scroll-Reihenfolge.
+  /* Die vier Teile. Reihenfolge = Scroll-Reihenfolge.
      `ground` steuert den Hell-Dunkel-Hell-Bogen, `handoff` beschreibt,
      wie dieser Teil in den nächsten übergeht (Guide Kap. 02). */
   parts: [
@@ -30,85 +30,39 @@ const CONTENT = {
     {
       id: "start",
       num: "01",
-      label: "start",
-      ground: "paper",
-      handoff: "In das Rückdisplay der Kamera zoomen, bis Teil 02 die Seite füllt.",
-      eyebrow: "Fotograf seit 2010 — 100% Liebe, 10% Einhornglitzer",
+      label: "fotografie",
+      ground: "paper", // wird dunkel, sobald man an die Kamera heranfährt
+      handoff: "Das Kameradisplay fällt auf einen Lichtpunkt zusammen, der das Display in Teil 02 einschaltet.",
+      eyebrow: "100% Liebe, 10% Einhornglitzer",
+      gruss: {
+        text: "Hi, ich bin Dennis — AI Application Engineer bei Mawave und seit 2010 Fotograf mit Sitz in Köln.",
+        objects: [{ after: "Fotograf", asset: "../assets/play/obj-kamera.webp", alt: "Kamera" }],
+      },
       claim:
         "Portraits, Hochzeiten und Kampagnen — und Creatives für Marken wie " +
         "TEDi, Huawei und E.ON. Analog im Blick, digital im Werkzeug.",
-      /* Die Figur. `still` ist zugleich Frame 18 des Flipbooks (siehe
-         `flipbook` unten) — Standbild und Drehung kommen aus derselben
-         Quelle, sonst springt das Aussehen beim ersten Mausweg.
-         `displayBox` ist das Rückdisplay in Prozent des Bildes — dort
-         liegt in Durchgang 5 die Live-Sektion (Guide Kap. 07). */
+      hintPointer: "Drück mich, dann fotografiere ich dich. Meine Fotos sind in der Kamera.",
+      hintTouch: "Tipp mich an, dann fotografiere ich dich. Meine Fotos sind in der Kamera.",
+      /* Die lebendige Figur: sie dreht den Kopf und drückt ab. `still` ist
+         zugleich Frame 18 des Flipbooks (siehe `flipbook` unten), sonst
+         springt das Aussehen beim ersten Mausweg. Sie hat einen festen
+         hellen Grund und liegt deckungsgleich über der scharfen Figur aus
+         `kamera`, die übernimmt, bevor der Raum dunkel wird. */
       figur: {
         still: "../assets/play/figur-master.webp",
         alt: "Dennis als 3D-Figur, hält eine Kamera mit dem Display nach vorn",
-        /* Am Standbild gemessen, nicht geschätzt: eine zusammenhängende
-           Fläche der Displayfarbe, x 315..551 / y 863..1023 bei 900x1201.
-           Füllgrad 100,000 % ohne die 4px abgerundeten Ecken, also ragt
-           NICHTS hinein — keine freigestellte Kamera-Ebene nötig. Kanten
-           achsparallel (obere Zeile 316..548, untere 316..549), also auch
-           keine Vier-Ecken-Entzerrung: ein Rechteck reicht. */
-        displayBox: { x: 35.00, y: 71.86, w: 26.33, h: 13.41 },
-        /* Druck (Durchgang 4): er hebt die Kamera, löst aus, der Blitz
-           geht los, er senkt sie wieder. Erstes und letztes Frame sind
-           das Standbild, deshalb sind Ein- und Ausblende unsichtbar. */
+        /* Er hebt die Kamera, löst aus, der Blitz geht los, er senkt sie
+           wieder. Erstes und letztes Frame sind das Standbild, deshalb
+           sind Ein- und Ausblende unsichtbar. */
         druck: {
           video: "../assets/play/druck.mp4",
           label: "Dennis als 3D-Figur mit Kamera — drücken, dann fotografiert er dich",
         },
       },
-      hintPointer: "Beweg den Zeiger. Dann drück mich.",
-      hintTouch: "Zieh mich. Oder tipp mich an.",
-    },
-
-    {
-      id: "ueber",
-      num: "02",
-      label: "über mich",
-      ground: "paper",
-      handoff: "Die Wörter lassen eine Linie zurück, der Raum wird dunkel.",
-      /* Füllt sich beim Scrollen von blass zu Tusche, Wort für Wort.
-         `objects` sind die kleinen 3D-Dinger neben den Wörtern:
-         `after` ist das Wort, hinter dem das Objekt steht.
-
-         Der ERSTE Absatz ist der Vorspann: er läuft im Rückdisplay der
-         Kamera und füllt beim Hineinzoomen den Schirm (Guide Kap. 07).
-         Die übrigen stehen in dieser Sektion. Nichts doppelt. */
-      paragraphs: [
-        {
-          text: "Hi, ich bin Dennis — AI Application Engineer bei Mawave und seit 2010 Fotograf mit Sitz in Köln.",
-          objects: [{ after: "Fotograf", asset: "../assets/play/obj-kamera.webp", alt: "Kamera" }],
-        },
-        {
-          text: "Hinter der Kamera gilt meine Leidenschaft den Menschen: Portraits, Hochzeiten und Business-Fotografie, die echte Momente festhält statt gestellter Bilder.",
-          objects: [{ after: "Hochzeiten", asset: "../assets/play/obj-ring.webp", alt: "Ehering" }],
-        },
-        {
-          text: "Zehn Jahre Art Direction und Teamleitung, dann Creatives für Marken wie TEDi, Huawei und E.ON — heute baue ich nutzerzentrierte KI-Anwendungen an der Schnittstelle von Design und Software Engineering.",
-          objects: [{ after: "KI-Anwendungen", asset: "../assets/play/obj-funke.webp", alt: "Funke" }],
-        },
-        {
-          text: "Was mich antreibt: verschiedene Kunstformen zu verschmelzen — analog und digital, Handwerk und KI — und daraus Dinge zu bauen, die es so noch nicht gab.",
-          objects: [{ after: "bauen", asset: "../assets/play/obj-drucker.webp", alt: "3D-Drucker" }],
-        },
-      ],
-      /* Werdegang und Leistungen bleiben auf der Startseite (entschieden
-         am 21.12.) — die Story verlinkt dorthin, statt sie zu wiederholen. */
-      backlink: { label: "Werdegang und Leistungen auf der Startseite", href: "/#werdegang" },
-    },
-
-    {
-      id: "fotografie",
-      num: "03",
-      label: "fotografie",
-      ground: "dark",
-      handoff: "Das Kameradisplay fällt auf einen Lichtpunkt zusammen, der das Display in Teil 04 einschaltet.",
-      heading: "Fotografie",
-      /* Teil 03 ist die Kamera aus Teil 01, von hinten: ihr Display zeigt
-         ein Menü mit den Serien, darunter Übersicht und Einzelbild.
+      /* Dieselbe Figur, scharf und freigestellt: beim Scrollen fährt man
+         an ihre Kamera heran. Von fern laufen im Display Fotos (`schau`),
+         von nah zeigt es ein Menü mit den Serien, darunter Übersicht und
+         Einzelbild.
 
          Je Bild zwei Dateien: `klein` (lange Kante 700px) für Menü und
          Übersicht, `gross` (das Galeriebild der Startseite) erst, wenn
@@ -125,6 +79,20 @@ const CONTENT = {
         /* Derselbe Ausschnitt doppelt so fein, liegt genau darüber. */
         nah: { bild: "../assets/play/kamera/nah.avif", x: 196, y: 1372, w: 1368, h: 912 },
         display: { x: 618, y: 1676, w: 459, h: 316 },
+        /* Die ganze Kamera als Schaltfläche, solange sie fern ist. */
+        griff: { x: 378, y: 1430, w: 985, h: 644, label: "Fotos in der Kamera ansehen: Portraits, Hochzeiten, Business, Foto trifft KI" },
+        /* Was von fern im Display läuft, einmal der Reihe nach. Jeder
+           Druck auf die Figur bringt das nächste. */
+        schau: [
+          "../assets/play/bogen/hochzeit-5.avif",
+          "../assets/play/bogen/portrait-5.avif",
+          "../assets/play/bogen/business-4.avif",
+          "../assets/play/bogen/foto-trifft-ki.avif",
+          "../assets/play/bogen/portrait-9.avif",
+          "../assets/play/bogen/hochzeit-2.avif",
+          "../assets/play/bogen/portrait-6.avif",
+          "../assets/play/bogen/hochzeit-4.avif",
+        ],
         /* Mitte und Größe der echten Tasten. */
         serientasten: [[523, 1712], [523, 1794], [523, 1878], [523, 1961]],
         tasten: {
@@ -201,7 +169,7 @@ const CONTENT = {
           ],
           alt: "Businessfotografie von Dennis Gall",
         },
-        /* Stand bis zur Werkbank in Teil 04. Es ist ein Bild und nichts
+        /* Stand bis zur Werkbank in Teil 02. Es ist ein Bild und nichts
            Gebautes, also gehört es zu den Fotos. */
         {
           id: "digital",
@@ -215,7 +183,7 @@ const CONTENT = {
 
     {
       id: "gebaut",
-      num: "04",
+      num: "02",
       label: "gebaut",
       ground: "dark",
       handoff: "Der Raum wird wieder hell, zurück auf Papier.",
@@ -297,12 +265,40 @@ const CONTENT = {
     },
 
     {
+      id: "ueber",
+      num: "03",
+      label: "über mich",
+      ground: "paper",
+      handoff: "Auf demselben Papier geht es in den Kontakt über.",
+      /* Füllt sich beim Scrollen von blass zu Tusche, Wort für Wort.
+         `objects` sind die kleinen 3D-Dinger neben den Wörtern:
+         `after` ist das Wort, hinter dem das Objekt steht. */
+      paragraphs: [
+        {
+          text: "Hinter der Kamera gilt meine Leidenschaft den Menschen: Portraits, Hochzeiten und Business-Fotografie, die echte Momente festhält statt gestellter Bilder.",
+          objects: [{ after: "Hochzeiten", asset: "../assets/play/obj-ring.webp", alt: "Ehering" }],
+        },
+        {
+          text: "Zehn Jahre Art Direction und Teamleitung, dann Creatives für Marken wie TEDi, Huawei und E.ON — heute baue ich nutzerzentrierte KI-Anwendungen an der Schnittstelle von Design und Software Engineering.",
+          objects: [{ after: "KI-Anwendungen", asset: "../assets/play/obj-funke.webp", alt: "Funke" }],
+        },
+        {
+          text: "Was mich antreibt: verschiedene Kunstformen zu verschmelzen — analog und digital, Handwerk und KI — und daraus Dinge zu bauen, die es so noch nicht gab.",
+          objects: [{ after: "bauen", asset: "../assets/play/obj-drucker.webp", alt: "3D-Drucker" }],
+        },
+      ],
+      /* Werdegang und Leistungen bleiben auf der Startseite (entschieden
+         am 21.12.) — die Story verlinkt dorthin, statt sie zu wiederholen. */
+      backlink: { label: "Werdegang und Leistungen auf der Startseite", href: "/#werdegang" },
+    },
+
+    {
       id: "hallo",
-      num: "05",
+      num: "04",
       label: "sag hallo",
       ground: "paper",
       handoff: null, // Ende
-      /* Gleiche Füll-Mechanik wie Teil 02, damit es endet, wo es anfing. */
+      /* Gleiche Füll-Mechanik wie Teil 03. */
       heading: "Lass uns etwas Großes schaffen.",
       text: "Schreib mir, wenn du etwas vorhast — oder sag einfach hallo.",
       mail: "mail@dennisgall.de",
@@ -310,23 +306,12 @@ const CONTENT = {
       telefon: { label: "+49 176 61 61 86 76", href: "tel:+4917661618676", note: "Auftragsanfragen bitte per E-Mail" },
       /* Der Ausgang. Benennt, was dort wartet — Werdegang und
          Leistungen bleiben auf der Startseite, die Story ersetzt sie
-         nicht. Anders als der Rückverweis in Teil 02, der mitten im
+         nicht. Anders als der Rückverweis in Teil 03, der mitten im
          Lesen direkt auf #werdegang springt: hier ist es der Weg
          hinaus, also auf die Seite und nicht in einen Abschnitt. */
       backlink: { label: "Zur Startseite: Werdegang, Leistungen und alle Arbeiten", href: "/" },
     },
   ],
-
-  /* Die vier Ecken des Kamera-Rückdisplays im Originalbild, in Pixeln.
-     Wird in Durchgang 5 gemessen — vorher kann der Zoom nicht sitzen.
-     Guide Kap. 07: am ORIGINALBILD messen, nicht am skalierten. */
-  screen: {
-    gemessenAn: null,          // Dateiname + Pixelmaße, sobald gemessen
-    topLeft: null,
-    topRight: null,
-    bottomRight: null,
-    bottomLeft: null,
-  },
 
   /* Flipbook — die 45 Frames der Kopfdrehung (Durchgang 2).
      turn00 schaut nach links, turn44 nach rechts. */
@@ -342,6 +327,14 @@ const CONTENT = {
        der Schwenk geht weiter nach rechts als nach links. Dieses Frame
        ist zugleich das Standbild `figur.still`. */
     neutral: 18,
+    /* Beim Drehen wandert die Kamera ein wenig mit: so weit liegt das
+       Display je Frame neben dem Standbild, gemessen in Pixeln bei 900
+       Breite. Die Fotos im Display rücken um genau das mit. */
+    versatz: [
+      -8, -8, -8, -7, -7, -6, -5, -5, -5, -4, -4, -4, -4, -3, -3,
+      -2, -2, -1, 0, 0, 0, 0, 0, 1, 1, 1, 1, 1, 2, 2,
+      2, 3, 3, 3, 3, 4, 4, 5, 5, 7, 7, 7, 8, 8, 10,
+    ],
   },
 
   rechtliches: [

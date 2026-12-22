@@ -1,5 +1,5 @@
 /* ═══════════════════════════════════════════════════════════════
-   story.js — baut die fünf Teile aus CONTENT und treibt sie an.
+   story.js — baut die vier Teile aus CONTENT und treibt sie an.
 
    Hier steht bewusst KEIN Text. Alles kommt aus content.js, damit ein
    neuer Satz oder ein neues Foto später eine Zeile ist und kein
@@ -11,7 +11,7 @@
 const mqRuhe = matchMedia("(prefers-reduced-motion: reduce)");
 const mqFein = matchMedia("(pointer: fine)");
 
-/* Der Lichtpunkt zwischen Teil 03 und 04. Die Kamera schreibt, wo er auf
+/* Der Lichtpunkt zwischen Teil 01 und 02. Die Kamera schreibt, wo er auf
    dem Schirm steht, die Werkbank zeichnet ihn von dort in ihr Display. */
 const licht = { an: 0, y: 0 };
 
@@ -132,115 +132,10 @@ const fuellenBeimScrollen = (knoten) => {
   plane();
 };
 
-/* ---------- Der Zoom ins Rückdisplay (Guide Kap. 07) ----------
-
-   Eine einzige Transformation auf `.zoomer`. Der Drehpunkt liegt in
-   der Displaymitte, also bleibt sie beim Skalieren stehen; die
-   Verschiebung bringt sie auf die Schirmmitte. `.fenster` ist ein Kind
-   und wächst deshalb exakt mit — Kamera und Display können nicht
-   auseinanderlaufen.
-
-   S(p) = Send^p statt linear: gleichmäßige Zoomrate. Linear wäre am
-   Anfang ein Sprung und am Ende Stillstand. */
-
-function zoom(sec, buehne, zoomer, fenster, innen, d) {
-  let send = 1, tx = 0, ty = 0;
-  const mitteX = d.x + d.w / 2, mitteY = d.y + d.h / 2;
-  zoomer.style.setProperty("--ox", mitteX + "%");
-  zoomer.style.setProperty("--oy", mitteY + "%");
-
-  /* Ueber offsetWidth/offsetHeight statt getBoundingClientRect: das sind
-     Layoutmasse ohne Transformation, also stimmen sie auch mitten im Zoom.
-     Die Lage kommt von `.buehne`, die nie transformiert wird und zugleich
-     der offsetParent ist (sticky ist positioniert). So muss der Transform
-     zum Messen nicht kurz abgeschaltet werden — das waere ein Flackern
-     und eine Fehlerquelle. */
-  function messen() {
-    const bw = zoomer.offsetWidth, bh = zoomer.offsetHeight;
-    const dw = bw * d.w / 100, dh = bh * d.h / 100;
-    if (!dw || !dh) return false;
-    const rb = buehne.getBoundingClientRect();
-    send = Math.max(innerWidth / dw, innerHeight / dh);
-    tx = innerWidth / 2 - (rb.left + zoomer.offsetLeft + bw * mitteX / 100);
-    ty = innerHeight / 2 - (rb.top + zoomer.offsetTop + bh * mitteY / 100);
-    innen.style.setProperty("--k", 1 / send);
-    return true;
-  }
-
-  function stand() {
-    const bahn = sec.offsetHeight - buehne.offsetHeight;
-    if (bahn <= 0) return 0;
-    return Math.min(Math.max(-sec.getBoundingClientRect().top / bahn, 0), 1);
-  }
-
-  let geplant = false, fuellLead = null, warW = 0, warH = 0;
-  function zeichne() {
-    geplant = false;
-    /* Der Schirm kann sich geaendert haben, ohne dass ein resize kam —
-       beim ersten Messen war er 897 hoch, gezeichnet wurde auf 986, und
-       der Zoom blieb 10 % zu klein. Ein Vergleich pro Bild, kein Layout. */
-    if (innerWidth !== warW || innerHeight !== warH) {
-      warW = innerWidth; warH = innerHeight;
-      messen();
-    }
-    const p = stand();
-    const s = Math.pow(send, p);
-    const e = send > 1 ? (s - 1) / (send - 1) : 0;
-    zoomer.style.transform = `translate(${(tx * e).toFixed(2)}px, ${(ty * e).toFixed(2)}px) scale(${s.toFixed(4)})`;
-    buehne.style.setProperty("--p", p.toFixed(4));
-    /* Der Vorspann füllt sich beim Hineinfliegen, nicht erst danach. */
-    if (fuellLead) fuellLead((p - 0.12) / 0.6);
-  }
-  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
-
-  /* Bei reduzierter Bewegung: kein Zoom, und der Vorspann wandert aus
-     dem Display heraus nach Teil 02 — sonst wäre er 38 px breit und
-     unlesbar. Lebend, nicht beim Laden eingefroren. */
-  let lead = null, heim = null;
-  function ruhe() {
-    if (mqRuhe.matches) {
-      zoomer.style.transform = "none";
-      buehne.style.setProperty("--p", "0");
-      if (lead && heim && lead.parentElement !== heim) {
-        /* Vor den ersten Absatz, nicht an den Anfang der Sektion: dort
-           stehen die versteckte Ueberschrift und die Nummer. */
-        heim.insertBefore(lead, heim.querySelector(".fuellt"));
-        for (const w of lead.querySelectorAll(".w")) w.classList.add("an");
-        for (const o of lead.querySelectorAll(".obj")) o.classList.add("an");
-      }
-    } else {
-      if (lead && lead.parentElement !== innen) innen.appendChild(lead);
-      if (messen()) zeichne();
-    }
-  }
-
-  return {
-    vorspann(n, teil02) {
-      lead = n; heim = teil02;
-      innen.appendChild(n);
-      fuellLead = fueller(n);
-    },
-    los() {
-      mqRuhe.addEventListener("change", ruhe);
-      addEventListener("scroll", plane, { passive: true });
-      addEventListener("resize", plane);
-      /* Die Figur kann ihre Groesse auch ohne resize aendern (Schrift
-         nachgeladen, Zoom im Browser). Transform beeinflusst die
-         Layoutgroesse nicht, also kann das hier nicht kreisen. */
-      new ResizeObserver(() => { warW = 0; plane(); }).observe(zoomer);
-      ruhe();
-    },
-  };
-}
-
-
-/* ---------- Die fünf Teile ---------- */
-
 /* ---------- Die Figur (Teil 01) ----------
 
    Aufbau: ein <img> mit dem Standbild, darüber deckend ein <canvas>.
-   Das Rückdisplay bleibt frei: dort liegt `.fenster` der Bühne, und
-   nichts der Figur ragt hinein (gemessen, siehe content.js).
+   Das Rückdisplay ist schwarz: darüber liegt das Display aus kamera.js.
    Das <img> trägt den Alt-Text und ist zugleich der Stand ohne JS, bei
    reduzierter Bewegung und auf Touch. Das Canvas zeigt immer genau EIN
    Frame — gezeichnet, nicht überblendet, deshalb kann kein Doppelgesicht
@@ -273,7 +168,11 @@ const zufall = ([a, b]) => a + Math.random() * (b - a);
 const frameUrl = (i) =>
   `${FB.dir}${FB.prefix}${String(i).padStart(FB.pad, "0")}.${FB.ext}`;
 
-function figur(f) {
+/* `beiBild(i)` meldet jedes gezeichnete Frame, `beiDruck(an, geklappt)`
+   Anfang und Ende einer Aufnahme. Gibt die Schaltfläche zurück und zwei
+   Griffe: `halt` bricht alles ab und dreht den Kopf zur Mitte, `frei`
+   lässt sie wieder leben. */
+function figur(f, { beiBild, beiDruck }) {
   /* Eine Schaltflaeche, kein div: Druecken ist das Spielzeug dieses
      Teils, und ueber die Tastatur muss man da hin kommen. Der
      aria-label beschreibt Figur UND Handlung, weil er den Alt-Text
@@ -314,12 +213,17 @@ function figur(f) {
   video.setAttribute("aria-hidden", "true");
   box.appendChild(video);
 
-  druck(box, f.druck, dreh(box, canvas, balken));
-  return box;
+  const dreher = dreh(box, canvas, balken, beiBild);
+  const ausloeser = druck(box, f.druck, dreher, beiDruck);
+  return {
+    box,
+    halt(fertig) { ausloeser.ab(); dreher.zurMitte(fertig); },
+    frei: dreher.frei,
+  };
 }
 
 /* Die Drehung selbst. Alles, was Zustand hat, bleibt in dieser Funktion. */
-function dreh(box, canvas, balken) {
+function dreh(box, canvas, balken, beiBild) {
   const NEUTRAL = FB.neutral;
   const LETZTE = FB.count - 1;
   const ctx = canvas.getContext("2d");
@@ -329,7 +233,7 @@ function dreh(box, canvas, balken) {
   let gezeigt = NEUTRAL, weich = NEUTRAL, ziel = NEUTRAL;
   let raf = 0, tween = null, idleTimer = 0, ruheTimer = 0, idleAn = false;
   let letzterTick = 0, guthaben = 0;
-  /* Waehrend des Drucks folgt sie nicht dem Zeiger. `beiMitte` meldet
+  /* Waehrend des Drucks und in der Kamera folgt sie nicht dem Zeiger. `beiMitte` meldet
      dem Druck, dass die gerade Haltung gezeichnet ist. */
   let gesperrt = false, beiMitte = null;
   /* Nach einem Zieh-Gesten-Ende feuert der Browser trotzdem ein click.
@@ -358,6 +262,7 @@ function dreh(box, canvas, balken) {
     /* Der gezeichnete Stand steht im DOM: so ist in den Entwicklerwerkzeugen
        und im Test ablesbar, welches Frame liegt, ohne ins Canvas zu greifen. */
     canvas.dataset.frame = i;
+    beiBild(i);
     if (beiMitte && i === NEUTRAL) {
       const fertig = beiMitte;
       beiMitte = null;
@@ -433,7 +338,7 @@ function dreh(box, canvas, balken) {
   /* ----- Leerlauf: ab und zu ein Blick zur Seite ----- */
 
   function idleStart() {
-    if (idleAn || !sichtbar || mqRuhe.matches) return;
+    if (idleAn || gesperrt || !sichtbar || mqRuhe.matches) return;
     idleAn = true;
     idleTimer = setTimeout(idleBlick, zufall(IDLE_PAUSE) / 2);
   }
@@ -636,7 +541,7 @@ const wennLuft = (fn) => {
   else addEventListener("load", los, { once: true });
 };
 
-function druck(box, cfg, dreher) {
+function druck(box, cfg, dreher, beiDruck) {
   const video = box.querySelector(".figur__druck");
   let laeuft = false, angefordert = false;
 
@@ -648,6 +553,7 @@ function druck(box, cfg, dreher) {
   }
 
   function zurueck() {
+    if (laeuft) beiDruck(false, false);
     laeuft = false;
     video.classList.remove("is-on");
     dreher.frei();
@@ -657,7 +563,9 @@ function druck(box, cfg, dreher) {
     if (laeuft || mqRuhe.matches) return;
     laeuft = true;
     laden();
+    beiDruck(true);
     dreher.zurMitte(() => {
+      if (!laeuft) return;         // inzwischen weitergescrollt
       if (video.currentTime) video.currentTime = 0;
       const p = video.play();
       if (p) p.catch(zurueck);     // Autoplay verweigert, Datei fehlt
@@ -669,9 +577,10 @@ function druck(box, cfg, dreher) {
   video.addEventListener("ended", () => {
     laeuft = false;
     video.classList.remove("is-on");
+    beiDruck(false, true);
     /* Erst wenn die Blende durch ist, darf der Zeiger wieder drehen —
        sonst springt das Bild unter dem noch sichtbaren Video. */
-    setTimeout(() => dreher.frei(), BLENDE_MS);
+    setTimeout(() => { if (!laeuft && !box.classList.contains("weg")) dreher.frei(); }, BLENDE_MS);
   });
 
   box.addEventListener("click", () => {
@@ -691,27 +600,12 @@ function druck(box, cfg, dreher) {
   stand();
 
   if (!mqRuhe.matches) wennLuft(laden);
-}
-
-/* Die Linie zieht sich auf, waehrend Teil 03 hereinkommt. */
-function linieZiehen(sec, linie) {
-  if (mqRuhe.matches) return;
-  let geplant = false;
-  const zeichne = () => {
-    geplant = false;
-    const r = sec.getBoundingClientRect();
-    const z = (innerHeight - r.top) / (innerHeight * 0.55);
-    linie.style.setProperty("--z", Math.min(Math.max(z, 0), 1).toFixed(3));
-  };
-  const plane = () => { if (!geplant) { geplant = true; requestAnimationFrame(zeichne); } };
-  addEventListener("scroll", plane, { passive: true });
-  addEventListener("resize", plane);
-  plane();
+  return { ab() { if (laeuft) { video.pause(); zurueck(); } } };
 }
 
 const SVG = "http://www.w3.org/2000/svg";
 
-/* ---------- Teil 04: die Werkbank ----------
+/* ---------- Teil 02: die Werkbank ----------
 
    Jedes Projekt steht als Gerät auf der Bank. Vorn ist, was man gerade
    bedient; ein Klick auf ein anderes holt es nach vorn. Was im Display
@@ -1035,7 +929,7 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
     for (const d of dinge) if (d.treiber && d.treiber.schau) d.treiber.schau(x);
   });
 
-  /* Die Bilder liegen vier Schirme tief: erst holen, wenn der Teil
+  /* Die Bilder liegen drei Schirme tief: erst holen, wenn der Teil
      näherkommt, und gleich dekodieren (sonst kostet der erste Durchlauf ein Bild). */
   const naeher = new IntersectionObserver((es) => {
     if (!es.some((e) => e.isIntersecting)) return;
@@ -1048,7 +942,7 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
   }, { rootMargin: "100% 0px" });
   naeher.observe(bank);
 
-  /* Der Lichtpunkt aus Teil 03 fällt ins vordere Display und schaltet es
+  /* Der Lichtpunkt aus Teil 01 fällt ins vordere Display und schaltet es
      ein (`--an` 0..1). Sein Takt hängt an der Displaymitte auf dem Schirm:
      er beginnt, wenn sie von unten hereinkommt, und ist da, wenn sie auf
      rund zwei Dritteln Höhe steht — so liegt die ganze Bahn im Bild. */
@@ -1061,7 +955,7 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
     const zx = ziel.left + ziel.width / 2 - rb.left, zy = ziel.top + ziel.height / 2 - rb.top;
     const q = Math.min(Math.max((innerHeight - rb.top - zy) / (innerHeight * 0.38), 0), 1);
     const e = q * q * (3 - 2 * q);
-    /* Er kommt aus dem Kameradisplay in Teil 03, also aus der Mitte des
+    /* Er kommt aus dem Kameradisplay in Teil 01, also aus der Mitte des
        Schirms, und steht dort schon, bevor die Bank ins Bild kommt. */
     const sx = innerWidth / 2 - rb.left, sy = licht.y - rb.top;
     punkt.style.transform = `translate(${(sx + (zx - sx) * e).toFixed(1)}px, ${(sy + (zy - sy) * e).toFixed(1)}px)`;
@@ -1077,81 +971,51 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
   addEventListener("scroll", plane, { passive: true });
   addEventListener("resize", plane);
   bank.addEventListener("transitionend", plane);
+  /* Schrift und Bilder kommen nach und verschieben die Bank. */
+  new ResizeObserver(plane).observe(sec);
   mqRuhe.addEventListener("change", plane);
 }
 
-const buehnen = [];
+/* Der Gruß füllt sich beim Laden von selbst: er steht im ersten
+   Bildschirm, da gibt es noch nichts zu scrollen. */
+const WORT_MS = 55;
+
+function fuellenVonSelbst(n) {
+  const setzen = fueller(n), woerter = n.querySelectorAll(".w").length;
+  if (mqRuhe.matches) { setzen(1); return; }
+  let i = 0;
+  const uhr = setInterval(() => { setzen(++i / woerter); if (i >= woerter) clearInterval(uhr); }, WORT_MS);
+}
 
 const builders = {
 
   start(sec, p) {
-    sec.classList.add("part--buehne");
-    const buehne = el("div", "buehne");
-
-    const kopf = el("div", "buehne__text");
+    sec.classList.add("part--kamera");
+    const buehne = el("div", "kambuehne");
+    const kopf = el("div", "kambuehne__kopf");
     add(kopf, el("p", "part__num mono", `${p.num} — ${p.label}`));
+    const gruss = absatz(p.gruss.text, p.gruss.objects);
+    gruss.classList.add("gruss");
+    kopf.appendChild(gruss);
+    add(kopf, el("p", "part__text", p.claim));
     add(kopf, el("p", "mono", p.eyebrow));
+    add(kopf, hint(p));
     buehne.appendChild(kopf);
-
-    const zoomer = el("div", "zoomer");
-    zoomer.appendChild(figur(p.figur));
-
-    const d = p.figur.displayBox;
-    const fenster = el("div", "fenster");
-    fenster.style.left = d.x + "%";
-    fenster.style.top = d.y + "%";
-    fenster.style.width = d.w + "%";
-    fenster.style.height = d.h + "%";
-    const innen = el("div", "innen");
-    fenster.appendChild(innen);
-    zoomer.appendChild(fenster);
-    buehne.appendChild(zoomer);
-
-    const fuss = el("div", "buehne__text");
-    add(fuss, el("p", "part__text", p.claim));
-    add(fuss, hint(p));
-    buehne.appendChild(fuss);
-
     sec.appendChild(buehne);
-    /* Der Treiber wird erst gestartet, wenn Teil 02 im DOM steht —
-       er braucht dessen Sektion als Heimat für den Vorspann. */
-    buehnen.push(zoom(sec, buehne, zoomer, fenster, innen, d));
+
+    fuellenVonSelbst(gruss);
+    kamera(sec, buehne, kopf, p);
   },
 
   ueber(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
-
-    /* Der erste Absatz ist der Vorspann: er läuft im Rückdisplay und
-       füllt beim Hineinzoomen den Schirm. Hier stehen die übrigen. */
-    const [vorspann, ...rest] = p.paragraphs;
-    const knoten = rest.map((a) => {
+    const knoten = p.paragraphs.map((a) => {
       const n = absatz(a.text, a.objects);
       sec.appendChild(n);
       return n;
     });
     fuellenBeimScrollen(knoten);
-
-    if (vorspann && buehnen.length) {
-      buehnen[0].vorspann(absatz(vorspann.text, vorspann.objects), sec);
-    }
-
     add(sec, backlink(p.backlink));
-  },
-
-  fotografie(sec, p) {
-    sec.classList.add("part--kamera");
-    const buehne = el("div", "kambuehne");
-    const kopf = el("div", "kambuehne__kopf");
-    add(kopf, el("p", "part__num mono", `${p.num} — ${p.label}`));
-    add(kopf, el("h2", "part__heading", p.heading));
-    /* Die Linie, die Teil 02 zurücklässt, läuft hinter der Figur durch. */
-    const linie = el("div", "linie");
-    linie.setAttribute("aria-hidden", "true");
-    buehne.append(linie, kopf);
-    sec.appendChild(buehne);
-
-    linieZiehen(sec, linie);
-    kamera(sec, buehne, p);
   },
 
   gebaut(sec, p) {
@@ -1243,8 +1107,7 @@ const builders = {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
     add(sec, el("h2", "part__heading", p.heading));
 
-    /* Dieselbe Fuell-Mechanik wie Teil 02: die Story endet, wo sie
-       angefangen hat. Ohne Objekte — das Ende darf ruhig sein. */
+    /* Dieselbe Fuell-Mechanik wie Teil 03. Ohne Objekte — das Ende darf ruhig sein. */
     const satz = absatz(p.text, null);
     sec.appendChild(satz);
     fuellenBeimScrollen([satz]);
@@ -1291,8 +1154,6 @@ for (const p of CONTENT.parts) {
   builders[p.id](sec, p);
 }
 
-for (const b of buehnen) b.los();
-
 /* Footer */
 const foot = el("footer", "foot mono");
 foot.appendChild(el("span", null, CONTENT.copyright));
@@ -1303,13 +1164,13 @@ for (const r of CONTENT.rechtliches) {
   fl.appendChild(a);
 }
 /* Kein zweiter Startseiten-Link hier: den trug der Footer, solange
-   Teil 05 keinen eigenen Ausgang hatte. Seit Durchgang 8 steht der
+   Teil 04 keinen eigenen Ausgang hatte. Seit Durchgang 8 steht der
    benannte Weg zurueck sechs Zeilen darueber im Inhalt. */
 foot.appendChild(fl);
 main.appendChild(foot);
 
 /* Feste Rechtsleiste — in Deutschland Pflicht und darf nicht erst nach
-   fünf Teilen auftauchen. Mobil übernimmt der Footer (siehe CSS). */
+   vier Teilen auftauchen. Mobil übernimmt der Footer (siehe CSS). */
 const legal = el("nav", "legal mono");
 legal.setAttribute("aria-label", "Rechtliches");
 for (const r of CONTENT.rechtliches) {
@@ -1328,8 +1189,9 @@ new IntersectionObserver(([e]) => {
 /* ---------- Grundwechsel hell ↔ dunkel ----------
    Der Teil, der die Mitte des Bildschirms schneidet, bestimmt den Grund
    der ganzen Seite. Der Wechsel selbst liegt im CSS auf `body` (900 ms),
-   hier faellt nur die Entscheidung, welcher Grund gilt. Paper → dunkel
-   vor Teil 03, dunkel → paper vor Teil 05: so schliesst sich der Bogen. */
+   hier faellt nur die Entscheidung, welcher Grund gilt. Teil 01 wird
+   mittendrin dunkel, beim Heranfahren an die Kamera (`grundwechsel`),
+   vor Teil 03 wird es wieder hell: so schliesst sich der Bogen. */
 
 const parts = [...document.querySelectorAll(".part")];
 let queued = false;
@@ -1350,4 +1212,5 @@ addEventListener("scroll", () => {
   if (!queued) { queued = true; requestAnimationFrame(updateGround); }
 }, { passive: true });
 addEventListener("resize", updateGround, { passive: true });
+addEventListener("grundwechsel", updateGround);
 updateGround();
