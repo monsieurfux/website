@@ -769,3 +769,20 @@ Einblendung des Schattens machte daraus beim Laden eigene Ebenen.
 **So messen:** im Simulator `vmmap -w <pid von WebKit.GPU>` und die Zeilen `IOSurface`
 summieren. Die üblichen Speicherzähler zeigen diese Flächen dort nicht an. Die Spitze
 dauert unter einer Sekunde, also dicht messen.
+
+---
+
+## Durchgang 16 — Feinschliff nach dem Test auf dem iPhone
+
+- **Galerie:** Die Kamera stand 1,7 Bildschirmhöhen still, jetzt 0,9 (`.part--kamera` 350svh
+  statt 430svh, `FAHRT` angepasst, die Fahrt selbst ist gleich lang geblieben).
+- **Abgeschnittene Figur:** Die Bühne war `100svh` hoch. Blendet das Telefon seine Leiste
+  aus, fehlte unten ein Streifen. Jetzt `100lvh`, und die Figur sinkt beim Losscrollen mit.
+- **Kopf-Ruckler:** Der Kopf dreht beim Losscrollen von Bild 18 nach 25 (`flipbook.gerade`),
+  das passt am besten zur scharfen Figur. Erst dann wird getauscht. Dafür laden die acht
+  Bilder vorab, sobald der Browser Luft hat.
+- **Nebenbei:** Schon das Aufsetzen des Fingers lud alle 45 Drehbilder, auch beim bloßen
+  Scrollen. Jetzt erst beim Ziehen.
+
+**So prüfen:** Die Leiste klappt im Simulator nur bei echten Wischgesten ein, nicht bei
+`scrollTo`. Also wischen, dabei `simctl io … recordVideo`, dann die Bilder ansehen.

@@ -344,6 +344,9 @@ const CONTENT = {
        der Schwenk geht weiter nach rechts als nach links. Dieses Frame
        ist zugleich das Standbild `figur.still`. */
     neutral: 18,
+    /* Am nächsten an der scharfen Figur in der Kamerafahrt. Beim
+       Losscrollen dreht sie den Kopf hierher, dann wird getauscht. */
+    gerade: 25,
     /* Beim Drehen wandert die Kamera ein wenig mit: so weit liegt das
        Display je Frame neben dem Standbild, gemessen in Pixeln bei 900
        Breite. Die Fotos im Display rücken um genau das mit. */

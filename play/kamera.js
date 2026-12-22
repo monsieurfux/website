@@ -318,7 +318,7 @@ function vorfuehrung(quellen) {
    Abschnitte der Strecke: erst geht das Licht aus und die Lampe hinter
    ihm an, solange er noch ganz im Bild steht. Dann gehen die Texte und
    die Fahrt beginnt. */
-const FAHRT = { dunkel: 0.03, ab: 0.07, textWeg: 0.13, nah: 0.34, ausAb: 0.86, ausBis: 0.98 };
+const FAHRT = { dunkel: 0.04, ab: 0.09, textWeg: 0.17, nah: 0.45, ausAb: 0.81, ausBis: 0.97 };
 
 /* Safari legt eine eigene Ebene in Layoutgröße mal Pixeldichte an, auch
    wenn sie per transform winzig erscheint. In Pixeln der Figur waren das
@@ -353,7 +353,7 @@ function kameraFahrt(sec, buehne, feld, figur, koerper, kopf, k, display, beiStr
   const { stand, schirm, film } = display;
   /* Von der Displaymitte bis zur äußersten Taste. */
   const tastenWeite = Math.max(...[...k.serientasten, ...Object.values(k.tasten)].map(([x, , d = 66]) => Math.abs(x - D.x) + d / 2));
-  let massstab = 1, w = 0, h = 0, eng = false;
+  let massstab = 1, w = 0, h = 0, eng = false, klein = 0;
   let fern, nah, voll, hoch;
   let g = 0, dreh = 0, drehZiel = 0, lief = 0, wendeUhr = 0, scrollBeiGanz = 0;
 
@@ -362,14 +362,16 @@ function kameraFahrt(sec, buehne, feld, figur, koerper, kopf, k, display, beiStr
     w = feld.clientWidth;
     h = feld.clientHeight;
     eng = w < 720;
+    /* So viel davon ist zu sehen, solange das Telefon seine Leiste zeigt. */
+    klein = Math.min(parseFloat(getComputedStyle(buehne).getPropertyValue("--klein")) || h, h);
     /* Von fern steht sie in der Mitte unten auf der Kante: quer zwischen
        den Texten, hochkant darunter, so groß, wie der Text Platz lässt. */
-    const frei = h - kopf.offsetTop - kopf.offsetHeight;
-    const fs = mqQuer.matches ? Math.min(h * 0.92 / FH, w * 0.48 / FW)
-      : Math.min(Math.max(frei, h * 0.4) / FH, w * 1.12 / FW);
+    const frei = klein - kopf.offsetTop - kopf.offsetHeight;
+    const fs = mqQuer.matches ? Math.min(klein * 0.92 / FH, w * 0.48 / FW)
+      : Math.min(Math.max(frei, klein * 0.4) / FH, w * 1.12 / FW);
     /* So weit reicht der Platz neben seinen Ellbogen. */
     kopf.style.setProperty("--seite", `${Math.round(w / 2 - FW * 0.45 * fs)}px`);
-    fern = { s: fs, x: w / 2 + (D.x - FW / 2) * fs, y: h - (FH - D.y) * fs };
+    fern = { s: fs, x: w / 2 + (D.x - FW / 2) * fs, y: klein - (FH - D.y) * fs };
     /* Schmal: das Display füllt die Breite. Flach (Telefon quer): es
        füllt die Höhe. Sonst so groß, dass alle Tasten im Bild sind. */
     const flach = h < 500;
@@ -434,8 +436,10 @@ function kameraFahrt(sec, buehne, feld, figur, koerper, kopf, k, display, beiStr
     /* Maßstäbe multiplikativ mischen, sonst rast der Anfang der Fahrt. */
     const S = (a, b, t) => a * Math.pow(b / a, t), L = (a, b, t) => a + (b - a) * t;
     const s1 = S(fern.s, nah.s, e), s = S(s1, S(voll.s, hoch, r), m);
-    /* Auch unterwegs nie über die Unterkante der Figur hinaus. */
-    const y1 = Math.max(L(fern.y, nah.y, e), h - (FH - D.y) * s1);
+    /* Auch unterwegs nie über die Unterkante der Figur hinaus. Blendet das
+       Telefon beim Losscrollen seine Leiste aus, sinkt sie mit. */
+    const unten = Math.min(h, klein + Math.max(-sec.getBoundingClientRect().top, 0));
+    const y1 = Math.max(L(fern.y, nah.y, e), unten - (FH - D.y) * s1);
     const x = L(L(fern.x, nah.x, e), voll.x, m), y = L(y1, voll.y, m);
     massstab = s;
     const lage = `translate(${x.toFixed(2)}px, ${y.toFixed(2)}px) rotate(${(-90 * r).toFixed(3)}deg)`;
