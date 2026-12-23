@@ -727,6 +727,8 @@ const svgEl = (tag, attrs) => {
    Screenreader) und `regung` (die Leute sind da, also darf es leben). */
 const geraete = {
 
+  bogen: (flaeche, o) => kontaktbogen(flaeche, o),
+
   clawd(flaeche) {
     const svg = svgEl("svg", { viewBox: "0 0 320 240", preserveAspectRatio: "none", class: "clawd", "aria-hidden": "true" });
     const licht = svgEl("linearGradient", { id: "clawdLicht", x1: 0, y1: 0, x2: 1, y2: 1 });
@@ -960,8 +962,8 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
   let vorn = -1;
 
   /* Wer steht wo: das vordere in der Mitte, die übrigen abwechselnd
-     rechts und links dahinter. Bei zweien rückt das vordere etwas nach
-     links, damit das zweite Platz hat. */
+     rechts und links dahinter. Bei gerader Zahl steht rechts eins mehr,
+     dafür rückt das vordere etwas nach links. */
   function stelle(n, still) {
     vorn = n;
     const z = dinge.length;
@@ -969,12 +971,16 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
       let rel = (k - n + z) % z;
       if (rel > z / 2) rel -= z;
       const weit = Math.abs(rel), seite = Math.sign(rel);
-      const s = weit ? Math.max(0.5 - (weit - 1) * 0.12, 0.2) : 1;
+      const s = weit ? Math.max(0.48 - (weit - 1) * 0.12, 0.2) : 1;
+      /* Teilen sich zwei eine Seite, schaut vom hinteren außen ein Streifen
+         hervor. */
+      const zuZweit = z > 3 && seite > 0;
       /* Breite Geräte rücken hinten nach innen, sonst ragen sie auf dem
          Telefon aus dem Bild. */
-      d.wurzel.style.setProperty("--x", weit ? seite * Math.min(29 + weit * 9, 54 - d.o.breit * s / 2) : (z === 2 ? -9 : 0));
-      d.wurzel.style.setProperty("--y", weit ? 11 + weit * 2 : 0);
-      d.wurzel.style.setProperty("--aus", seite * 3);
+      d.wurzel.style.setProperty("--x", weit ? seite * Math.min(29 + weit * 9, (zuZweit && weit === 1 ? 42.5 : 54.5) - d.o.breit * s / 2) : (z % 2 ? 0 : z === 2 ? -9 : -6));
+      d.wurzel.style.setProperty("--y", weit ? 10 + weit * 3 : 0);
+      d.wurzel.dataset.seite = seite < 0 ? "links" : "rechts";
+      d.wurzel.toggleAttribute("data-hinten", weit > 1);
       d.wurzel.style.setProperty("--s", s);
       d.wurzel.style.zIndex = z - weit;
       d.wurzel.toggleAttribute("data-vorn", !weit);
@@ -983,6 +989,15 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
       if (d.bedienung) d.bedienung.toggleAttribute("data-weg", !!weit);
       if (d.treiber && d.treiber.vorn) d.treiber.vorn(!weit);
     });
+    /* Die Namen von zweien auf einer Seite stehen über dem höheren der
+       beiden, sonst liegt einer auf dem Gerät des anderen. */
+    const oben = (d) => +d.wurzel.style.getPropertyValue("--y") + d.o.breit * d.o.mass[1] / d.o.mass[0] * d.wurzel.style.getPropertyValue("--s");
+    const hinten = dinge.find((d) => d.wurzel.hasAttribute("data-hinten"));
+    dinge.forEach((d) => d.wurzel.style.setProperty("--stufe", 0));
+    if (hinten) {
+      const paar = [hinten, dinge[(n + 1) % z]], hoechstes = Math.max(...paar.map(oben));
+      paar.forEach((d) => d.wurzel.style.setProperty("--stufe", (hoechstes - oben(d)).toFixed(2)));
+    }
     bank.style.setProperty("--schein", dinge[n].o.schein || "transparent");
     if (!still) ansage.textContent = `Vorn: ${dinge[n].o.titel}`;
     regen();
@@ -993,9 +1008,10 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
   dinge.forEach((d, k) => {
     /* Vor dem Klick anmelden: ein Wisch schluckt den Klick danach. */
     if (d.treiber && d.treiber.wisch) for (const n of [d.griff, d.treiber.band]) wischen(n, () => k === vorn, d.treiber.wisch);
-    d.griff.addEventListener("click", () => {
+    if (d.treiber && d.treiber.halt) d.treiber.halt(d.griff);
+    d.griff.addEventListener("click", (e) => {
       if (k !== vorn) { stelle(k); return; }
-      if (d.treiber) { d.treiber.tippe(); regen(); }
+      if (d.treiber) { d.treiber.tippe(e); regen(); }
     });
   });
 

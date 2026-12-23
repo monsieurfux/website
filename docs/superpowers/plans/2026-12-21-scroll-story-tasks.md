@@ -924,3 +924,30 @@ Bildschirmfotos. Ein Eintrag in `seiten` hat entweder `bild` oder `art`.
 - Safari färbt seine Leisten nach dem Grund von `body`, nicht nach dem Dialog.
 
 **Offen:** Das Polaroid mit echter iPhone-Kamera ist erst live prüfbar, der Simulator hat keine.
+
+---
+
+## Durchgang 25 — Making-of als Kontaktbogen
+
+Viertes Objekt auf der Werkbank (`story/bogen.js`, Eintrag `making` in `content.js`): 18 echte
+Bilder aus der Entstehung der Seite, Verworfenes durchgestrichen, Behaltenes eingekreist. Unter der
+Lupe steht jedes Bild groß, darunter die Anmerkung. Entwürfe und Zitate sind von Dennis
+freigegeben. In den Zitaten ist nur die Rechtschreibung geglättet und gekürzt, neue Zitate also
+nie erfinden.
+
+**Bedienung:** Maus: Die Lupe folgt dem Zeiger. Finger: Man schiebt sie von irgendwo auf dem
+Blatt aus, die Hand verdeckt so nichts. `touch-action: pan-y`, damit senkrechtes Wischen weiter
+die Seite scrollt. Tippen holt ein Bild, Pfeiltasten unter der Bank und Eingabetaste blättern.
+Unten auf dem Blatt dreht sich der Griff nach oben, sonst liegt er über der Anmerkung.
+
+**Bilder selbst gerendert**, Quellen in `docs/render/`:
+
+- `kontaktbogen.html?was=bogen&b=2352&n=1000`, dasselbe mit `&maske=1`, und
+  `?was=lupe&b=1450&n=1500`: Path-Tracer für Blatt, Klammern und Lupe.
+- `bogen.py` setzt die Filmstreifen (Halbformat 18 × 24 mm, also 3:4 wie die Entwürfe), den
+  Wachsstift und das Licht. Es gibt die Bildfelder für `content.js` aus.
+- `bogen-gross.avif` (2352 px) lädt erst, wenn der Bogen nach vorn geholt wird: entpackt sind das
+  20 MB, und das iPhone ist wegen Speicher schon einmal abgestürzt.
+
+**Werkbank mit vier Geräten:** Rechts stehen zwei hintereinander. `.ding` fängt keine Klicks mehr
+ab, nur noch der Griff: Der unverkleinerte Kasten des näheren Geräts lag über dem hinteren.
