@@ -221,7 +221,7 @@ const CONTENT = {
           titel: "Clawd Meter",
           tag: "Tool & 3D-Druck",
           text: "Ein Schreibtisch-Begleiter aus selbst modelliertem 3D-Druck-Gehäuse und eigenem Tool: Das Mini-Display zeigt die aktuelle Claude-Nutzung — und das Maskottchen Clawd verzieht je nach verbleibendem Kontingent das Gesicht. Anzeigen, Maskottchen und Wetterdaten lassen sich direkt über eine kleine Weboberfläche auf dem Gerät einstellen.",
-          link: { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/clawd-meter" },
+          links: [{ label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/clawd-meter" }],
           bild: "assets/play/werkbank/clawd.avif",
           mass: [825, 555],
           breit: 66,
@@ -236,7 +236,10 @@ const CONTENT = {
           titel: "Launch Panel",
           tag: "ESP32-Touchpanel",
           text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten. Das passende Gehäuse dazu ist selbst in 3D modelliert.",
-          link: { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/launch-panel" },
+          links: [
+            { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/launch-panel" },
+            { label: "Gehäuse bei MakerWorld ↗", href: "https://makerworld.com/de/models/3895806-launch-panel-te#profileId-4518434" },
+          ],
           bild: "assets/play/werkbank/panel.avif",
           mass: [1242, 1232],
           breit: 64,
@@ -258,7 +261,7 @@ const CONTENT = {
           titel: "PSD Exporter & Importer",
           tag: "Figma-Plugin",
           text: "Ein Figma-Plugin, das den Bruch zwischen Figma und Photoshop schließt: Es überträgt Layouts in beide Richtungen — samt Textstilen, Vektoren, Verläufen, Masken, Effekten und Ebenenstruktur.",
-          link: { label: "Plugin bei Figma ↗", href: "https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" },
+          links: [{ label: "Plugin bei Figma ↗", href: "https://www.figma.com/community/plugin/1610258845845995569/psd-exporter-importer" }],
           /* Selbst gerendert, siehe docs/render/. Die Kamera steht senkrecht
              zum Deckel, deshalb ist das Display ein genaues Rechteck. */
           bild: "assets/play/werkbank/macbook.avif",

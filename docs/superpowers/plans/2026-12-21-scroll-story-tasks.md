@@ -654,7 +654,7 @@ echter Maus, synthetischem Touch und Tastatur, nicht an einem echten Telefon.
 Die Namen der hinteren Geräte stehen jetzt darüber: bei drei Geräten hat das
 vordere sie auf dem Telefon verdeckt.
 
-- [ ] **Links zum Launch Panel ergänzen,** sobald sie da sind: MakerWorld (Gehäuse)
+- [x] **Links zum Launch Panel ergänzen,** sobald sie da sind: MakerWorld (Gehäuse)
       und GitHub (Code). `story.js` baut je Objekt nur ein `link`, für zwei
       braucht es dort eine Liste
 
@@ -883,3 +883,12 @@ gab die Höhe vor. Unter 52rem zählt nur noch das Gerät, das vorn steht.
 
 Der Text des Launch Panels verlinkt jetzt auf `monsieurfux/launch-panel`. Offen ist noch
 MakerWorld. Ein Gerät kann bisher nur einen `link` haben, dafür braucht es dann eine Liste.
+
+---
+
+## Durchgang 23: MakerWorld-Link am Launch Panel (2026-12-23)
+
+Das Gehäuse ist auf MakerWorld, das Launch Panel hat jetzt zwei Links. Aus `link`
+wurde bei allen drei Geräten die Liste `links`, `story.js` baut daraus eine Reihe.
+Sie bricht um, wenn der Platz fehlt. MakerWorld antwortet auf automatische
+Abfragen mit 403, das Ziel deshalb im Browser prüfen.
