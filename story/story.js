@@ -15,6 +15,10 @@ const mqFein = matchMedia("(pointer: fine)");
    dem Schirm steht, die Werkbank zeichnet ihn von dort in ihr Display. */
 const licht = { an: 0, y: 0 };
 
+/* Wohin das Launch Panel fahren kann. Jeder Teil trägt sich selbst ein.
+   Der Fokus kommt nur mit, wenn jemand mit der Tastatur unterwegs ist. */
+const wege = {};
+
 const el = (tag, cls, text) => {
   const n = document.createElement(tag);
   if (cls) n.className = cls;
@@ -846,7 +850,14 @@ const geraete = {
      antippen oder unten wählen. */
   seiten(flaeche, o) {
     const band = el("div", "band");
-    const bilder = o.seiten.map((s) => {
+    const blaetter = o.seiten.map((s) => {
+      if (s.art) {
+        const n = panelScreens[s.art](s, o);
+        n.setAttribute("role", "group");
+        n.setAttribute("aria-label", s.alt);
+        band.appendChild(n);
+        return n;
+      }
       const img = el("img");
       img.dataset.src = s.bild;
       img.alt = s.alt;
@@ -859,12 +870,15 @@ const geraete = {
     const box = el("div", "wahl wahl--reihe");
     box.setAttribute("role", "group");
     box.setAttribute("aria-label", `Screens: ${o.titel}`);
-    const letzte = bilder.length - 1;
-    let i = 0;
+    const letzte = blaetter.length - 1;
+    let i = 0, vorn = false;
+    /* Was nicht zu sehen ist, darf auch keinen Fokus bekommen. */
+    const sperre = () => blaetter.forEach((b, k) => { b.inert = !vorn || k !== i; });
     const zeige = (n) => {
       i = n;
       band.style.setProperty("--i", i);
-      bilder.forEach((b, k) => b.setAttribute("aria-hidden", String(k !== i)));
+      blaetter.forEach((b, k) => b.setAttribute("aria-hidden", String(k !== i)));
+      sperre();
       [...box.children].forEach((b, k) => b.setAttribute("aria-pressed", String(k === i)));
     };
     o.seiten.forEach((s, k) => {
@@ -878,7 +892,10 @@ const geraete = {
     return {
       bedienung: box,
       tun: "Nächster Screen",
-      tippe: () => zeige((i + 1) % bilder.length),
+      tippe: () => zeige((i + 1) % blaetter.length),
+      vorn(an) { vorn = an; sperre(); },
+      hin(art) { zeige(o.seiten.findIndex((s) => s.art === art)); },
+      band,
       wisch: {
         /* Am ersten und letzten Screen gibt das Band nur zäh nach. */
         zieh(dx) {
@@ -936,7 +953,7 @@ function wischen(griff, istVorn, wisch) {
   griff.addEventListener("pointercancel", ende);
   griff.addEventListener("click", (e) => {
     if (schluck) { schluck = false; e.stopImmediatePropagation(); }
-  });
+  }, true);   // vor den Tasten, die auf dem Band liegen
 }
 
 function werkbank(sec, bank, punkt, dinge, ansage) {
@@ -964,6 +981,7 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
       d.griff.setAttribute("aria-label", weit ? `${d.o.kurz} nach vorn holen` : (d.treiber ? d.treiber.tun : d.o.kurz));
       d.text.toggleAttribute("data-weg", !!weit);
       if (d.bedienung) d.bedienung.toggleAttribute("data-weg", !!weit);
+      if (d.treiber && d.treiber.vorn) d.treiber.vorn(!weit);
     });
     bank.style.setProperty("--schein", dinge[n].o.schein || "transparent");
     if (!still) ansage.textContent = `Vorn: ${dinge[n].o.titel}`;
@@ -974,12 +992,21 @@ function werkbank(sec, bank, punkt, dinge, ansage) {
 
   dinge.forEach((d, k) => {
     /* Vor dem Klick anmelden: ein Wisch schluckt den Klick danach. */
-    if (d.treiber && d.treiber.wisch) wischen(d.griff, () => k === vorn, d.treiber.wisch);
+    if (d.treiber && d.treiber.wisch) for (const n of [d.griff, d.treiber.band]) wischen(n, () => k === vorn, d.treiber.wisch);
     d.griff.addEventListener("click", () => {
       if (k !== vorn) { stelle(k); return; }
       if (d.treiber) { d.treiber.tippe(); regen(); }
     });
   });
+
+  /* Vom mitlaufenden Timer zurück zum Panel. */
+  const mitTimer = dinge.findIndex((d) => d.treiber && d.treiber.hin);
+  wege.timer = () => {
+    stelle(mitTimer, true);
+    dinge[mitTimer].treiber.hin("timer");
+    const r = bank.getBoundingClientRect();
+    return gleite(r.top + scrollY - (innerHeight - r.height) / 2);
+  };
 
   /* Clawd schaut dem Zeiger nach. */
   bank.addEventListener("pointermove", (e) => {
@@ -1160,6 +1187,12 @@ const builders = {
   hallo(sec, p) {
     add(sec, el("p", "part__num mono", `${p.num} — ${p.label}`));
     finale(sec, p);
+    wege.kontakt = async (tastatur) => {
+      /* Auf kleinen Telefonen ist der Teil höher als der Schirm, und die
+         Adresse steht unten. */
+      const r = sec.getBoundingClientRect();
+      if (await gleite(scrollY + Math.max(r.top, r.bottom - innerHeight)) && tastatur) sec.querySelector(".finale__mail").focus({ preventScroll: true });
+    };
   },
 };
 

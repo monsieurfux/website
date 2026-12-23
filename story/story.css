@@ -858,6 +858,74 @@ body[data-ground="dark"] .kam:not(.lebt) { --glut: 1; animation: lampe 1000ms 12
 body[data-ground="dark"] .schild { opacity: 0; }
 .schild.da { visibility: visible; opacity: var(--text, 1); scale: 1; transition: opacity 180ms, scale 320ms var(--ease-out), visibility 0s; }
 
+/* ---------- Das Polaroid ---------- */
+.abzug {
+  position: fixed;
+  inset: 0;
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  padding: max(1.2rem, env(safe-area-inset-top)) var(--gut) max(1.4rem, env(safe-area-inset-bottom));
+  border: 0;
+  background: rgba(10, 10, 12, 0.965);
+  color: var(--ink);
+  overflow: auto;
+  overscroll-behavior: contain;
+}
+.abzug[open] { display: grid; place-content: center; justify-items: center; gap: clamp(1.3rem, 3.4svh, 2.2rem); }
+.abzug:focus { outline: none; }
+.abzug::backdrop { background: none; }
+/* Safari färbt seine Leisten nach dem Grund der Seite, schaut aber nur im
+   Moment des Öffnens hin. Deshalb ist er sofort dunkel, und der Teil
+   davor leuchtet kurz nach. */
+body:has(.abzug[open]) { background: var(--bg); transition: none; }
+body:has(.abzug[open]) .mitlauf { visibility: hidden; }
+body:has(.abzug[open]) .legal { background: var(--bg); opacity: 0; }
+.abzug__karte { position: relative; width: min(74vw, 48svh, 24rem); rotate: -2.5deg; box-shadow: 0 1.6rem 3.4rem rgba(0, 0, 0, 0.55); }
+.abzug__bild { display: block; width: 100%; height: auto; border-radius: 3px; }
+/* Genau die Bildfläche, siehe ABZUG in polaroid.js. */
+.abzug__chemie, .abzug__hell, .abzug__zahl { position: absolute; left: 6.667%; top: 5.455%; width: 86.667%; height: 72.727%; pointer-events: none; }
+.abzug__chemie { background: linear-gradient(160deg, #3b2b33, #1c1318); opacity: 0; }
+.abzug__hell { background: #fff; opacity: 0; }
+.abzug__zahl { display: grid; place-items: center; font-size: clamp(6rem, 24svh, 11rem); font-weight: 700; line-height: 1; letter-spacing: -0.06em; color: #fff; text-shadow: 0 0 2.4rem rgba(10, 10, 12, 0.6); }
+.abzug__video { position: absolute; left: 0; top: 0; width: 1px; height: 1px; opacity: 0; pointer-events: none; }
+.abzug__tun { width: min(100%, 24rem); text-align: center; }
+.abzug__titel { font-size: clamp(1.5rem, 4.4svh, 2.6rem); font-weight: 600; line-height: 1.08; letter-spacing: -0.03em; }
+.abzug__text { min-height: 4.5em; margin-top: 0.6rem; font-size: 1rem; line-height: 1.5; color: var(--ink-muted); text-wrap: balance; }
+.abzug__knoepfe { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.6rem; margin-top: 1rem; }
+.abzug__knoepfe button {
+  min-height: 48px;
+  padding: 0 1.25rem;
+  border: 1px solid var(--ink-muted);
+  border-radius: 99px;
+  font-weight: 600;
+  white-space: nowrap;
+  transition: background-color 180ms, border-color 180ms;
+}
+.abzug__knoepfe .haupt { background: var(--accent); border-color: var(--accent); color: var(--bg); }
+.abzug__zu { position: absolute; right: calc(var(--gut) - 0.6rem); top: max(0.7rem, env(safe-area-inset-top)); width: 48px; height: 48px; font-size: 2rem; line-height: 1; color: var(--ink); }
+.abzug button:focus-visible { outline: 2px solid var(--ink); outline-offset: 3px; }
+@media (hover: hover) {
+  .abzug__knoepfe button:hover { border-color: var(--accent); }
+  .abzug__knoepfe .haupt:hover { background: #ff6aa9; border-color: #ff6aa9; }
+}
+/* Quer und am Rechner steht der Text daneben. */
+@media (min-aspect-ratio: 23/20) {
+  .abzug[open] { grid-template-columns: auto minmax(0, 22rem); align-items: center; gap: clamp(2rem, 6vw, 5.5rem); }
+  .abzug__karte { width: min(40vw, 66svh, 34rem); }
+  .abzug__tun { text-align: left; }
+  .abzug__text { text-wrap: pretty; }
+  .abzug__knoepfe { justify-content: flex-start; }
+}
+@media (prefers-reduced-motion: no-preference) {
+  .abzug[open] { animation: dunkelt 480ms backwards; }
+  body:has(.abzug[open]) .part--kamera { animation: leuchtet 480ms backwards; }
+  .abzug[open] :is(.abzug__tun, .abzug__zu) { animation: blende 420ms 620ms backwards; }
+}
+@keyframes dunkelt { from { background-color: transparent; } }
+@keyframes leuchtet { from { background-color: var(--paper); } }
+
 /* ---------- Auftritt ---------- */
 .wartet .kam { translate: 0 101%; }
 .wartet .kambuehne__kopf, .wartet .schild { opacity: 0; }
@@ -1399,6 +1467,7 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
 .band {
   display: flex;
   height: 100%;
+  container-type: size;
   background: #111518;
   transform: translateX(calc(var(--i, 0) * -100% + var(--zug, 0px)));
   transition: transform 480ms var(--ease-out);
@@ -1408,6 +1477,111 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
 .band img { flex: 0 0 100%; width: 100%; height: 100%; color: transparent; }
 .ding[data-vorn] .band { animation: zupfen 900ms var(--ease-out) 700ms; }
 @keyframes zupfen { 40% { translate: -14% 0; } }
+
+/* ---------- Die Screens, die laufen (panel.js) ----------
+   Maße in `cqw` des Displays: auf dem Telefon ist es 126 px breit, am
+   Rechner rund 270. Nur vorn und nur auf dem eigenen Screen fangen sie
+   Klicks ab, sonst gehört das Gerät weiter dem großen Knopf darüber. */
+.ding[data-vorn] .ding__anzeige { z-index: 1; }
+.schirm {
+  flex: 0 0 100%;
+  height: 100%;
+  display: grid;
+  background: #111518;
+  color: #f2f5f7;
+  line-height: 1.2;
+  font-family: var(--font-display);
+}
+.ding[data-vorn] .schirm:not([inert]) { pointer-events: auto; }
+.schirm button { -webkit-tap-highlight-color: transparent; }
+.schirm button:focus-visible { outline: 2px solid var(--accent); outline-offset: -2px; }
+.schirm button:active { scale: 0.96; }
+
+.schirm--kacheln { grid-template: 1fr 1fr / repeat(2, minmax(0, 1fr)); padding: 3%; }
+.kachel { display: grid; place-content: center; justify-items: center; gap: 4cqh; font-size: clamp(8.5px, 5.8cqw, 17px); font-weight: 500; border-radius: 6cqw; }
+.kachel i {
+  display: grid;
+  place-items: center;
+  width: 24cqw;
+  aspect-ratio: 1;
+  border-radius: 5.6cqw;
+  background: linear-gradient(var(--oben), var(--unten));
+  color: #fff;
+  transition: scale 220ms var(--ease-out);
+}
+.kachel svg { width: 58%; fill: none; stroke: currentColor; stroke-width: 1.7; stroke-linejoin: round; stroke-linecap: round; }
+.kachel[data-weg="fotos"] { --oben: #ff5fa3; --unten: #e8206f; }
+.kachel[data-weg="polaroid"] { --oben: #ffffff; --unten: #dcdfe4; }
+.kachel[data-weg="polaroid"] i { color: #16151a; }
+.kachel[data-weg="werdegang"] { --oben: #5db4ee; --unten: #1f6fd0; }
+.kachel[data-weg="kontakt"] { --oben: #6fdc98; --unten: #1f9a55; }
+@media (hover: hover) { .kachel:hover i { scale: 1.08; } }
+
+.schirm__reihe { display: flex; gap: 2cqw; }
+.schirm__reihe button { flex: 1; min-width: 0; border-radius: 4.5cqw; background: #1d252d; font-size: clamp(10px, 5.4cqw, 17px); font-weight: 500; }
+.schirm__reihe--unten button { font-weight: 600; }
+
+.schirm--timer { grid-template-rows: 1fr 21cqh 25cqh; gap: 3cqh; padding: 3.5cqh 4cqw; }
+.uhr { position: relative; justify-self: center; height: 100%; aspect-ratio: 1; display: grid; place-content: center; justify-items: center; }
+.uhr b { font-size: 10.4cqw; font-weight: 500; line-height: 1; letter-spacing: -0.03em; font-variant-numeric: tabular-nums; }
+.uhr span { font-size: 4cqw; line-height: 1.4; color: #aeb8c0; }
+.ring { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.ring circle { fill: none; stroke: #22303a; stroke-width: 6; }
+.ring .ring__lauf { stroke: #7fe3a6; stroke-linecap: round; stroke-dasharray: 1; transition: stroke-dashoffset 260ms linear; }
+:is(.schirm, .mitlauf)[data-fertig] .ring__lauf { stroke: var(--accent); }
+.schirm[data-fertig] .uhr b { font-size: 8.6cqw; }
+.vorgabe[aria-pressed="true"] { box-shadow: inset 0 0 0 1.5px #7fe3a6; color: #7fe3a6; }
+.schirm .los { flex: 1.7; background: #2f7a50; }
+.schirm .still:disabled { opacity: 0.45; cursor: default; }
+
+.schirm--freigabe { grid-template-rows: auto auto 1fr 26cqh; gap: 4cqh; padding: 5cqh 5cqw 4cqh; }
+.schirm__kopf { display: flex; align-items: center; gap: 2.5cqw; font-size: clamp(8px, 4.4cqw, 14px); color: #aeb8c0; }
+.schirm__kopf b { padding: 0.15em 0.7em 0.25em; border-radius: 99px; background: #17335c; color: #a9ccff; font-weight: 500; }
+.schirm__frage { min-height: 2.3em; font-size: clamp(12px, 8.2cqw, 25px); font-weight: 600; line-height: 1.12; letter-spacing: -0.02em; text-wrap: balance; }
+.schirm__plan { align-self: stretch; padding: 3.5cqh 3cqw 3cqh 9cqw; border-radius: 3cqw; background: #1a2129; font-size: 4.9cqw; line-height: 1.5; color: #cdd5db; }
+.schirm .nein { background: #b3382d; }
+.schirm .ja { background: #1c8044; }
+.schirm--freigabe[data-antwort] .schirm__reihe { opacity: 0.35; }
+.schirm--freigabe[data-antwort] button { cursor: default; }
+@container (max-width: 180px) {
+  .schirm--timer { gap: 2cqh; padding: 2.5cqh 2cqw; }
+  .schirm--timer .schirm__reihe { gap: 1cqw; }
+  .schirm__plan { display: none; }
+  .schirm__reihe--unten { grid-row: -2; }
+  .schirm__kopf span { display: none; }
+}
+
+.mitlauf {
+  position: fixed;
+  right: var(--gut);
+  bottom: 3.2rem;
+  z-index: 59;
+  display: grid;
+  place-items: center;
+  width: 68px;
+  height: 68px;
+  border-radius: 50%;
+  background: #111518;
+  color: #f2f5f7;
+  box-shadow: 0 0.5rem 1.4rem rgba(0, 0, 0, 0.32);
+  transition: translate 300ms var(--ease-out);
+}
+.mitlauf[hidden] { display: none; }
+/* Rechts im Footer stehen die Links. Dort weicht er in die freie Mitte aus. */
+@media (min-width: 641px) { body:has(.legal--weg) .mitlauf { translate: calc(var(--gut) + 50% - 50vw) 2.4rem; } }
+.mitlauf .ring { inset: 4px; width: 60px; height: 60px; }
+.mitlauf b { position: relative; font-size: 0.9375rem; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+.mitlauf:focus-visible { outline: 3px solid var(--accent); outline-offset: 3px; }
+@media (max-width: 640px), (max-height: 500px) {
+  .mitlauf { right: 0.9rem; bottom: max(0.9rem, env(safe-area-inset-bottom)); width: 58px; height: 58px; }
+  .mitlauf .ring { inset: 3px; width: 52px; height: 52px; }
+  .mitlauf b { font-size: 0.8125rem; }
+}
+@media (prefers-reduced-motion: no-preference) { .mitlauf { animation: ploppt 420ms var(--ease-out) backwards; } }
+@keyframes ploppt { from { scale: 0.4; opacity: 0; } }
+
+.glitzer { position: fixed; inset: 0; z-index: 70; overflow: hidden; pointer-events: none; }
+.glitzer img { position: absolute; top: 0; max-width: none; height: auto; }
 
 /* `pan-y`: senkrecht scrollt die Seite, waagerecht gehört dem Band. */
 .wischbar { touch-action: pan-y; }
