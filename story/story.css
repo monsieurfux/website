@@ -747,8 +747,8 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
   pointer-events: none;
   opacity: var(--text, 1);
 }
-.rolle--rechts { margin-top: 0.9rem; }
 .rolle__gruss { margin-bottom: 0.5rem; font-size: 1rem; line-height: 1.3; }
+.rolle__satz { display: none; }
 .rolle__titel {
   font-weight: 600;
   font-size: clamp(1.15rem, 5vw, 2rem);
@@ -773,12 +773,62 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
     align-items: flex-end;
   }
   .rolle { width: min(var(--seite, 25vw) - var(--rand) - 1rem, 25rem); translate: calc(var(--lx, 0) * -7px) 0; }
-  .rolle--rechts { margin-top: 0; text-align: right; }
+  .rolle--rechts { text-align: right; }
   .rolle__titel { font-size: clamp(1.2rem, 2.35vw, 2.4rem); }
   .rolle__text { font-size: clamp(0.84rem, 1.2vw, 1.05rem); }
 }
+/* Hochkant: groß die Begrüßung, die Rollen stehen auf den Klebebändern. */
+@media not all and (min-aspect-ratio: 23/20) {
+  .rolle__gruss { margin: 0; font-weight: 600; font-size: clamp(2rem, 11.3vw, 6.2rem); line-height: 0.95; letter-spacing: -0.05em; white-space: nowrap; }
+  .rolle__satz { display: block; max-width: 27ch; margin-top: 0.8em; font-size: clamp(1rem, 4vw, 1.7rem); line-height: 1.35; color: var(--ink-muted); text-wrap: balance; }
+  body[data-ground="paper"] .rolle__satz { color: var(--paper-ink-muted); }
+  .rolle__titel, .rolle__text { position: absolute; width: 1px; height: 1px; margin: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+}
 
-.kam { position: absolute; inset: 0; overflow: hidden; }
+/* ---------- Die Klebebänder ----------
+   `--band` ist die Höhe, auf der sie sich hinter dem Kopf kreuzen. */
+.klebeband {
+  --weg: 118%;
+  position: absolute;
+  left: -12%;
+  top: var(--band, 50%);
+  width: 124%;
+  overflow: hidden;
+  pointer-events: none;
+  visibility: hidden;
+  background: linear-gradient(rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0) 26%, rgba(0, 0, 0, 0) 78%, rgba(0, 0, 0, 0.1)) var(--farbe);
+  color: var(--schrift);
+  font-size: clamp(1.1rem, 5.3vw, 3rem);
+  font-weight: 600;
+  line-height: 1;
+  letter-spacing: -0.02em;
+  white-space: nowrap;
+  transform: translateY(-50%) rotate(var(--grad)) translateX(var(--weg));
+  transition: transform 520ms var(--ease-dramatic), visibility 0s 520ms;
+}
+.klebeband--rechts { --farbe: var(--accent); --schrift: var(--paper-ink); --grad: -8deg; z-index: 1; }
+.klebeband--links { --farbe: var(--paper-ink); --schrift: var(--paper); --grad: 7deg; --weg: -118%; }
+.beklebt:not(.wartet) .klebeband { visibility: visible; transform: translateY(-50%) rotate(var(--grad)); transition: transform 900ms var(--ease-out), visibility 0s; }
+.auftritt.beklebt .klebeband { transition-delay: 700ms, 700ms; }
+.auftritt.beklebt .klebeband--links { transition-delay: 820ms, 820ms; }
+
+.klebeband__lauf { display: flex; align-items: center; width: max-content; padding: 0.5em 0 0.54em; animation: laeuft 26s linear infinite paused; }
+.klebeband--links .klebeband__lauf { animation-duration: 40s; animation-direction: reverse; }
+.beklebt .klebeband__lauf { animation-play-state: running; }
+/* Durch das offene Polaroid würden sie durchscheinen. */
+body:has(.abzug[open]) .klebeband { visibility: hidden; transition: visibility 0s 500ms; }
+body:has(.abzug[open]) .klebeband__lauf { animation-play-state: paused; }
+.klebeband__lauf i { width: 0.72em; height: 0.72em; margin: 0 0.75em; background: currentColor; clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); }
+.klebeband--links i { background: var(--accent); }
+@keyframes laeuft { to { transform: translateX(-50%); } }
+/* Quer und am Rechner stehen die Rollen als Text neben ihm. */
+@media (min-aspect-ratio: 23/20) { .klebeband { display: none; } }
+@media (prefers-reduced-motion: reduce) {
+  .klebeband, .beklebt:not(.wartet) .klebeband { transition: none; }
+  .klebeband__lauf { animation: none; }
+}
+
+.kam { position: absolute; z-index: 2; inset: 0; overflow: hidden; }
 
 /* ---------- Licht ----------
    Der Zeiger ist die Lampe (`--lx`, `--ly` aus buehne.js). Ohne Zeiger
@@ -931,8 +981,8 @@ body:has(.abzug[open]) .legal { background: var(--bg); opacity: 0; }
 .wartet .kambuehne__kopf, .wartet .schild { opacity: 0; }
 .auftritt .kam { animation: kommt 1000ms var(--ease-out) backwards, tagt 900ms 350ms var(--ease-out) backwards; }
 .auftritt .kam__schirm { animation: schaltet 480ms 820ms var(--ease-out) backwards; }
-.auftritt :is(.rolle__gruss, .rolle__titel, .rolle__text) { animation: rueckt 800ms 420ms var(--ease-out) backwards; }
-.auftritt .rolle__titel { animation-delay: 480ms; }
+.auftritt :is(.rolle__gruss, .rolle__satz, .rolle__titel, .rolle__text) { animation: rueckt 800ms 420ms var(--ease-out) backwards; }
+.auftritt :is(.rolle__satz, .rolle__titel) { animation-delay: 480ms; }
 .auftritt .rolle__text { animation-delay: 560ms; }
 .auftritt .schild { animation: blende 300ms 1500ms backwards; }
 @keyframes kommt { from { translate: 0 70%; } }

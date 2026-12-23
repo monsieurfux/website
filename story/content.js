@@ -29,6 +29,14 @@ const CONTENT = {
       /* Wie auf einem Titelbild: er in der Mitte, die zwei Rollen links
          und rechts unten. */
       gruss: "Hi, ich bin Dennis.",
+      /* Nur hochkant, also auf Telefon und Tablet: dort ersetzt der Satz
+         die beiden Rollen, und die laufen als Klebebänder hinter ihm durch.
+         Screenreader lesen weiter die Rollen. */
+      satz: "Ich baue KI-Anwendungen und fotografiere Menschen.",
+      baender: [
+        ["AI Application Engineer", "Mawave", "TEDi", "Huawei", "E.ON"],
+        ["Fotograf seit 2010", "Portraits", "Hochzeiten", "Kampagnen", "Köln", "100% Liebe, 10% Einhornglitzer"],
+      ],
       rollen: [
         {
           titel: "AI Application Engineer bei Mawave",

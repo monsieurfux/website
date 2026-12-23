@@ -1088,7 +1088,10 @@ const builders = {
     const kopf = el("div", "kambuehne__kopf");
     p.rollen.forEach((r, i) => {
       const rolle = el("div", `rolle rolle--${i ? "rechts" : "links"}`);
-      if (!i) add(rolle, el("p", "rolle__gruss", p.gruss));
+      if (!i) {
+        add(rolle, el("p", "rolle__gruss", p.gruss));
+        add(rolle, el("p", "rolle__satz", p.satz));
+      }
       add(rolle, el("p", "rolle__titel", r.titel));
       add(rolle, el("p", "rolle__text", r.text));
       kopf.appendChild(rolle);
