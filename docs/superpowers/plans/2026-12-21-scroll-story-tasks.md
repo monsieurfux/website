@@ -739,6 +739,10 @@ im Schatten selbst (hinter ihm wirkt es nicht) und nur auf Geräten mit Maus.
 generiert. Vorbild ist die digitale M: roter Punkt mit Schreibschrift, LEICA auf dem
 Objektivring, links auf der Deckplatte nichts.
 
+**Gravur auf dem Objektiv:** der Ring trug sonst nur erfundene Striche. Jetzt ist er in
+Bild 22 bis 70 leer geräumt und neu graviert: LEICA, SUMMICRON-M, 1:2/50, wie auf einem
+echten 50er. Beim Kodieren bekommt der Bereich mehr Datenrate (`addroi`, −1/8).
+
 **Bekannt:** Scrollt man auf dem iPhone aus dem Dunkeln zurück nach oben, bleibt die
 Leiste von Safari dunkel. War vor dem Umbau schon so.
 

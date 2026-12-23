@@ -2,12 +2,15 @@
    polaroid.js — nach dem Blitz kommt ein Foto aus der Kamera.
 
    Es fliegt groß nach vorn und entwickelt sich. Wer mag, stellt sich
-   dazu: Erst dann, und erst nach dem Okay im Browser, geht die Webcam an. Das Bild entsteht im Canvas und verlässt den
-   Browser nicht. Beim Auslösen, Schließen und Tabwechsel geht die
-   Kamera wieder aus.
+   dazu: Erst dann, und erst nach dem Okay im Browser, geht die Webcam
+   an. Das Bild entsteht im Canvas und verlässt den Browser nicht. Beim
+   Auslösen, Schließen und Tabwechsel geht die Kamera wieder aus.
    ═══════════════════════════════════════════════════════════════ */
 
 const ABZUG = { b: 900, h: 1100, x: 60, y: 60, w: 780, hoch: 800 };
+
+/* Der freie Platz: Kopf und Schultern, so groß wie Dennis daneben. */
+const PLATZ = "M176 190C242 190 288 238 290 318C292 330 291 338 291 346C304 338 318 350 314 376C311 400 298 414 285 408C280 444 262 474 234 492C232 510 232 522 236 534C242 556 272 566 312 578C382 600 412 652 416 860L-64 860C-60 652-30 600 40 578C80 566 110 556 116 534C120 522 120 510 118 492C90 474 72 444 67 408C54 414 41 400 38 376C34 350 48 338 61 346C61 338 60 330 62 318C64 238 110 190 176 190Z";
 
 function polaroid(p, k) {
   const leinwand = (b, h) => Object.assign(el("canvas"), { width: b, height: h });
@@ -85,23 +88,26 @@ function polaroid(p, k) {
       g.addColorStop(1, "#16070e");
       c.fillStyle = g;
       c.fillRect(0, 0, w, hoch);
-      c.strokeStyle = "rgba(255, 255, 255, 0.8)";
-      c.lineWidth = 5;
-      c.setLineDash([14, 13]);
-      c.lineCap = "round";
-      c.beginPath();
-      c.ellipse(178, 372, 84, 106, 0, 0, Math.PI * 2);
-      c.moveTo(-20, hoch);
-      c.bezierCurveTo(-10, 600, 60, 540, 132, 520);
-      c.moveTo(224, 520);
-      c.bezierCurveTo(262, 530, 292, 548, 318, 576);
-      c.stroke();
+      const form = new Path2D(PLATZ), verlauf = (...stufen) => {
+        const v = c.createLinearGradient(0, 190, 0, hoch);
+        stufen.forEach((a, i) => v.addColorStop([0, 0.58, 1][i], `rgba(255, 255, 255, ${a})`));
+        return v;
+      };
+      c.fillStyle = verlauf(0.34, 0.14, 0.03);
+      c.fill(form);
+      c.save();
+      c.strokeStyle = verlauf(1, 0.85, 0.1);
+      c.lineWidth = 4.5;
+      c.lineJoin = "round";
+      c.shadowColor = "#ff6eaa";
+      c.shadowBlur = 26;
+      c.stroke(form);
+      c.restore();
     }
     c.drawImage(quelle ? wirzwei : ich, 0, 0);
     c.restore();
     c.strokeStyle = "rgba(22, 21, 26, 0.16)";
     c.lineWidth = 2;
-    c.setLineDash([]);
     c.strokeRect(x, y, w, hoch);
 
     c.fillStyle = "#16151a";
