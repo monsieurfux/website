@@ -64,8 +64,6 @@ const CONTENT = {
          dem weißen Rand, aus Sicht dessen, der es mitnimmt. */
       polaroid: {
         name: "Dein Polaroid",
-        ansehen: "Dein Polaroid ansehen",
-        ruf: "Für dich",
         zeile: { allein: "Hier fehlst du noch.", zusammen: "Dennis & ich" },
         absender: "dennisgall.de",
         datei: "polaroid-mit-dennis.jpg",
@@ -83,7 +81,7 @@ const CONTENT = {
           },
           bild: {
             titel: "Steht dir.",
-            text: "Das Bild gibt es nur bei dir. Beim Neuladen ist es weg.",
+            text: "Das Bild gibt es nur hier. Speicher es, bevor du schließt.",
             alt: "Polaroid: du und Dennis als 3D-Figur",
           },
         },

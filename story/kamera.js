@@ -588,7 +588,7 @@ function kamera(sec, buehne, kopf, p) {
        nächste Foto. */
     beiDruck(an, geklappt) {
       schild.stumm(an);
-      if (an) abzug.weg();
+      if (an) abzug.bereite();
       schau.laufe(!an && !offen);
       if (an) schirm.classList.add("zu");
       /* Im Dunkeln wechseln, sonst blendet das alte Foto noch einmal aus. */
@@ -598,13 +598,15 @@ function kamera(sec, buehne, kopf, p) {
       const r = lebendig.box.getBoundingClientRect(), b = buehne.getBoundingClientRect(), { x, y } = p.figur.druck.blitz;
       const bx = r.left - b.left + r.width * x, by = r.top - b.top + r.height * y;
       blitz(bx, by);
-      abzug.wirf(bx, by);
+      /* Erst der Blitz, dann das Foto. Wer inzwischen weiterscrollt, will
+         keins. */
+      const tastatur = lebendig.box.matches(":focus-visible");
+      setTimeout(() => { if (zwei.da() && scrollY < 40) abzug.oeffne({ von: { x: b.left + bx, y: b.top + by }, tastatur }); }, 420);
     },
   });
   const zwei = doppel(sec, lebendig, (da) => {
     bild.alt = da ? "" : k.alt;
     feld.classList.toggle("lebt", da);
-    abzug.zeige(da);
     ruecke();
   });
 
@@ -748,12 +750,12 @@ function kamera(sec, buehne, kopf, p) {
   fahrt.zeichne();
   const blitz = blitzlicht(buehne, p.figur.druck.funke);
   const schild = zeigerlicht(buehne, kopf, p.schild, () => (mqQuer.matches ? fahrt.vonFern(1245, 400) : fahrt.vonFern(1120, 130)));
-  const abzug = polaroid(buehne, { ...p.polaroid, funke: p.figur.druck.funke }, k, () => (mqQuer.matches ? fahrt.vonFern(1700, 640) : fahrt.vonFern(1560, 640)));
+  const abzug = polaroid({ ...p.polaroid, funke: p.figur.druck.funke }, k);
   auftritt(buehne, lebendig.box.querySelector("img"));
 
   wege.fotos = (tastatur) => fahrt.hin().then((da) => { if (da && tastatur) display.fokus(); });
   /* Erst zu ihm hoch, dann drückt er ab. Ohne Bewegung gibt es keinen
-     Film, dann liegt das Foto gleich auf dem Tisch. */
+     Film, dann kommt das Foto gleich. */
   wege.polaroid = async () => {
     if (!await gleite(sec.getBoundingClientRect().top + scrollY)) return;
     if (mqRuhe.matches) { abzug.oeffne(); return; }

@@ -1,16 +1,15 @@
 /* ═══════════════════════════════════════════════════════════════
    polaroid.js — nach dem Blitz kommt ein Foto aus der Kamera.
 
-   Es landet klein neben der Figur. Wer es antippt, sieht es groß und
-   kann sich dazustellen: Erst dann, und erst nach dem Okay im Browser,
-   geht die Webcam an. Das Bild entsteht im Canvas und verlässt den
+   Es fliegt groß nach vorn und entwickelt sich. Wer mag, stellt sich
+   dazu: Erst dann, und erst nach dem Okay im Browser, geht die Webcam an. Das Bild entsteht im Canvas und verlässt den
    Browser nicht. Beim Auslösen, Schließen und Tabwechsel geht die
    Kamera wieder aus.
    ═══════════════════════════════════════════════════════════════ */
 
 const ABZUG = { b: 900, h: 1100, x: 60, y: 60, w: 780, hoch: 800 };
 
-function polaroid(buehne, p, k, platz) {
+function polaroid(p, k) {
   const leinwand = (b, h) => Object.assign(el("canvas"), { width: b, height: h });
   const lade = (url) => {
     const i = new Image();
@@ -139,25 +138,7 @@ function polaroid(buehne, p, k, platz) {
     return new Promise((ok) => n.toBlob((b) => ok(new File([b], p.datei, { type: "image/jpeg" })), "image/jpeg", 0.92));
   }
 
-  /* ---------- Klein auf der Bühne ---------- */
-  const karte = el("button", "pola");
-  karte.type = "button";
-  karte.hidden = true;
-  karte.setAttribute("aria-label", p.ansehen);
-  const klein = leinwand(360, 440);
-  klein.setAttribute("aria-hidden", "true");
-  karte.append(klein, el("span", "pola__ruf", p.ruf));
-  buehne.appendChild(karte);
-
-  const lege = () => {
-    if (karte.hidden) return;
-    const { x, y } = platz(), b = karte.offsetWidth;
-    karte.style.left = `${Math.min(x - b / 2, buehne.clientWidth - b - 14)}px`;
-    karte.style.top = `${y - karte.offsetHeight / 2}px`;
-  };
-  new ResizeObserver(lege).observe(buehne);
-
-  /* ---------- Groß ---------- */
+  /* ---------- Das Fenster ---------- */
   const dialog = el("dialog", "abzug");
   dialog.setAttribute("aria-label", p.name);
   dialog.tabIndex = -1;
@@ -208,16 +189,15 @@ function polaroid(buehne, p, k, platz) {
     if (hatteFokus) knoepfe.firstChild.focus();
   }
 
-  async function zeichne(entwickeln) {
+  async function zeichne(entwickeln, ab = 0) {
     const { funke } = await hole();
     male(c, mitBesuch, mitBesuch && mitBesuch.width, mitBesuch && mitBesuch.height);
-    klein.getContext("2d").drawImage(bild, 0, 0, klein.width, klein.height);
     /* Fertig, bevor jemand teilt: Safari erlaubt das nur direkt nach dem Tippen. */
-    if (dialog.open) datei = verpacke(funke);
+    datei = verpacke(funke);
     if (entwickeln && !mqRuhe.matches) {
       for (const n of [chemie, bild]) n.getAnimations().forEach((a) => a.cancel());
-      chemie.animate([{ opacity: 1 }, { opacity: 0.86, offset: 0.2 }, { opacity: 0 }], { duration: 3200, easing: "ease-in-out" });
-      bild.animate([{ filter: "saturate(0.2) contrast(0.7)" }, { filter: "none" }], { duration: 3600, easing: "ease-in" });
+      chemie.animate([{ opacity: 1 }, { opacity: 0.86, offset: 0.2 }, { opacity: 0 }], { duration: 3000, delay: ab, easing: "ease-in-out", fill: "backwards" });
+      bild.animate([{ filter: "saturate(0.2) contrast(0.7)" }, { filter: "none" }], { duration: 3400, delay: ab, easing: "ease-in", fill: "backwards" });
     }
   }
 
@@ -295,52 +275,38 @@ function polaroid(buehne, p, k, platz) {
     try { await navigator.share({ files: [await datei], text: p.teiltext }); } catch { /* Teilen abgebrochen */ }
   }
 
-  /* ---------- Auf und zu ---------- */
-  /* Der Fokus springt nur für die Tastatur auf den ersten Knopf: Safari
-     zeigt den Rahmen sonst auch nach dem Tippen. */
-  function oeffne(e) {
+  /* ---------- Auf und zu ----------
+     `von` ist die Stelle auf dem Schirm, aus der es geflogen kommt. Der
+     Fokus springt nur für die Tastatur auf den ersten Knopf: Safari zeigt
+     den Rahmen sonst auch nach dem Tippen. */
+  const FLUG_MS = 950;
+  async function oeffne({ von, tastatur } = {}) {
     if (dialog.open) return;
-    stelleDar(mitBesuch ? "bild" : "leer");
+    mitBesuch = null;
+    stelleDar("leer");
+    await zeichne(true, von ? FLUG_MS * 0.7 : 0);
     dialog.showModal();
-    zeichne(!mitBesuch);
-    (e && e.detail === 0 ? knoepfe.firstChild : dialog).focus({ preventScroll: true });
+    (tastatur ? knoepfe.firstChild : dialog).focus({ preventScroll: true });
+    if (!von || mqRuhe.matches) return;
+    const r = rahmen.getBoundingClientRect();
+    rahmen.animate([
+      { transform: `translate(${von.x - r.left - r.width / 2}px, ${von.y - r.top - r.height / 2}px) rotate(-75deg) scale(0.1)`, opacity: 0, easing: "cubic-bezier(0.25, 0.7, 0.3, 1)" },
+      { opacity: 1, offset: 0.1 },
+      { transform: "translate(0, -14px) rotate(9deg) scale(1.05)", offset: 0.7, easing: "ease-in-out" },
+      { transform: "none", opacity: 1 },
+    ], { duration: FLUG_MS });
   }
-  karte.addEventListener("click", oeffne);
   zu.addEventListener("click", () => dialog.close());
-  dialog.addEventListener("click", (e) => { if (e.target === dialog) dialog.close(); });
-  dialog.addEventListener("close", () => { const lief = Boolean(strom); aus(); if (lief) zeichne(false); });
+  /* Daneben klicken schließt nur, solange noch kein eigenes Bild da ist:
+     danach wäre es weg. */
+  dialog.addEventListener("click", (e) => { if (e.target === dialog && dialog.dataset.lage === "leer") dialog.close(); });
+  dialog.addEventListener("close", () => { aus(); mitBesuch = datei = null; });
   document.addEventListener("visibilitychange", () => { if (document.hidden && strom) zurueck(); });
   /* Sonst scrollt dahinter die Seite, und die Bühne fährt weg. */
   for (const art of ["wheel", "touchmove"]) {
     dialog.addEventListener(art, (e) => { if (dialog.scrollHeight <= dialog.clientHeight) e.preventDefault(); }, { passive: false });
   }
 
-  return {
-    oeffne,
-    /* Von der Kamera aus auf den Platz neben ihm. */
-    async wirf(x, y) {
-      mitBesuch = null;
-      await zeichne(false);
-      for (const a of karte.getAnimations()) a.cancel();
-      karte.hidden = false;
-      lege();
-      const r = { x: karte.offsetLeft + karte.offsetWidth / 2, y: karte.offsetTop + karte.offsetHeight / 2 };
-      karte.classList.add("frisch");
-      karte.animate([
-        { transform: `translate(${x - r.x}px, ${y - r.y}px) rotate(-70deg) scale(0.15)`, opacity: 0 },
-        { opacity: 1, offset: 0.15 },
-        { transform: "translate(0, -14px) rotate(13deg) scale(1.06)", offset: 0.7 },
-        { transform: "none", opacity: 1 },
-      ], { duration: 900, delay: 260, easing: "cubic-bezier(0.2, 0.8, 0.3, 1)", fill: "backwards" });
-      klein.animate([{ filter: "brightness(0.35) saturate(0.2)" }, { filter: "none" }], { duration: 2600, delay: 500, easing: "ease-in", fill: "backwards" });
-    },
-    /* Er fotografiert noch einmal: das alte fällt herunter. */
-    weg() {
-      hole();
-      if (karte.hidden) return;
-      karte.animate([{ transform: "none", opacity: 1 }, { transform: "translateY(60px) rotate(16deg)", opacity: 0 }], { duration: 260, easing: "ease-in" })
-        .finished.then(() => { karte.hidden = true; }, () => {});
-    },
-    zeige(an) { karte.classList.toggle("weg", !an); },
-  };
+  /* `bereite` holt die Bilder, während er noch die Kamera hebt. */
+  return { oeffne, bereite: () => { hole(); } };
 }

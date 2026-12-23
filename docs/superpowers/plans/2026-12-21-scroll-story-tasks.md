@@ -898,8 +898,9 @@ Abfragen mit 403, das Ziel deshalb im Browser prüfen.
 ## Durchgang 24: Polaroid und bedienbares Launch Panel (2026-12-23)
 
 **Polaroid** (`story/polaroid.js`, Texte in `parts[0].polaroid`): Nach dem Blitz fliegt ein Foto
-aus der Kamera und landet neben der Figur. Groß geöffnet kann man sich per Webcam dazustellen,
-speichern und teilen. Die Webcam startet erst nach Klick und Freigabe im Browser und geht beim
+aus der Kamera groß nach vorn und entwickelt sich. Man kann sich per Webcam dazustellen,
+speichern und teilen. (Erst lag es klein neben der Figur, Dennis wollte es direkt.) Nach dem
+Schließen ist es weg, deshalb schließt ein Klick daneben nur ohne eigenes Bild. Die Webcam startet erst nach Klick und Freigabe im Browser und geht beim
 Auslösen, Abbrechen, Schließen und Tabwechsel aus. Alles bleibt im Canvas, es wird nichts
 übertragen. In `datenschutz.html` steht dazu der Abschnitt „Kamera (Polaroid)“.
 

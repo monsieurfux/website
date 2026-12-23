@@ -859,34 +859,6 @@ body[data-ground="dark"] .schild { opacity: 0; }
 .schild.da { visibility: visible; opacity: var(--text, 1); scale: 1; transition: opacity 180ms, scale 320ms var(--ease-out), visibility 0s; }
 
 /* ---------- Das Polaroid ---------- */
-.pola {
-  position: absolute;
-  z-index: 6;
-  width: clamp(5.6rem, min(12.5vw, 25svh), 11rem);
-  rotate: 7deg;
-  opacity: var(--text, 1);
-  filter: drop-shadow(0 0.6rem 0.9rem rgba(60, 8, 32, 0.32));
-  transition: scale 320ms var(--ease-out), rotate 320ms var(--ease-out);
-}
-.pola[hidden], .pola.weg { display: none; }
-.pola canvas { display: block; width: 100%; height: auto; border-radius: 2px; }
-.pola__ruf {
-  position: absolute;
-  left: 50%;
-  bottom: -1.35rem;
-  translate: -50% 0;
-  padding: 0.34rem 0.8rem 0.4rem;
-  border-radius: 99px;
-  background: var(--accent);
-  color: var(--paper-ink);
-  font-size: 0.875rem;
-  font-weight: 600;
-  line-height: 1.2;
-  white-space: nowrap;
-}
-.pola:focus-visible { outline: 3px solid var(--paper-ink); outline-offset: 5px; }
-@media (hover: hover) { .pola:hover { scale: 1.06; rotate: 3deg; } }
-
 .abzug {
   position: fixed;
   inset: 0;
@@ -905,8 +877,9 @@ body[data-ground="dark"] .schild { opacity: 0; }
 .abzug:focus { outline: none; }
 .abzug::backdrop { background: none; }
 /* Safari färbt seine Leisten nach dem Grund der Seite. */
-body:has(.abzug[open]) { background: var(--bg); transition: none; }
-body:has(.abzug[open]) :is(.legal, .mitlauf) { visibility: hidden; }
+body:has(.abzug[open]) { background: var(--bg); transition-duration: 420ms; }
+body:has(.abzug[open]) .mitlauf { visibility: hidden; }
+body:has(.abzug[open]) .legal { background: var(--bg); color: transparent; }
 .abzug__karte { position: relative; width: min(74vw, 48svh, 24rem); rotate: -2.5deg; box-shadow: 0 1.6rem 3.4rem rgba(0, 0, 0, 0.55); }
 .abzug__bild { display: block; width: 100%; height: auto; border-radius: 3px; }
 /* Genau die Bildfläche, siehe ABZUG in polaroid.js. */
@@ -944,10 +917,10 @@ body:has(.abzug[open]) :is(.legal, .mitlauf) { visibility: hidden; }
   .abzug__knoepfe { justify-content: flex-start; }
 }
 @media (prefers-reduced-motion: no-preference) {
-  .abzug[open] { animation: blende 260ms backwards; }
-  .abzug[open] .abzug__karte { animation: legt 620ms var(--ease-out) backwards; }
+  .abzug[open] { animation: dunkelt 480ms backwards; }
+  .abzug[open] :is(.abzug__tun, .abzug__zu) { animation: blende 420ms 620ms backwards; }
 }
-@keyframes legt { from { transform: translateY(3rem) rotate(9deg) scale(0.86); } }
+@keyframes dunkelt { from { background-color: transparent; } }
 
 /* ---------- Auftritt ---------- */
 .wartet .kam { translate: 0 101%; }
