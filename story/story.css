@@ -906,6 +906,7 @@ body[data-ground="dark"] .schild { opacity: 0; }
 .abzug::backdrop { background: none; }
 /* Safari färbt seine Leisten nach dem Grund der Seite. */
 body:has(.abzug[open]) { background: var(--bg); transition: none; }
+body:has(.abzug[open]) :is(.legal, .mitlauf) { visibility: hidden; }
 .abzug__karte { position: relative; width: min(74vw, 48svh, 24rem); rotate: -2.5deg; box-shadow: 0 1.6rem 3.4rem rgba(0, 0, 0, 0.55); }
 .abzug__bild { display: block; width: 100%; height: auto; border-radius: 3px; }
 /* Genau die Bildfläche, siehe ABZUG in polaroid.js. */
