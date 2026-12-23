@@ -3,6 +3,7 @@
 
      maskenfilm()    spielt das Auslöse-Video freigestellt ab
      blitzlicht()    der Blitz trifft den ganzen Raum, Funken fliegen
+     klebebaender()  die zwei Rollen laufen hinter dem Kopf durch
      zeigerlicht()   der Zeiger ist die Lampe: Schatten, Tiefe, Schild
      auftritt()      die Reihenfolge beim Laden
 
@@ -100,6 +101,29 @@ function blitzlicht(buehne, funke) {
     hell.animate([{ opacity: 0 }, { opacity: 1, offset: 0.06 }, { opacity: 0.8, offset: 0.16 }, { opacity: 0 }], { duration: 760, easing: "ease-out" });
     flug(x, y);
   };
+}
+
+/* ---------- Die Klebebänder ----------
+
+   Sie liegen hinter der Figur. Was sich dort bewegt, zwingt Safari, alles
+   davor als eigene Ebene zu halten. Deshalb sind sie nur an, solange er
+   ruhig dasteht: geht das Licht aus, ziehen sie weg, bevor die Fahrt
+   beginnt, und sind dann `visibility: hidden`. */
+function klebebaender(buehne, kopf, reihen, hoehe) {
+  reihen.forEach((worte, i) => {
+    const band = el("div", `klebeband klebeband--${i ? "links" : "rechts"}`);
+    band.setAttribute("aria-hidden", "true");
+    const lauf = el("div", "klebeband__lauf");
+    /* Zweimal dasselbe: nach der Hälfte fängt es unsichtbar von vorn an. */
+    for (const wort of [...worte, ...worte]) lauf.append(el("span", null, wort), el("i"));
+    band.appendChild(lauf);
+    buehne.insertBefore(band, kopf);
+  });
+  /* Hochkant schiebt der Text die Figur nach unten, die Bänder gehen mit. */
+  const neu = new ResizeObserver(() => buehne.style.setProperty("--band", `${hoehe().toFixed(1)}px`));
+  neu.observe(buehne);
+  neu.observe(kopf);
+  return { zeige(an) { buehne.classList.toggle("beklebt", an); } };
 }
 
 /* ---------- Der Zeiger als Lampe ----------

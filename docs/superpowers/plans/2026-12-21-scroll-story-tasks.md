@@ -951,3 +951,19 @@ Unten auf dem Blatt dreht sich der Griff nach oben, sonst liegt er über der Anm
 
 **Werkbank mit vier Geräten:** Rechts stehen zwei hintereinander. `.ding` fängt keine Klicks mehr
 ab, nur noch der Griff: Der unverkleinerte Kasten des näheren Geräts lag über dem hinteren.
+
+---
+
+## Durchgang 26 — Mobiler Einstieg mit Klebebändern
+
+Hochkant (alles unter 23:20) steht oben nur noch die Begrüßung groß und ein Satz. Die beiden Rollen
+laufen als Klebebänder gegeneinander hinter dem Kopf durch (`klebebaender()` in `story/buehne.js`,
+Texte `satz` und `baender` in `content.js`). Quer und am Rechner bleibt alles wie vorher.
+Screenreader lesen überall weiter die Rollen, die Bänder sind für sie stumm.
+
+- **Speicher:** Was sich hinter der Figur bewegt, zwingt Safari zu eigenen Ebenen davor. Deshalb hat
+  `.kam` einen `z-index` (eine Ebene in Schirmgröße statt einer je Bild), und die Bänder sind nur an,
+  solange er ruhig dasteht. Gemessen im iPhone-Simulator: Spitze 177 MB, vorher 180 MB.
+- **Höhe:** `--band` kommt aus `fahrt.vonFern()`. `klebebaender()` muss nach `kameraFahrt()` angelegt
+  werden, sonst fragt es die alte Lage ab, wenn die Schrift nachkommt.
+- Reduzierte Bewegung: Die Bänder stehen still. Offenes Polaroid: Sie sind aus.

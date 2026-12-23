@@ -745,7 +745,11 @@ function kamera(sec, buehne, kopf, p) {
   buehne.appendChild(feld);
   sec.appendChild(ansage);
 
-  fahrt = kameraFahrt(sec, buehne, feld, traeger, koerper, kopf, k, display, (q, e) => { zwei.strecke(q); oeffne(e > 0.5); });
+  fahrt = kameraFahrt(sec, buehne, feld, traeger, koerper, kopf, k, display, (q, e) => { zwei.strecke(q); oeffne(e > 0.5); baender.zeige(q < FAHRT.dunkel); });
+  /* Mund und Ohren: dort ist der Kopf breit genug, dass sie dahinter
+     verschwinden. Erst nach der Fahrt anlegen: sie misst zuerst neu, wenn
+     sich der Text ändert, und die Bänder fragen sie danach. */
+  const baender = klebebaender(buehne, kopf, p.baender, () => fahrt.vonFern(k.mass[0] / 2, 960).y);
   display.start();
   fahrt.zeichne();
   const blitz = blitzlicht(buehne, p.figur.druck.funke);
