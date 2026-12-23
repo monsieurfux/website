@@ -876,10 +876,12 @@ body[data-ground="dark"] .schild { opacity: 0; }
 .abzug[open] { display: grid; place-content: center; justify-items: center; gap: clamp(1.3rem, 3.4svh, 2.2rem); }
 .abzug:focus { outline: none; }
 .abzug::backdrop { background: none; }
-/* Safari färbt seine Leisten nach dem Grund der Seite. */
-body:has(.abzug[open]) { background: var(--bg); transition-duration: 420ms; }
+/* Safari färbt seine Leisten nach dem Grund der Seite, schaut aber nur im
+   Moment des Öffnens hin. Deshalb ist er sofort dunkel, und der Teil
+   davor leuchtet kurz nach. */
+body:has(.abzug[open]) { background: var(--bg); transition: none; }
 body:has(.abzug[open]) .mitlauf { visibility: hidden; }
-body:has(.abzug[open]) .legal { background: var(--bg); color: transparent; }
+body:has(.abzug[open]) .legal { background: var(--bg); opacity: 0; }
 .abzug__karte { position: relative; width: min(74vw, 48svh, 24rem); rotate: -2.5deg; box-shadow: 0 1.6rem 3.4rem rgba(0, 0, 0, 0.55); }
 .abzug__bild { display: block; width: 100%; height: auto; border-radius: 3px; }
 /* Genau die Bildfläche, siehe ABZUG in polaroid.js. */
@@ -918,9 +920,11 @@ body:has(.abzug[open]) .legal { background: var(--bg); color: transparent; }
 }
 @media (prefers-reduced-motion: no-preference) {
   .abzug[open] { animation: dunkelt 480ms backwards; }
+  body:has(.abzug[open]) .part--kamera { animation: leuchtet 480ms backwards; }
   .abzug[open] :is(.abzug__tun, .abzug__zu) { animation: blende 420ms 620ms backwards; }
 }
 @keyframes dunkelt { from { background-color: transparent; } }
+@keyframes leuchtet { from { background-color: var(--paper); } }
 
 /* ---------- Auftritt ---------- */
 .wartet .kam { translate: 0 101%; }
