@@ -1,0 +1,99 @@
+<!DOCTYPE html><meta charset="utf-8"><title>Kontaktbogen und Lupe für die Werkbank</title>
+<style>body{margin:0;background:#0a0a0c}canvas{display:block}</style>
+<!-- Path-Tracer wie macbook.html, Kamera parallel und frontal: das Blatt ist im Bild ein exaktes
+     Rechteck. Es bleibt weiss, die Filmstreifen multipliziert bogen.py darauf.
+     ?was=bogen|lupe  &b=1400 Breite  &n=400 Strahlen je Pixel  &maske=1 nur das Blatt, weiss -->
+<canvas id="c"></canvas>
+<script>
+const P = new URLSearchParams(location.search), LUPE = P.get("was") === "lupe", B = +(P.get("b") || 1400), N = P.get("maske") ? 16 : +(P.get("n") || 400);
+/* Bildfenster in cm */
+const [L, R, O, U] = LUPE ? [-3.4, 6.1, 3.4, -6.1] : [-7.35, 7.35, 7.45, -6.2];
+const H = Math.round(B * (O - U) / (R - L));
+const c = document.getElementById("c"); c.width = B; c.height = H;
+const gl = c.getContext("webgl2", { alpha: true, premultipliedAlpha: false, preserveDrawingBuffer: true }); gl.getExtension("EXT_color_buffer_float");
+const VS = `#version 300 es
+void main(){vec2 p=vec2((gl_VertexID<<1)&2,gl_VertexID&2);gl_Position=vec4(p*2.-1.,0,1);}`;
+const FS = `#version 300 es
+precision highp float; precision highp int;
+uniform vec2 G; uniform uint F; uniform sampler2D A; out vec4 O;
+uint s; float r(){s=s*747796405u+2891336453u;uint w=((s>>((s>>28u)+4u))^s)*277803737u;w=(w>>22u)^w;return float(w)/4294967296.;}
+float rb(vec2 p,vec2 b,float k){vec2 q=abs(p)-b+k;return length(max(q,0.))+min(max(q.x,q.y),0.)-k;}
+float ex(float d,float y,float h,float e){vec2 w=vec2(d+e,abs(y)-h+e);return min(max(w.x,w.y),0.)+length(max(w,0.))-e;}
+float kap(vec3 p,vec3 a,vec3 b,float k){vec3 q=p-a,l=b-a;return length(q-l*clamp(dot(q,l)/dot(l,l),0.,1.))-k;}
+const vec3 LACK=${LUPE ? "vec3(.018,.018,.02)" : "vec3(.93,.035,.235)"};
+/* 1 Stahl, 2 Papier, 3 Karton, 4 Lack */
+float karte(vec3 p,out int m){
+${LUPE ? `
+  float rr=length(p.xy);
+  float d=ex(abs(rr-2.98)-.13,p.z,.36,.09);m=1;
+  float n=ex(abs(rr-2.98)-.19,p.z,.1,.05);if(n<d){d=n;m=1;}
+  vec2 a=vec2(.70711,-.70711);float u=dot(p.xy,a),v=dot(p.xy,vec2(a.y,-a.x));
+  float f=ex(length(vec2(v,p.z))-.27,u-3.75,.62,.06);if(f<d){d=f;m=1;}
+  float w=ex(length(vec2(v,p.z))-.34,u-4.32,.1,.05);if(w<d){d=w;m=1;}
+  float g=clamp((u-4.4)/3.4,0.,1.);
+  float h=(length(vec3(u-clamp(u,4.62,7.75),v,p.z))-(.36+.11*sin(g*2.6)))*.9;if(h<d){d=h;m=4;}
+  return d;` : `
+  /* Das Blatt liegt nicht ganz plan: die unteren Ecken stehen etwas ab. */
+  float e=pow(clamp(abs(p.x)/7.1,0.,1.),4.)*pow(clamp((-p.y+1.)/7.,0.,1.),2.)*.34+.03*sin(p.x*.55+.8)*smoothstep(5.5,-2.,p.y);
+  float d=ex(rb(p.xy,vec2(7.25,6.1),.16),p.z+.2,.17,.04);m=3;
+  float b=ex(rb(p.xy,vec2(7.1,5.95),.03),p.z-.02-e,.018,.012)*.8;if(b<d){d=b;m=2;}
+  vec3 q=vec3(abs(p.x)-4.75,p.y,p.z);
+  /* Foldback-Klammern: Blech schraeg nach vorn, unten gerollt, Draht nach oben */
+  vec2 k=vec2(q.y-5.42,q.z-.12),t=normalize(vec2(.98,.5));float la=clamp(dot(k,t),0.,1.12);
+  float bl=max(length(k-t*la)-.035,abs(q.x)-.98);
+  bl=min(bl,ex(rb(q.xz-vec2(0.,-.02),vec2(.98,.68),.05),q.y-6.42,.04,.02));
+  if(bl<d){d=bl;m=4;}
+  float ro=ex(length(q.yz-vec2(5.42,.15))-.1,q.x,.98,.03);if(ro<d){d=ro;m=4;}
+  vec3 z=vec3(abs(q.x),q.yz);
+  float dr=min(kap(z,vec3(.62,5.42,.2),vec3(.4,6.95,.86),.06),kap(z,vec3(.4,6.95,.86),vec3(.4,7.,.86),.06));
+  vec2 bo=vec2(length(q.xy-vec2(0.,7.))-.4,q.z-.86);float o=q.y>7.?length(bo)-.06:1e3;dr=min(dr,o);
+  if(dr<d){d=dr;m=1;}
+  return d;`}
+}
+vec3 norm(vec3 p){int m;vec2 e=vec2(.003,-.003);return normalize(e.xyy*karte(p+e.xyy,m)+e.yyx*karte(p+e.yyx,m)+e.yxy*karte(p+e.yxy,m)+e.xxx*karte(p+e.xxx,m));}
+float fl(vec3 d,vec3 z,float a,float b){return smoothstep(a,b,dot(d,normalize(z)));}
+vec3 himmel(vec3 d){
+  vec3 h=mix(vec3(.05,.048,.054),vec3(.24,.235,.245),d.y*.5+.5);
+  h+=vec3(1.,.97,.94)*6.*fl(d,vec3(-.62,.72,.55),.80,.95);
+  h+=vec3(1.,.95,.97)*1.3*fl(d,vec3(.25,.75,-.2),.72,.95);
+  h+=vec3(1.,.55,.75)*2.6*fl(d,vec3(.95,.1,.22),.86,.96);
+  h+=vec3(.92,.94,1.)*.5*fl(d,vec3(.1,-.1,1.),.3,1.);
+  return h;
+}
+bool lauf(vec3 o,vec3 d,float mx,out float t,out int m){t=0.;for(int i=0;i<170;i++){float e=karte(o+d*t,m);if(e<.0012)return true;t+=e*.85;if(t>mx)return false;}return false;}
+vec3 kos(vec3 n){float a=6.2831853*r(),z=2.*r()-1.,q=sqrt(max(0.,1.-z*z));return normalize(n+vec3(q*cos(a),q*sin(a),z)*.999);}
+vec3 keule(vec3 v,float e){float a=6.2831853*r(),c=pow(r(),1./(e+1.)),q=sqrt(1.-c*c);vec3 t=normalize(abs(v.y)<.9?cross(v,vec3(0,1,0)):cross(v,vec3(1,0,0)));return normalize(v*c+(t*cos(a)+cross(v,t)*sin(a))*q);}
+void main(){
+  ivec2 ij=ivec2(gl_FragCoord.xy);s=uint(ij.x)*1973u+uint(ij.y)*9277u+F*26699u+1u;r();r();
+  vec2 uv=(gl_FragCoord.xy+vec2(r(),r())-.5)/G;
+  vec3 o=vec3(mix(${L.toFixed(2)},${R.toFixed(2)},uv.x),mix(${U.toFixed(2)},${O.toFixed(2)},uv.y),6.),d=vec3(0,0,-1),c=vec3(0),f=vec3(1);float al=0.;
+  for(int b=0;b<6;b++){
+    float t;int m;bool tr=lauf(o,d,b==0?9.:30.,t,m);
+    if(b==0){if(!tr)break;al=1.;${P.get("maske") ? "O=texelFetch(A,ij,0)+vec4(m==2?1.:0.,m==2?1.:0.,m==2?1.:0.,1.);return;" : ""}}
+    if(!tr){c+=f*himmel(normalize(o+d*40.));break;}
+    vec3 p=o+d*t,n=norm(p);float fr=pow(1.-max(dot(n,-d),0.),5.);
+    if(m==1){d=keule(reflect(d,n),r()<.7?500.:40.);f*=mix(vec3(.66,.665,.69),vec3(1),fr);}
+    else if(m==2){if(r()<.035+.4*fr){d=keule(reflect(d,n),60.);}else{f*=vec3(.86,.855,.84);d=kos(n);}}
+    else if(m==3){f*=vec3(.30,.27,.25);d=kos(n);}
+    else{if(r()<.055+.7*fr){d=keule(reflect(d,n),260.);}else{f*=LACK;d=kos(n);}}
+    if(dot(d,n)<=0.)break;
+    o=p+n*.005;
+    if(b>1){float q=max(f.x,max(f.y,f.z));if(r()>q+.05)break;f/=min(q+.05,1.);}
+  }
+  c=min(c,vec3(7.));
+  O=texelFetch(A,ij,0)+vec4(c*al,al);
+}`;
+const ZS = `#version 300 es
+precision highp float; uniform sampler2D A; uniform float N; out vec4 O;
+void main(){vec4 a=texelFetch(A,ivec2(gl_FragCoord.xy),0)/N;vec3 c=a.a>0.?a.rgb/a.a:vec3(0);${P.get("maske") ? "O=vec4(c,1.);" : "c=1.-exp(-c*1.35);O=vec4(pow(c,vec3(1./2.2)),a.a);"}}`;
+const prog = (f) => { const p = gl.createProgram(); for (const [t, q] of [[gl.VERTEX_SHADER, VS], [gl.FRAGMENT_SHADER, f]]) { const x = gl.createShader(t); gl.shaderSource(x, q); gl.compileShader(x); if (!gl.getShaderParameter(x, gl.COMPILE_STATUS)) throw Error(gl.getShaderInfoLog(x)); gl.attachShader(p, x); } gl.linkProgram(p); if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw Error(gl.getProgramInfoLog(p)); return p; };
+const T = [0, 1].map(() => { const t = gl.createTexture(); gl.bindTexture(gl.TEXTURE_2D, t); gl.texStorage2D(gl.TEXTURE_2D, 1, gl.RGBA32F, B, H); for (const k of [gl.TEXTURE_MIN_FILTER, gl.TEXTURE_MAG_FILTER]) gl.texParameteri(gl.TEXTURE_2D, k, gl.NEAREST); const f = gl.createFramebuffer(); gl.bindFramebuffer(gl.FRAMEBUFFER, f); gl.framebufferTexture2D(gl.FRAMEBUFFER, gl.COLOR_ATTACHMENT0, gl.TEXTURE_2D, t, 0); gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT); return { t, f }; });
+const pt = prog(FS), ze = prog(ZS); gl.bindVertexArray(gl.createVertexArray()); gl.viewport(0, 0, B, H);
+let n = 0; window.FERTIG = false;
+(function bild() {
+  gl.useProgram(pt); gl.uniform2f(gl.getUniformLocation(pt, "G"), B, H);
+  for (let k = 0; k < 4 && n < N; k++) { gl.bindTexture(gl.TEXTURE_2D, T[n & 1].t); gl.bindFramebuffer(gl.FRAMEBUFFER, T[(n + 1) & 1].f); gl.uniform1ui(gl.getUniformLocation(pt, "F"), n); gl.drawArrays(gl.TRIANGLES, 0, 3); n++; gl.finish(); }
+  if (n < N) return requestAnimationFrame(bild);
+  gl.useProgram(ze); gl.bindFramebuffer(gl.FRAMEBUFFER, null); gl.bindTexture(gl.TEXTURE_2D, T[n & 1].t); gl.uniform1f(gl.getUniformLocation(ze, "N"), N); gl.drawArrays(gl.TRIANGLES, 0, 3); window.FERTIG = true;
+})();
+</script>

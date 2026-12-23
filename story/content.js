@@ -248,7 +248,8 @@ const CONTENT = {
 
          Texte von Clawd und PSD-Plugin wörtlich aus den Bildunterschriften
          der alten Startseite, der vom Panel aus der README des Projekts, der
-         Satz zum Gehäuse von Dennis. */
+         Satz zum Gehäuse von Dennis. Die Zitate im Making-of sind Rückmeldungen
+         von Dennis, nur Rechtschreibung geglättet und gekürzt. */
       objekte: [
         {
           id: "clawd",
@@ -332,6 +333,47 @@ const CONTENT = {
             { label: "Export", hinten: "assets/play/werkbank/figma-export.avif", ziel: [82, 93], bild: "assets/play/werkbank/psd-export.avif", grund: "#fffefb", alt: "Fenster des Plugins beim Export: Artboards auswählen, Umfang, Modus, Skalierung und DPI einstellen, als PSD exportieren" },
             { label: "Import", hinten: "assets/play/werkbank/figma-import.avif", ziel: [82, 66], bild: "assets/play/werkbank/psd-import.avif", grund: "#1f1f20", alt: "Fenster des Plugins beim Import: Vorschau der PSD-Datei mit Maßen und Ebenenzahl, fehlende Schrift ersetzen, nach Figma importieren" },
           ],
+        },
+        {
+          id: "making",
+          kurz: "Making-of",
+          titel: "Making-of",
+          tag: "Kontaktbogen",
+          text: "So ist diese Seite entstanden. Figur und Film sind mit KI gemacht, ausgesucht und korrigiert habe ich sie. Was durchgestrichen ist, war nicht gut genug. Was eingekreist ist, ist geblieben. Die Zitate sind meine echten Rückmeldungen aus der Arbeit daran.",
+          /* Selbst gerendert, siehe docs/render/ (kontaktbogen.html, bogen.py).
+             `feld` je Bild: links, oben, Breite in Prozent, gibt bogen.py aus. */
+          bild: "assets/play/werkbank/bogen.avif",
+          mass: [1176, 1092],
+          breit: 75,
+          anzeige: { x: 0.68, y: 9.89, w: 98.64, h: 89.38 },
+          schein: "#ffd9e6",
+          geraet: "bogen",
+          bogen: {
+            gross: "assets/play/werkbank/bogen-gross.avif",
+            lupe: "assets/play/werkbank/lupe.avif",
+            hoch: 17.58,
+            start: 6,
+            bilder: [
+              { feld: [5.44, 20.15, 12.24], weg: true, satz: "Der erste Entwurf. Noch fast ein Foto." },
+              { feld: [18.37, 20.15, 12.24], weg: true, zitat: "Nein, vielleicht besser noch abstrakter.", satz: "Sechs Entwürfe sahen so aus. Keiner ist geblieben." },
+              { feld: [31.29, 20.15, 12.24], weg: true, satz: "Noch eine Runde in dieselbe Richtung. Immer noch zu nah am Foto." },
+              { feld: [44.22, 20.15, 12.24], zitat: "Nimm B und mach die Kamera größer.", satz: "Entwurf B: große Augen, glatte Flächen. Die Richtung stimmt." },
+              { feld: [57.14, 20.15, 12.24], weg: true, satz: "Die Kamera ist größer, das Display aber noch zu klein." },
+              { feld: [70.07, 20.15, 12.24], weg: true, zitat: "Kann man das Mandala entfernen? So sieht’s komisch aus.", satz: "Es saß mal auf der Brust, mal auf dem Ärmel, und störte überall." },
+              { feld: [82.99, 20.15, 12.24], satz: "Große Kamera, kein Mandala. Von 15 Entwürfen ist dieser geblieben." },
+              { feld: [5.44, 46.52, 12.24], weg: true, satz: "Der Kopf sollte nur zur Seite schauen. Er drehte sich ganz herum." },
+              { feld: [18.37, 46.52, 12.24], weg: true, satz: "Noch ein Versuch. Diesmal drehte sich der ganze Körper mit, samt Kamera." },
+              { feld: [31.29, 46.52, 12.24], satz: "Dieser Dreh sitzt: Nur der Kopf bewegt sich." },
+              { feld: [44.22, 46.52, 12.24], satz: "27 Einzelbilder daraus stecken in der Figur ganz oben." },
+              { feld: [57.14, 46.52, 12.24], satz: "Maus oder Finger blättern sie durch, so schaut er dir nach." },
+              { feld: [70.07, 46.52, 12.24], weg: true, satz: "Hier hält er sich nur das Display vors Gesicht." },
+              { feld: [82.99, 46.52, 12.24], zitat: "Bekommen wir beim Objektiv die Texte noch schärfer?", satz: "Hier fotografiert er dich. Die Gravur am Objektiv kam erst später dazu." },
+              { feld: [5.44, 72.89, 25.17], weg: true, zitat: "Ne, gefällt mir leider auch nicht so.", satz: "Eine frühere Idee für die Seite: ein Flug durchs Objektiv." },
+              { feld: [31.29, 72.89, 25.17], weg: true, zitat: "Ich mag den Projektor nicht.", satz: "Er sollte meine Projekte zeigen. Dafür gibt es jetzt diese Werkbank." },
+              { feld: [57.14, 72.89, 25.17], weg: true, zitat: "Ich möchte das nicht mit dem Namen. Den Rest finde ich cool.", satz: "Der Aufbau ist geblieben, der Name nicht." },
+              { feld: [82.99, 72.89, 12.24], satz: "Und das ist die Seite, auf der du gerade bist." },
+            ],
+          },
         },
       ],
     },

@@ -1293,6 +1293,8 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
   bottom: 6cqw;
   width: calc(var(--breit) * 1cqw);
   transform: translate(calc(-50% + var(--x, 0) * 1cqw), calc(var(--y, 0) * -1cqw));
+  /* Der Kasten bleibt unverkleinert und läge sonst über dem Gerät dahinter. */
+  pointer-events: none;
   transition: transform 800ms var(--ease-out);
 }
 
@@ -1342,25 +1344,30 @@ body[data-ground] .kam__hinweis { color: var(--ink); }
 .ding__griff {
   position: absolute;
   inset: 0;
+  pointer-events: auto;
   -webkit-tap-highlight-color: transparent;
 }
 .ding__griff:focus-visible { outline: 2px solid var(--accent); outline-offset: 4px; }
 
-/* Über dem Gerät: darunter verdeckt das vordere die Namen. */
+/* Über dem Gerät und an dessen Außenkante: weiter innen verdeckt sie das
+   vordere. */
 .ding__name {
+  --rand: calc(50% - var(--breit) * var(--s, 1) * 0.5cqw - 1.5cqw);
   position: absolute;
-  bottom: calc(100% * var(--s, 1) + 0.6rem);
-  left: 50%;
-  transform: translateX(calc(-50% + var(--aus, 0) * 1cqw));
+  bottom: calc(100% * var(--s, 1) + var(--stufe, 0) * 1cqw + 0.6rem);
+  left: var(--rand);
   white-space: nowrap;
   letter-spacing: 0.08em;
   color: var(--ink-muted);
   transition: opacity 300ms var(--ease-out);
 }
-/* Auf dem Telefon zweizeilig und weiter außen, sonst verdeckt sie der
-   Deckel des MacBooks. */
-@media (max-width: 640px) {
-  .ding__name { white-space: normal; width: min-content; text-align: center; line-height: 1.35; transform: translateX(calc(-50% + var(--aus, 0) * 1.7cqw)); }
+.ding[data-seite="rechts"] .ding__name { left: auto; right: var(--rand); }
+/* Nebeneinander stießen die Namen von zweien aneinander. */
+.ding[data-hinten] .ding__name { bottom: calc(100% * var(--s, 1) + var(--stufe, 0) * 1cqw + 0.6rem + 1.8em); }
+/* Auf schmaler Bank zweizeilig. */
+@container (max-width: 720px) {
+  .ding__name { --rand: calc(50% - var(--breit) * var(--s, 1) * 0.5cqw); white-space: normal; width: min-content; text-align: center; line-height: 1.35; letter-spacing: 0.03em; }
+  .ding[data-hinten] .ding__name { bottom: calc(100% * var(--s, 1) + var(--stufe, 0) * 1cqw + 0.9rem + 2.7em); }
 }
 .ding[data-vorn] .ding__name { opacity: 0; }
 /* Voll statt gedämpft: hier liegt das Licht der Displays darunter. */
@@ -1391,6 +1398,69 @@ body[data-ground="paper"] .ding__name { color: var(--paper-ink); }
   letter-spacing: 0.04em;
   text-anchor: middle;
   fill: #0a0a0c;
+}
+
+/* Der Kontaktbogen. Statt eines Displays geht hier eine Lampe an: bis der
+   Lichtpunkt da ist, liegt das weiße Blatt im Halbdunkel. */
+.ding__anzeige.lampe { opacity: 1; background: rgba(10, 8, 12, calc(0.55 * (1 - var(--an, 0)))); }
+.ding__anzeige.lampe::after { content: none; }
+.lupe {
+  position: absolute;
+  left: 0;
+  top: 0;
+  aspect-ratio: 1;
+  pointer-events: none;
+  z-index: 2;
+}
+/* Eigener Schatten statt `filter`: der müsste bei jeder Bewegung neu rechnen. */
+.lupe::before {
+  content: "";
+  position: absolute;
+  inset: -4%;
+  border-radius: 50%;
+  box-shadow: 1.2cqw 2.4cqw 3.4cqw rgba(10, 8, 12, 0.5);
+}
+.lupe__glas {
+  position: absolute;
+  inset: -1%;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #0f0d0e;
+}
+.lupe__glas::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  background: radial-gradient(120% 90% at 26% 14%, rgba(255, 255, 255, 0.26), rgba(255, 255, 255, 0) 42%);
+  box-shadow: inset 0 0 2.6cqw rgba(10, 8, 12, 0.5), inset 0 0 0.5cqw rgba(10, 8, 12, 0.6);
+}
+.lupe__bild { position: absolute; left: 0; top: 0; max-width: none; height: auto; transform-origin: 0 0; }
+/* Lage der Fassung aus docs/render/kontaktbogen.html: Bild 9,5 cm breit,
+   Glas 5,7 cm, seine Mitte bei 3,4 cm. */
+.lupe__fassung { position: absolute; left: -9.65%; top: -9.65%; width: 166.67%; max-width: none; height: auto; transform-origin: 35.79% 35.79%; }
+
+.bogengriff { touch-action: pan-y; }
+@media (hover: hover) and (pointer: fine) {
+  .ding[data-vorn] .bogengriff { cursor: none; }
+}
+
+.notiz { display: grid; grid-template-columns: auto minmax(0, 1fr); gap: 0.4rem 1.4rem; align-items: start; }
+.notiz__reihe { display: flex; align-items: center; gap: 0.5rem; }
+.notiz__knopf { width: 2.75rem; height: 2.75rem; border: 1px solid currentColor; border-radius: 3px; transition: background 250ms var(--ease-out), color 250ms var(--ease-out); }
+.notiz__knopf:active { background: var(--accent); color: var(--bg); }
+.notiz__zahl { min-width: 5.2em; text-align: center; font-variant-numeric: tabular-nums; }
+.notiz__stapel { display: grid; }
+.notiz__zettel { grid-area: 1 / 1; visibility: hidden; opacity: 0; }
+.notiz__zettel[data-an] { visibility: visible; opacity: 1; transition: opacity 220ms var(--ease-out); }
+.notiz__zitat { margin: 0 0 0.25rem; font-family: var(--font-serif); font-style: italic; font-size: clamp(1.2rem, 2.2vw, 1.5rem); line-height: 1.25; color: var(--accent); text-wrap: balance; }
+.notiz__satz { margin: 0; color: var(--ink-muted); text-wrap: pretty; }
+body[data-ground="paper"] .notiz__zitat { color: var(--accent-ink); }
+body[data-ground="paper"] .notiz__satz { color: var(--paper-ink-muted); }
+@media (max-width: 640px) {
+  .notiz { grid-template-columns: minmax(0, 1fr); }
+  .notiz__reihe { justify-content: space-between; }
+  .notiz__zettel { align-self: center; }
 }
 
 /* Das MacBook: hinten Figma im Display, davor das Plugin. Es ist größer
