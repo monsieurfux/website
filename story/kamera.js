@@ -336,19 +336,22 @@ const mqQuer = matchMedia("(min-aspect-ratio: 23/20)");
 /* Eigenes Tempo statt `behavior: smooth`: iOS ist in 0,3 s durch, dann
    sieht niemand, wie das Licht angeht. Wer selbst scrollt, hat Vorrang. */
 function gleite(ziel) {
-  if (mqRuhe.matches) { scrollTo({ top: ziel, behavior: "instant" }); return; }
+  if (mqRuhe.matches) { scrollTo({ top: ziel, behavior: "instant" }); return Promise.resolve(true); }
   const von = scrollY, t0 = performance.now(), weg = Math.abs(ziel - von) / innerHeight;
   const dauer = klemme(700 + weg * 700, 700, 1900), ende = new AbortController();
   for (const art of ["wheel", "touchstart", "pointerdown", "keydown"]) {
     addEventListener(art, (e) => { if (!e.repeat) ende.abort(); }, { signal: ende.signal, passive: true });
   }
-  (function schritt(t) {
-    if (ende.signal.aborted) return;
-    const k = klemme((t - t0) / dauer, 0, 1);
-    scrollTo({ top: von + (ziel - von) * sanft(k), behavior: "instant" });
-    if (k < 1) requestAnimationFrame(schritt);
-    else ende.abort();
-  })(t0);
+  /* Meldet, ob er angekommen ist oder jemand dazwischen gescrollt hat. */
+  return new Promise((fertig) => {
+    (function schritt(t) {
+      if (ende.signal.aborted) { fertig(false); return; }
+      const k = klemme((t - t0) / dauer, 0, 1);
+      scrollTo({ top: von + (ziel - von) * sanft(k), behavior: "instant" });
+      if (k < 1) requestAnimationFrame(schritt);
+      else { ende.abort(); fertig(true); }
+    })(t0);
+  });
 }
 
 function kameraFahrt(sec, buehne, feld, figur, koerper, kopf, k, display, beiStrecke) {
@@ -487,10 +490,10 @@ function kameraFahrt(sec, buehne, feld, figur, koerper, kopf, k, display, beiStr
     gedreht: () => feld.classList.contains("gedreht"),
     istNah: () => naehe(strecke()) > 0.95,
     /* Wer die Kamera aus der Ferne anfasst, wird herangefahren. */
-    komm() {
-      if (naehe(strecke()) > 0.95) return;
+    komm() { if (naehe(strecke()) <= 0.95) this.hin(); },
+    hin() {
       const oben = sec.getBoundingClientRect().top + scrollY;
-      gleite(oben + (sec.offsetHeight - buehne.offsetHeight) * (FAHRT.nah + 0.08));
+      return gleite(oben + (sec.offsetHeight - buehne.offsetHeight) * (FAHRT.nah + 0.08));
     },
   };
 }
@@ -585,6 +588,7 @@ function kamera(sec, buehne, kopf, p) {
        nächste Foto. */
     beiDruck(an, geklappt) {
       schild.stumm(an);
+      if (an) abzug.weg();
       schau.laufe(!an && !offen);
       if (an) schirm.classList.add("zu");
       /* Im Dunkeln wechseln, sonst blendet das alte Foto noch einmal aus. */
@@ -592,12 +596,15 @@ function kamera(sec, buehne, kopf, p) {
     },
     beiBlitz() {
       const r = lebendig.box.getBoundingClientRect(), b = buehne.getBoundingClientRect(), { x, y } = p.figur.druck.blitz;
-      blitz(r.left - b.left + r.width * x, r.top - b.top + r.height * y);
+      const bx = r.left - b.left + r.width * x, by = r.top - b.top + r.height * y;
+      blitz(bx, by);
+      abzug.wirf(bx, by);
     },
   });
   const zwei = doppel(sec, lebendig, (da) => {
     bild.alt = da ? "" : k.alt;
     feld.classList.toggle("lebt", da);
+    abzug.zeige(da);
     ruecke();
   });
 
@@ -741,7 +748,17 @@ function kamera(sec, buehne, kopf, p) {
   fahrt.zeichne();
   const blitz = blitzlicht(buehne, p.figur.druck.funke);
   const schild = zeigerlicht(buehne, kopf, p.schild, () => (mqQuer.matches ? fahrt.vonFern(1245, 400) : fahrt.vonFern(1120, 130)));
+  const abzug = polaroid(buehne, { ...p.polaroid, funke: p.figur.druck.funke }, k, () => (mqQuer.matches ? fahrt.vonFern(1700, 640) : fahrt.vonFern(1560, 640)));
   auftritt(buehne, lebendig.box.querySelector("img"));
+
+  wege.fotos = (tastatur) => fahrt.hin().then((da) => { if (da && tastatur) display.fokus(); });
+  /* Erst zu ihm hoch, dann drückt er ab. Ohne Bewegung gibt es keinen
+     Film, dann liegt das Foto gleich auf dem Tisch. */
+  wege.polaroid = async () => {
+    if (!await gleite(sec.getBoundingClientRect().top + scrollY)) return;
+    if (mqRuhe.matches) { abzug.oeffne(); return; }
+    setTimeout(() => lebendig.box.click(), 300);
+  };
 
   /* Die scharfe Figur und die Titelbilder gehören nicht in den ersten
      Bildschirm: geholt wird, wenn der Browser Luft hat oder jemand

@@ -892,3 +892,30 @@ Das Gehäuse ist auf MakerWorld, das Launch Panel hat jetzt zwei Links. Aus `lin
 wurde bei allen drei Geräten die Liste `links`, `story.js` baut daraus eine Reihe.
 Sie bricht um, wenn der Platz fehlt. MakerWorld antwortet auf automatische
 Abfragen mit 403, das Ziel deshalb im Browser prüfen.
+
+---
+
+## Durchgang 24: Polaroid und bedienbares Launch Panel (2026-12-23)
+
+**Polaroid** (`story/polaroid.js`, Texte in `parts[0].polaroid`): Nach dem Blitz fliegt ein Foto
+aus der Kamera und landet neben der Figur. Groß geöffnet kann man sich per Webcam dazustellen,
+speichern und teilen. Die Webcam startet erst nach Klick und Freigabe im Browser und geht beim
+Auslösen, Abbrechen, Schließen und Tabwechsel aus. Alles bleibt im Canvas, es wird nichts
+übertragen. In `datenschutz.html` steht dazu der Abschnitt „Kamera (Polaroid)“.
+
+**Launch Panel** (`story/panel.js`): Shortcuts, Timer und Freigabe sind echte Screens statt
+Bildschirmfotos. Ein Eintrag in `seiten` hat entweder `bild` oder `art`.
+
+- Shortcuts fährt über `wege` (story.js) durch die Seite. Jeder Teil trägt sein Ziel selbst ein.
+- Der Timer läuft unten rechts mit, sobald das Panel aus dem Bild ist, und steht im Seitentitel.
+- Freigabe und Timer-Ende rufen `glitzer()`.
+
+**Gelernt**
+
+- `cqw`/`cqh` meinen am Container selbst den äußeren Container. Deshalb ist `.band` der
+  Container und nicht der Screen.
+- Safari zeigt den Fokusrahmen auch, wenn ein Skript nach einem Tipp den Fokus setzt. Der Fokus
+  wandert deshalb nur mit, wenn der Klick von der Tastatur kam (`e.detail === 0`).
+- Safari färbt seine Leisten nach dem Grund von `body`, nicht nach dem Dialog.
+
+**Offen:** Das Polaroid mit echter iPhone-Kamera ist erst live prüfbar, der Simulator hat keine.

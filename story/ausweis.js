@@ -74,6 +74,12 @@ function ausweis(d) {
     stoss(richtung * 55);
   }
   hinten.inert = true;
+  wege.werdegang = async (tastatur) => {
+    const r = wurzel.getBoundingClientRect();
+    if (!await gleite(r.top + scrollY - Math.max((innerHeight - r.height) / 2, 0))) return;
+    if (!istHinten()) wende(1);
+    if (tastatur) hintenKnopf.focus({ preventScroll: true });
+  };
 
   /* ---------- Schwingen ----------
      Zwei Federn: die Klemme am Band (x, y neben ihrer Ruhelage), und die

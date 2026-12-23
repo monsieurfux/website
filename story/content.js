@@ -60,6 +60,43 @@ const CONTENT = {
           label: "Dennis als 3D-Figur mit Kamera — drücken, dann fotografiert er dich",
         },
       },
+      /* Nach dem Blitz kommt ein Polaroid heraus. `zeile` steht unten auf
+         dem weißen Rand, aus Sicht dessen, der es mitnimmt. */
+      polaroid: {
+        name: "Dein Polaroid",
+        ansehen: "Dein Polaroid ansehen",
+        ruf: "Für dich",
+        zeile: { allein: "Hier fehlst du noch.", zusammen: "Dennis & ich" },
+        absender: "dennisgall.de",
+        datei: "polaroid-mit-dennis.jpg",
+        teiltext: "Dennis hat mich fotografiert: https://dennisgall.de",
+        lagen: {
+          leer: {
+            titel: "Da ist noch Platz.",
+            text: "Stell dich dazu. Deine Kamera geht erst an, wenn du zustimmst, und das Bild bleibt in deinem Browser.",
+            alt: "Polaroid: Dennis als 3D-Figur mit Kamera, neben ihm ein gestrichelter Umriss mit Platz für dich",
+          },
+          vorschau: {
+            titel: "Bisschen näher ran.",
+            text: "Nach dem Auslösen hast du drei Sekunden.",
+            alt: "Live-Bild deiner Kamera, rechts daneben Dennis als 3D-Figur",
+          },
+          bild: {
+            titel: "Steht dir.",
+            text: "Das Bild gibt es nur bei dir. Beim Neuladen ist es weg.",
+            alt: "Polaroid: du und Dennis als 3D-Figur",
+          },
+        },
+        tun: { dazu: "Mit aufs Bild", ausloesen: "Auslösen", speichern: "Speichern", teilen: "Teilen", nochmal: "Nochmal", abbrechen: "Abbrechen" },
+        schliessen: "Schließen",
+        frage: "Dein Browser fragt jetzt nach der Kamera.",
+        gespeichert: "Gespeichert.",
+        ohneKamera: "In diesem Browser geht die Kamera leider nicht. Das Polaroid kannst du trotzdem mitnehmen.",
+        fehler: {
+          nein: "Kein Problem, die Kamera bleibt aus. Das Polaroid kannst du trotzdem mitnehmen.",
+          keine: "Ich finde keine Kamera. Das Polaroid kannst du trotzdem mitnehmen.",
+        },
+      },
       /* Dieselbe Figur, scharf und freigestellt: beim Scrollen fährt man
          an ihre Kamera heran. Von fern laufen im Display Fotos (`schau`),
          von nah zeigt es ein Menü mit den Serien, darunter Übersicht und
@@ -235,7 +272,7 @@ const CONTENT = {
           kurz: "Launch Panel",
           titel: "Launch Panel",
           tag: "ESP32-Touchpanel",
-          text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten. Das passende Gehäuse dazu ist selbst in 3D modelliert.",
+          text: "Ein Touchpanel für den Schreibtisch, mit eigener Firmware und einem Begleitprogramm für den Mac: Es zeigt Uhr, Termine und Claude-Sessions, startet Apps per Kachel und hat einen Fokus-Timer. Braucht Claude Code eine Freigabe, erscheint sie auf dem Display und lässt sich dort per Tipp beantworten. Das passende Gehäuse dazu ist selbst in 3D modelliert. Shortcuts, Timer und Freigabe kannst du gleich hier ausprobieren.",
           links: [
             { label: "Projekt auf GitHub ↗", href: "https://github.com/monsieurfux/launch-panel" },
             { label: "Gehäuse bei MakerWorld ↗", href: "https://makerworld.com/de/models/3895806-launch-panel-te#profileId-4518434" },
@@ -246,12 +283,33 @@ const CONTENT = {
           anzeige: { x: 13.12, y: 5.68, w: 56.44, h: 55.84, form: "polygon(0.71% 0, 99.57% 0, 100% 100%, 0 100%)" },
           schein: "#7fe3a6",
           geraet: "seiten",
+          funke: "assets/play/obj-funke.webp",
+          /* Mit `bild` ist es ein Bildschirmfoto, mit `art` läuft der
+             Screen wirklich (panel.js). */
           seiten: [
             { label: "Home", bild: "assets/play/werkbank/panel-home.avif", alt: "Startseite des Panels: große Uhr, drei Termine auf einer Zeitleiste, Status „Claude bereit“, Mikrofon-Taste und Musiksteuerung" },
             { label: "Sessions", bild: "assets/play/werkbank/panel-sessions.avif", alt: "Liste von drei Claude-Sessions: eine arbeitet, eine wartet auf Freigabe, eine ist fertig" },
-            { label: "Shortcuts", bild: "assets/play/werkbank/panel-shortcuts.avif", alt: "Neun Kacheln mit App-Symbolen zum Starten von Programmen" },
-            { label: "Timer", bild: "assets/play/werkbank/panel-timer.avif", alt: "Fokus-Timer: ein Ring zeigt 17:31 von 25 Minuten, darunter Vorgaben von 5 bis 45 Minuten" },
-            { label: "Freigabe", bild: "assets/play/werkbank/panel-freigabe.avif", alt: "Claude fragt „Plan freigeben?“ mit den Schritten des Plans und den Tasten Terminal, Ablehnen und Freigeben" },
+            {
+              label: "Shortcuts", art: "kacheln", alt: "Shortcuts: vier Kacheln führen durch diese Seite",
+              kacheln: [
+                { weg: "fotos", label: "Fotos" },
+                { weg: "polaroid", label: "Polaroid" },
+                { weg: "werdegang", label: "Werdegang" },
+                { weg: "kontakt", label: "Kontakt" },
+              ],
+            },
+            {
+              label: "Timer", art: "timer", alt: "Fokus-Timer", minuten: [5, 15, 25, 45], start: 25,
+              name: "Fokus", bereit: "Bereit", fertig: "Fertig!", meldung: "Der Fokus-Timer ist fertig.", zumPanel: "Zurück zum Launch Panel",
+              tun: { start: "Start", pause: "Pause", weiter: "Weiter", reset: "Reset" },
+            },
+            {
+              label: "Freigabe", art: "freigabe", alt: "Freigabe", marke: "Plan", wer: "dennisgall.de",
+              frage: "Einhornglitzer freigeben?",
+              plan: ["Funken zählen", "Tief Luft holen", "Über die ganze Seite streuen"],
+              nein: { taste: "Nein", antwort: "Schade. Die Einhörner warten." },
+              ja: { taste: "Ja", antwort: "Freigegeben. Achtung, es glitzert." },
+            },
           ],
           foto: { bild: "assets/play/werkbank/panel-teile.avif", mass: [640, 360], label: "Gehäuse, gerendert", alt: "Rendering der Gehäuseteile nebeneinander: Rahmen für das Display, Sockel mit Ablagefach und oranger Drehknopf" },
         },
