@@ -1117,10 +1117,14 @@ const builders = {
       text.appendChild(el("h3", "werk__titel", o.titel));
       text.appendChild(el("p", "werk__tag", o.tag));
       text.appendChild(el("p", "werk__satz", o.text));
-      if (o.link) {
-        const a = el("a", "werk__link", o.link.label);
-        a.href = o.link.href; a.target = "_blank"; a.rel = "noopener";
-        text.appendChild(a);
+      if (o.links) {
+        const reihe = el("p", "werk__links");
+        o.links.forEach((l) => {
+          const a = el("a", "werk__link", l.label);
+          a.href = l.href; a.target = "_blank"; a.rel = "noopener";
+          reihe.appendChild(a);
+        });
+        text.appendChild(reihe);
       }
       if (o.foto) {
         const f = el("figure", "werk__foto");
