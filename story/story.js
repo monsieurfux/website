@@ -1093,7 +1093,8 @@ const builders = {
         add(rolle, el("p", "rolle__satz", p.satz));
       }
       add(rolle, el("p", "rolle__titel", r.titel));
-      add(rolle, el("p", "rolle__text", r.text));
+      add(rolle, el("p", "rolle__zusatz", r.zusatz));
+      add(rolle, el("p", "sr", r.text));
       kopf.appendChild(rolle);
     });
     buehne.appendChild(kopf);

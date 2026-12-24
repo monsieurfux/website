@@ -3,7 +3,7 @@
 
      maskenfilm()    spielt das Auslöse-Video freigestellt ab
      blitzlicht()    der Blitz trifft den ganzen Raum, Funken fliegen
-     klebebaender()  die zwei Rollen laufen hinter dem Kopf durch
+     klebebaender()  Rollen und Details laufen hinter dem Kopf durch
      zeigerlicht()   der Zeiger ist die Lampe: Schatten, Tiefe, Schild
      auftritt()      die Reihenfolge beim Laden
 
@@ -110,15 +110,27 @@ function blitzlicht(buehne, funke) {
    ruhig dasteht: geht das Licht aus, ziehen sie weg, bevor die Fahrt
    beginnt, und sind dann `visibility: hidden`. */
 function klebebaender(buehne, kopf, reihen, hoehe) {
-  reihen.forEach((worte, i) => {
+  const laeufe = reihen.hoch.map((_, i) => {
     const band = el("div", `klebeband klebeband--${i ? "links" : "rechts"}`);
     band.setAttribute("aria-hidden", "true");
     const lauf = el("div", "klebeband__lauf");
-    /* Zweimal dasselbe: nach der Hälfte fängt es unsichtbar von vorn an. */
-    for (const wort of [...worte, ...worte]) lauf.append(el("span", null, wort), el("i"));
     band.appendChild(lauf);
     buehne.insertBefore(band, kopf);
+    return lauf;
   });
+  /* Nach der Hälfte fängt es unsichtbar von vorn an, deshalb eine gerade
+     Zahl. Quer ist eine Reihe schmaler als der Schirm, da braucht es vier. */
+  function fuelle() {
+    const quer = mqQuer.matches;
+    laeufe.forEach((lauf, i) => {
+      lauf.replaceChildren();
+      for (let n = quer ? 4 : 2; n; n--) {
+        for (const wort of reihen[quer ? "quer" : "hoch"][i]) lauf.append(el("span", null, wort), el("i"));
+      }
+    });
+  }
+  fuelle();
+  mqQuer.addEventListener("change", fuelle);
   /* Hochkant schiebt der Text die Figur nach unten, die Bänder gehen mit. */
   const neu = new ResizeObserver(() => buehne.style.setProperty("--band", `${hoehe().toFixed(1)}px`));
   neu.observe(buehne);

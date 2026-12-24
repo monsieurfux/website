@@ -27,24 +27,33 @@ const CONTENT = {
       ground: "paper", // wird dunkel, sobald man an die Kamera heranfährt
       handoff: "Das Kameradisplay fällt auf einen Lichtpunkt zusammen, der das Display in Teil 02 einschaltet.",
       /* Wie auf einem Titelbild: er in der Mitte, die zwei Rollen links
-         und rechts unten. */
+         und rechts unten, ihre Details laufen als Klebebänder hinter ihm
+         durch. */
       gruss: "Hi, ich bin Dennis.",
       /* Nur hochkant, also auf Telefon und Tablet: dort ersetzt der Satz
-         die beiden Rollen, und die laufen als Klebebänder hinter ihm durch.
-         Screenreader lesen weiter die Rollen. */
+         die beiden Rollen, und die stehen mit auf den Bändern. */
       satz: "Ich baue KI-Anwendungen und fotografiere Menschen.",
-      baender: [
-        ["AI Application Engineer", "Mawave", "TEDi", "Huawei", "E.ON"],
-        ["Fotograf seit 2010", "Portraits", "Hochzeiten", "Kampagnen", "Köln", "100% Liebe, 10% Einhornglitzer"],
-      ],
+      baender: {
+        hoch: [
+          ["AI Application Engineer", "Mawave", "TEDi", "Huawei", "E.ON"],
+          ["Fotograf seit 2010", "Portraits", "Hochzeiten", "Kampagnen", "Köln", "100% Liebe, 10% Einhornglitzer"],
+        ],
+        quer: [
+          ["Portraits", "Hochzeiten", "Kampagnen", "100% Liebe, 10% Einhornglitzer"],
+          ["KI-Anwendungen", "Creatives", "TEDi", "Huawei", "E.ON"],
+        ],
+      },
+      /* `text` hören nur Screenreader, für sie sind die Bänder stumm. */
       rollen: [
         {
-          titel: "AI Application Engineer bei Mawave",
+          titel: "AI Application Engineer",
+          zusatz: "bei Mawave",
           text: "Creatives für Marken wie TEDi, Huawei und E.ON.",
         },
         {
           titel: "Fotograf seit 2010",
-          text: "Portraits, Hochzeiten und Kampagnen. Mit Sitz in Köln. 100%\u00a0Liebe, 10%\u00a0Einhornglitzer.",
+          zusatz: "mit Sitz in Köln",
+          text: "Portraits, Hochzeiten und Kampagnen. 100%\u00a0Liebe, 10%\u00a0Einhornglitzer.",
         },
       ],
       /* Das kleine Schild neben Kopf oder Mauszeiger. */
