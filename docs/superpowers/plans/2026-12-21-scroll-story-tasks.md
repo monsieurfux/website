@@ -967,3 +967,20 @@ Screenreader lesen überall weiter die Rollen, die Bänder sind für sie stumm.
 - **Höhe:** `--band` kommt aus `fahrt.vonFern()`. `klebebaender()` muss nach `kameraFahrt()` angelegt
   werden, sonst fragt es die alte Lage ab, wenn die Schrift nachkommt.
 - Reduzierte Bewegung: Die Bänder stehen still. Offenes Polaroid: Sie sind aus.
+
+---
+
+## Durchgang 27 — Klebebänder auch quer und am Rechner
+
+Unten stehen die beiden Rollen jetzt groß in je zwei Zeilen auf gleicher Höhe, darunter klein „bei
+Mawave“ und „mit Sitz in Köln“. Die Details (TEDi, Huawei, E.ON, Hochzeiten, Kampagnen …) laufen als
+Klebebänder hinter dem Kopf durch. Die alten Beschreibungen hören nur noch Screenreader.
+
+- **Worte:** `baender.hoch` und `baender.quer` in `content.js`. Hochkant stehen die Rollen selbst auf
+  dem Band, quer nicht, weil sie dort schon groß zu lesen sind. Beim Drehen wird neu gefüllt.
+- **Größe der Titel:** richtet sich nach dem Platz bis zum Ellbogen (`--seite`), deshalb stoßen sie bei
+  keiner Fensterform an.
+- **Band:** nie unter 2,1vw, sonst reichen die Worte nicht über einen sehr breiten Schirm. Die Schräge
+  hängt an der Fensterhöhe, so bleiben die Enden auch in flachen Fenstern über den Texten.
+- **Telefon quer** (unter 500 px Höhe): keine Bänder, die Details stehen als Text. Mit Adress- und
+  Tableiste lässt Safari dort nur 292 px, die Bänder liefen sonst über die Schrift.
