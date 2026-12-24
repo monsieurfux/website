@@ -767,12 +767,20 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
     --platz: calc(var(--seite, 25vw) - var(--rand) - 1rem);
     max-width: 7em;
     font-weight: 600;
-    font-size: clamp(1.1rem, min(3.55vw, var(--platz) / 6.1), 4.6rem);
+    font-size: clamp(1.1rem, min(3.55vw, 7svh, var(--platz) / 6.1), 4.6rem);
     line-height: 0.98;
     letter-spacing: -0.045em;
     text-wrap: balance;
   }
   .rolle--rechts .rolle__titel { margin-left: auto; }
+}
+/* Telefon quer: neben Safaris Leisten bleiben keine 300 px. Für die
+   Klebebänder ist da kein Platz, die Details stehen wieder als Text. */
+@media (min-aspect-ratio: 23/20) and (max-height: 500px) {
+  .rolle { max-width: calc(var(--seite, 25vw) - var(--rand) - 1rem); }
+  .rolle__text { position: static; width: auto; height: auto; margin-top: 0.4em; overflow: visible; clip-path: none; white-space: normal; font-size: 0.84rem; line-height: 1.35; text-wrap: balance; }
+  /* Immer drei Zeilen hoch, damit beide Titel auf einer Höhe stehen. */
+  .rolle__text { min-height: 4.05em; }
 }
 /* Hochkant: groß die Begrüßung, die Rollen stehen auf den Klebebändern. */
 @media not all and (min-aspect-ratio: 23/20) {
@@ -783,7 +791,8 @@ body[data-ground="dark"] .w.an { color: var(--ink); }
 }
 
 /* ---------- Die Klebebänder ----------
-   `--band` ist die Höhe, auf der sie sich hinter dem Kopf kreuzen. */
+   `--band` ist die Höhe, auf der sie sich hinter dem Kopf kreuzen,
+   `--schraege` ihr Winkel im Querformat. Beide kommen aus buehne.js. */
 .klebeband {
   --weg: 118%;
   position: absolute;
@@ -818,20 +827,16 @@ body:has(.abzug[open]) .klebeband__lauf { animation-play-state: paused; }
 .klebeband__lauf i { width: 0.72em; height: 0.72em; margin: 0 0.75em; background: currentColor; clip-path: polygon(50% 0, 59% 41%, 100% 50%, 59% 59%, 50% 100%, 41% 59%, 0 50%, 41% 41%); }
 .klebeband--links i { background: var(--accent); }
 @keyframes laeuft { to { transform: translateX(-50%); } }
-/* Quer sind sie viel länger, deshalb flacher und langsamer. Nie unter 2,1vw:
-   sonst reichen die Worte nicht über einen sehr breiten Schirm. */
+/* Quer sind sie viel länger, deshalb langsamer. Nie unter
+   2,1vw: sonst reichen die Worte nicht über einen sehr breiten Schirm. */
 @media (min-aspect-ratio: 23/20) {
   .klebeband { font-size: max(1.1rem, 2.1vw, min(2.5vw, 4.2svh)); }
-  .klebeband--rechts { --grad: -5.5deg; }
-  .klebeband--links { --grad: 4.5deg; }
+  .klebeband--rechts { --grad: calc(var(--schraege) * -1); }
+  .klebeband--links { --grad: calc(var(--schraege) * 0.82); }
   .klebeband__lauf { animation-duration: 60s; }
   .klebeband--links .klebeband__lauf { animation-duration: 75s; }
 }
-/* Telefon quer: sonst streifen die Enden den Text darunter. */
-@media (min-aspect-ratio: 23/20) and (max-height: 500px) {
-  .klebeband--rechts { --grad: -3deg; }
-  .klebeband--links { --grad: 2.5deg; }
-}
+@media (min-aspect-ratio: 23/20) and (max-height: 500px) { .klebeband { display: none; } }
 @media (prefers-reduced-motion: reduce) {
   .klebeband, .beklebt:not(.wartet) .klebeband { transition: none; }
   .klebeband__lauf { animation: none; }

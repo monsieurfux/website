@@ -43,7 +43,8 @@ const CONTENT = {
           ["KI-Anwendungen", "Creatives", "TEDi", "Huawei", "E.ON"],
         ],
       },
-      /* `text` hören nur Screenreader, für sie sind die Bänder stumm. */
+      /* `text` hören nur Screenreader, für sie sind die Bänder stumm. Zu
+         sehen ist er nur auf dem quer gehaltenen Telefon. */
       rollen: [
         {
           titel: "AI Application Engineer",

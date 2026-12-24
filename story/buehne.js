@@ -131,8 +131,14 @@ function klebebaender(buehne, kopf, reihen, hoehe) {
   }
   fuelle();
   mqQuer.addEventListener("change", fuelle);
-  /* Hochkant schiebt der Text die Figur nach unten, die Bänder gehen mit. */
-  const neu = new ResizeObserver(() => buehne.style.setProperty("--band", `${hoehe().toFixed(1)}px`));
+  /* Hochkant schiebt der Text die Figur nach unten, die Bänder gehen mit.
+     Quer hängt die Schräge an der Fensterhöhe: so bleiben die Enden auch
+     in einem flachen Fenster über den Texten. */
+  const neu = new ResizeObserver(() => {
+    const winkel = Math.atan2(buehne.clientHeight * 0.154, buehne.clientWidth) * 180 / Math.PI;
+    buehne.style.setProperty("--band", `${hoehe().toFixed(1)}px`);
+    buehne.style.setProperty("--schraege", `${winkel.toFixed(2)}deg`);
+  });
   neu.observe(buehne);
   neu.observe(kopf);
   return { zeige(an) { buehne.classList.toggle("beklebt", an); } };
